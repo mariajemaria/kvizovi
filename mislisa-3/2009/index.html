@@ -162,7 +162,7 @@ document.getElementById('theme').onclick=()=>{const r=document.documentElement,l
     </div>
     <div class="stars" id="track" role="img" aria-label="Освојене звездице"></div>
   </header>
-  <main class="card" id="card"><p class="q">Учитавам задатке…</p></main>
+  <main class="card" id="card" data-report-inline><p class="q">Учитавам задатке…</p></main>
   <p class="repbar tools" data-report-slot><button class="rstbtn" type="button" id="reset" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg>Почни испочетка</button></p>
   <p class="note">Задаци и слике нису моји: преузети су из збирке задатака са такмичења „Мислиша“ Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>). Тачни одговори су из њихових званичних табела и решења. Циљ овог сајта је да деци олакша решавање задатака, како не би морала да их читају из старих скенираних PDF докумената. Сајт је некомерцијалан и аутор не полаже права на садржај. <a href="../../napomene/#g3-2009">Напомене уз овај тест</a>.</p>
 </div>
@@ -244,9 +244,16 @@ function show(){
   card.querySelectorAll('.opt input').forEach(r=>r.onchange=()=>choose(+r.value));
   document.getElementById('check').onclick=()=>{if(sel!=null&&picks[i]==null)pick(sel)};
   const pc=card.querySelector('.pic');if(pc)pc.onclick=()=>{zd.querySelector('img').src=q.img;zd.showModal()};
+  drawRep();
   drawNav();
   if(picks[i]!=null)answered(false);
 }
+// Prijava je samo u kartici (data-report-inline), i pre odgovora; report.js se ucitava sa defer.
+function drawRep(){
+  const rp=document.getElementById('rp');if(!rp||rp.firstChild||!window.openReport)return;
+  rp.innerHTML=`<button type="button" class="replink">${FLAG}Мислиш да је ово грешка? Пријави</button>`;rp.firstChild.onclick=()=>window.openReport();
+}
+document.addEventListener('DOMContentLoaded',drawRep);
 function choose(k){
   sel=k;
   card.querySelectorAll('.opt').forEach(b=>b.classList.toggle('sel',+b.dataset.k===k));
@@ -272,7 +279,6 @@ function answered(fresh){
   const nx=nextOpen();
   document.getElementById('nx').innerHTML=`<button class="btn" id="next" aria-describedby="msg">${nx<0?'Види резултат':nx<i?`Врати се на задатак ${nx+1} →`:nx>i+1?`Следећи задатак (${nx+1}) →`:'Следећи задатак →'}</button>`;
   document.getElementById('foot').classList.add('on');
-  if(window.openReport){document.getElementById('rp').innerHTML=`<button type="button" class="replink">${FLAG}Мислиш да је ово грешка? Пријави</button>`;card.querySelector('.replink').onclick=()=>window.openReport()}
   // Poruka se cita uz fokus na #next (aria-describedby); aria-live bi prekinulo pomeranje fokusa.
   const nb=document.getElementById('next');nb.onclick=()=>{if(nx<0)result();else go(nx)};if(fresh){nb.focus({preventScroll:true});document.getElementById('foot').scrollIntoView({block:'nearest',behavior:reduceMotion?'auto':'smooth'})}
   drawNav();
