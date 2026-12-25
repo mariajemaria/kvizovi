@@ -41,3 +41,13 @@ Dete treba da može da zatvori kviz i kasnije nastavi, i da se takmiči samo sa 
 - Potvrda reseta je obični `confirm` browsera, ne stilizovani dijalog.
 - Napredak se ne prikazuje na stranici napomena.
 - Tačan izgled reda sa napretkom na karticama (u stilu postojećih kartica).
+
+## Izmene posle pregleda (kod + UX), odobreno 2026-12-25
+
+- **Reset:** nema ga više u redu sa „Пријави грешку“. Kad se test otvori sa vraćenim odgovorima (i nije završen), iznad kartice stoji poruka „Настављаш где си стао: урађено 5 од 14.“ (+ da se pamti samo na ovom uređaju) sa linkom „Обриши одговоре и почни поново“; poruka nestaje posle sledećeg odgovora.
+- **Potvrda:** stilizovan dijalog umesto `confirm`: „Почни поново?“, „Обрисаћеш све одговоре (урађено: 5 од 14). То не може да се врати.“, dugmad „Не, настави“ (fokusirano) i crveno „Да, обриши“.
+- **Ekran rezultata:** glavno dugme „Назад на тестове“ (vodi na spisak razreda) i jedno sporedno „Почни поново“ (isti dijalog).
+- **Redovi na spiskovima (stanje, ne ocena):** započet test: oznaka „Настави“ + „урађено 5 од 14 задатака“; završen: oznaka „✓ Завршен“ + „32 од 55 бодова“ (isto kao ekran rezultata). Početna: „Започето 2 од 6 тестова · завршено 1“ (bez „· завршено“ kad je 0). Zapis zato čuva i bodove: `{n, picks, ok, pts, max}`.
+- **Dva taba:** kviz ponovo čita zapis kad se promeni u drugom tabu (`storage` događaj) ili kad se stranica vrati iz keša (`pageshow`).
+- **Sitnice:** samo validan `#broj` preskače pravilo „prvi neurađen“; spisak nikad ne briše zapis.
+- **Kasnije (posebna grana):** „Следећи задатак“ van ekrana na telefonu, „Није тачно“, izbor pa „Провери“ umesto konačnog dodira, dupla prijava greške, ostale UX sitnice.
