@@ -8,7 +8,8 @@
 <link href="../fonts/fonts.css" rel="stylesheet">
 <script>try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <style>
-:root{color-scheme:dark;--bg:light-dark(#ffd23f,#1b1840);--paper:light-dark(#ffffff,#26235a);--grid:light-dark(#e3ecff,#302d6b);--ink:light-dark(#1d1b4c,#f3f1ff);--soft:light-dark(#4d4b85,#b9b6e8);--on:light-dark(#fff,#0e0c2a);--red:light-dark(#c8342a,#ff7a6e);--blue:light-dark(#2f6bff,#7ea2ff);--edge:light-dark(#1d1b4c,#0e0c2a)}
+:root{color-scheme:dark;--bg:#1b1840;--paper:#26235a;--grid:#302d6b;--ink:#f3f1ff;--soft:#b9b6e8;--on:#0e0c2a;--red:#ff7a6e;--blue:#7ea2ff;--edge:#0e0c2a}
+:root[data-theme=light]{--bg:#ffd23f;--paper:#ffffff;--grid:#e3ecff;--ink:#1d1b4c;--soft:#4d4b85;--on:#fff;--red:#c8342a;--blue:#2f6bff;--edge:#1d1b4c}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif}
 .wrap{max-width:780px;margin:0 auto;padding:clamp(24px,5vw,56px) max(5vw,16px) 48px}
@@ -27,7 +28,7 @@ a.t:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
 .src a{color:var(--ink)}
 .go{margin-left:auto;font:800 26px Rubik,sans-serif;color:var(--blue)}
 :root[data-theme=light]{color-scheme:light}
-.theme{position:fixed;z-index:5;top:calc(14px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));width:46px;height:46px;border-radius:50%;border:2.5px solid var(--edge);background:var(--paper);color:var(--ink);box-shadow:3px 3px 0 var(--edge);cursor:pointer;display:grid;place-items:center;padding:0}
+.theme{position:absolute;z-index:5;top:calc(14px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));width:46px;height:46px;border-radius:50%;border:2.5px solid var(--edge);background:var(--paper);color:var(--ink);box-shadow:3px 3px 0 var(--edge);cursor:pointer;display:grid;place-items:center;padding:0}
 .theme:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
 .theme:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .theme svg{width:22px;height:22px}
@@ -146,7 +147,7 @@ document.getElementById('theme').onclick=()=>{const r=document.documentElement,l
       <span class="go">→</span>
     </a>
   </div>
-  <p class="src">Садржај тестова није мој. Тест „Мислиша“ 2021 за 1. разред је преузет са сајта <a href="https://provereznanja.rs/">provereznanja.rs</a>, а остали задаци са такмичења „Мислиша“ из збирке Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>). Сваки тест наводи свој извор. Циљ овог сајта је да деци олакша решавање задатака, како не би морала да их читају из старих скенираних PDF докумената.</p>
+  <p class="src">Садржај тестова није мој. Задаци су са такмичења „Мислиша“ из збирке Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>). Циљ овог сајта је да деци олакша решавање задатака, како не би морала да их читају из старих скенираних PDF докумената.</p>
   <p class="repbar" data-report-slot></p>
 </div>
 <script src="../report.js" defer></script>

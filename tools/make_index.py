@@ -5,16 +5,10 @@ iz foldera mislisa-N/<godina>/data.json. Pokreni posle dodavanja nove godine:
 import json, pathlib, re
 
 root = pathlib.Path(__file__).resolve().parent.parent
-GRADES = {
-    '1': {'name': '1. разред', 'kind': 'Логичко мишљење', 'unit': 'питања'},
-    '2': {'name': '2. разред', 'kind': 'Математичко такмичење', 'unit': 'задатака'},
-    '3': {'name': '3. разред', 'kind': 'Математичко такмичење', 'unit': 'задатака'},
-    '4': {'name': '4. разред', 'kind': 'Математичко такмичење', 'unit': 'задатака'},
-}
-SRC = ('<p class="src">Садржај тестова није мој. Тест „Мислиша“ 2021 за 1. разред је преузет са сајта '
-       '<a href="https://provereznanja.rs/">provereznanja.rs</a>, а остали задаци са такмичења „Мислиша“ '
+GRADES = {g: {'name': f'{g}. разред'} for g in '1234'}
+SRC = ('<p class="src">Садржај тестова није мој. Задаци су са такмичења „Мислиша“ '
        'из збирке Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>). '
-       'Сваки тест наводи свој извор. Циљ овог сајта је да деци олакша решавање задатака, како не би морала да их читају из старих скенираних PDF докумената.</p>')
+       'Циљ овог сајта је да деци олакша решавање задатака, како не би морала да их читају из старих скенираних PDF докумената.</p>')
 CRUMB_CSS = ('.crumbs{font-weight:700;font-size:15px;color:var(--soft);margin:0 60px 10px 0}\n'
              '.crumbs a{color:var(--ink);text-decoration-thickness:2px;text-underline-offset:3px}\n'
              '.crumbs span{margin:0 6px}\n'
@@ -32,17 +26,15 @@ def quizzes(g):
         f = d / 'data.json'
         if f.exists():
             data = json.loads(f.read_text(encoding='utf-8'))
-            out.append((d.name, len(data) if 'pts' in data[0] else -len(data)))
+            out.append((d.name, len(data)))
     return out
 
 
 def card(g, year, n, prefix):
     G = GRADES[g]
-    # n < 0 marks the provereznanja.rs quiz (no points): logic test with "питања"
-    kind, unit, n = ('Логичко мишљење', 'питања', -n) if n < 0 else ('Математичко такмичење', 'задатака', n)
     return (f'    <a class="t" href="{prefix}{year}/">\n'
             f'      <span class="ic">{year[2:]}</span>\n'
-            f'      <span><h2>„Мислиша“ {year}</h2><p>{kind} · {G["name"]} · {n} {unit}</p></span>\n'
+            f'      <span><h2>„Мислиша“ {year}</h2><p>Математичко такмичење · {G["name"]} · {n} задатака</p></span>\n'
             f'      <span class="go">→</span>\n'
             f'    </a>\n')
 

@@ -1,9 +1,9 @@
-"""Pravi stranicu kviza mislisa-<razred>/<godina>/index.html od sablona mislisa-1/2021/index.html.
+"""Pravi stranicu kviza mislisa-<razred>/<godina>/index.html od sablona tools/quiz_template.html.
 Upotreba: python3 tools/make_quiz.py <razred> <godina> [<godina> ...]   npr. python3 tools/make_quiz.py 3 2022 2023
 Svaki folder mora vec da ima data.json (i img/ ako ima slika)."""
 import json, sys, pathlib, re
 root = pathlib.Path(__file__).resolve().parent.parent
-base = (root / 'mislisa-1' / '2021' / 'index.html').read_text(encoding='utf-8')
+base = (root / 'tools' / 'quiz_template.html').read_text(encoding='utf-8')
 
 def rep(s, old, new):
     assert old in s, old[:60]
