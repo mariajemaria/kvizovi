@@ -30,9 +30,12 @@ export default {
     if (b.website) return json({ ok: true }, 200, cors); // honeypot: bots fill hidden fields
 
     const description = clip(b.description, 2000);
-    const url = clip(b.url, 300);
     if (description.length < 5) return json({ error: 'description' }, 400, cors);
-    if (!url.startsWith(env.SITE_PREFIX)) return json({ error: 'url' }, 400, cors);
+    // Keep only origin + a plain path, so the URL can't carry Markdown, mentions or extra text.
+    let u;
+    try { u = new URL(clip(b.url, 300)); } catch { return json({ error: 'url' }, 400, cors); }
+    const url = u.origin + u.pathname;
+    if (!url.startsWith(env.SITE_PREFIX) || !/^[A-Za-z0-9\/_.-]*$/.test(u.pathname)) return json({ error: 'url' }, 400, cors);
 
     const quiz = clip(b.quiz, 100);
     const n = Number.isInteger(b.n) && b.n > 0 && b.n < 100 ? b.n : null;
