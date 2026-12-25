@@ -29,7 +29,7 @@ Dugme „Пријави грешку“ šalje prijavu Cloudflare Workeru (`repo
 
 ## Napredak
 
-Odgovori se čuvaju samo u browseru (`localStorage`), po kvizu, pod ključem `kvizovi:mislisa-<razred>/<godina>` (`{n, picks, ok}`). Sve je u `progress.js`: kviz upisuje i briše („Почни испочетка“, „Уради тест поново“), a spiskovi popunjavaju kartice sa `data-quiz` / `data-quizzes` (to upisuje `make_index.py`). Ako se promeni broj zadataka u kvizu, sačuvani odgovori tog kviza se odbacuju.
+Odgovori se čuvaju samo u browseru (`localStorage`), po kvizu, pod ključem `kvizovi:mislisa-<razred>/<godina>` (`{n, picks, ok, pts, max}`: broj zadataka, izabrani odgovori, broj tačnih, osvojeni i ukupni bodovi). Sve je u `progress.js`. Kviz upisuje posle svakog „Провери“, a briše preko linka „Обриши одговоре и почни поново“ (poruka „Настављаш где си стао“) ili dugmeta „Почни поново“ na ekranu rezultata, uz potvrdu u dijalogu. Spiskovi dodaju red sa stanjem (Настави / Завршен) na kartice sa `data-quiz` / `data-quizzes` (to upisuje `make_index.py`). Ako se promeni broj zadataka u kvizu, sačuvani odgovori tog kviza se odbacuju; spisak nikad ne briše zapis.
 
 
 ## Testovi
