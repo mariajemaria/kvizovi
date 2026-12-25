@@ -63,7 +63,7 @@ export default {
         'X-GitHub-Api-Version': '2022-11-28',
         'User-Agent': 'kvizovi-prijava',
       },
-      body: JSON.stringify({ title, body, labels: ['prijava'] }),
+      body: JSON.stringify({ title, body, labels: ['prijava'], assignees: ['mariajemaria'] }),
     });
     if (!r.ok) return json({ error: 'github', status: r.status }, 502, cors);
     const issue = await r.json();
