@@ -8,6 +8,8 @@ Interaktivne verzije testova za učenike: https://mariajemaria.github.io/kvizovi
 
 Tačni odgovori su iz zvaničnih tabela u zbirkama (gde tabele nema, iz rešenja u zbirci).
 
+Sajt je nekomercijalan: autor od njega ništa ne zarađuje (nema reklama ni naplate) i ne polaže nikakva prava na zadatke, rešenja i slike, koja pripadaju Matematičkom društvu „Arhimedes“. Ako nosilac prava želi da se nešto izmeni ili ukloni, dovoljno je da se javi (dugme „Пријави грешку“ na sajtu ili issue u ovom repou) i to će biti urađeno.
+
 ## Pravljenje stranica
 
 Svaki test je `mislisa-<razred>/<godina>/data.json` (+ `img/`). Stranica testa se pravi iz šablona `tools/quiz_template.html`:
@@ -16,6 +18,10 @@ Svaki test je `mislisa-<razred>/<godina>/data.json` (+ `img/`). Stranica testa s
 python3 tools/make_quiz.py <razred> <godina> [<godina> ...]
 python3 tools/make_index.py
 ```
+
+## Napomene o zadacima
+
+Sve odluke gde sajt odstupa od zbirke (izostavljeni zadaci, više tačnih odgovora, greške u zbirci, precrtane slike) upisuju se u `tools/napomene.json`. Iz tog fajla `make_index.py` pravi stranicu `napomene/`, a `make_quiz.py` dodaje link ka napomenama na svaki test. Pri sledećem review-u, prvo pogledati taj fajl.
 
 ## Prijava grešaka
 

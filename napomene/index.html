@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Напомене о задацима</title>
+<link href="../fonts/fonts.css" rel="stylesheet">
+<script>try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
+<style>
+:root{color-scheme:dark;--bg:#1b1840;--paper:#26235a;--grid:#302d6b;--ink:#f3f1ff;--soft:#b9b6e8;--on:#0e0c2a;--red:#ff7a6e;--blue:#7ea2ff;--edge:#0e0c2a}
+:root[data-theme=light]{--bg:#ffd23f;--paper:#ffffff;--grid:#e3ecff;--ink:#1d1b4c;--soft:#4d4b85;--on:#fff;--red:#c8342a;--blue:#2f6bff;--edge:#1d1b4c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(24px,5vw,56px) max(5vw,16px) 48px}
+h1{font:800 clamp(36px,7vw,56px)/1.05 Rubik,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.sub{margin:0 0 28px;font-weight:700;color:var(--soft)}
+.list{display:grid;gap:16px}
+a.t{display:flex;align-items:center;gap:18px;text-decoration:none;color:var(--ink);background:var(--paper);border:3px solid var(--edge);border-radius:20px;box-shadow:5px 5px 0 var(--edge);padding:20px 22px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;transition:transform .1s,box-shadow .1s}
+a.t:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--edge)}
+a.t:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+.ic{flex:none;width:56px;height:56px;border-radius:14px;background:var(--red);border:2.5px solid var(--edge);display:grid;place-items:center;color:var(--on);font:800 26px Rubik,sans-serif;transform:rotate(-4deg)}
+.t h2{font:800 22px/1.2 Rubik,sans-serif;margin:0}
+.t p{margin:2px 0 0;color:var(--soft);font-weight:700;font-size:15px}
+.gr{font:800 24px/1.2 Rubik,sans-serif;margin:30px 0 14px}
+.gr:first-of-type{margin-top:8px}
+.src{margin-top:28px;font-size:14px;color:var(--soft);font-weight:700}
+.src a{color:var(--ink)}
+.go{margin-left:auto;font:800 26px Rubik,sans-serif;color:var(--blue)}
+:root[data-theme=light]{color-scheme:light}
+.theme{position:absolute;z-index:5;top:calc(14px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));width:46px;height:46px;border-radius:50%;border:2.5px solid var(--edge);background:var(--paper);color:var(--ink);box-shadow:3px 3px 0 var(--edge);cursor:pointer;display:grid;place-items:center;padding:0}
+.theme:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+.theme:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.theme svg{width:22px;height:22px}
+.theme .sun{display:none}
+:root[data-theme=light] .theme .sun{display:block}
+:root[data-theme=light] .theme .moon{display:none}
+h1{margin-right:56px}
+.crumbs{font-weight:700;font-size:15px;color:var(--soft);margin:0 60px 10px 0}
+.crumbs a{color:var(--ink);text-decoration-thickness:2px;text-underline-offset:3px}
+.crumbs span{margin:0 6px}
+.gr a{color:inherit;text-decoration:none}
+.gr a:hover{text-decoration:underline}
+.notes h2{font:800 26px/1.2 Rubik,system-ui,sans-serif;margin:30px 0 8px}
+.notes h3{font:800 19px/1.3 Rubik,system-ui,sans-serif;margin:20px 0 6px}
+.notes h3 a,.notes li a{color:var(--ink);text-decoration-thickness:2px;text-underline-offset:3px}
+.notes ul{margin:0;padding-left:22px}
+.notes li{margin:6px 0}
+.notes .gen{background:var(--paper);border:3px solid var(--edge);border-radius:18px;box-shadow:4px 4px 0 var(--edge);padding:14px 18px 14px 38px}
+.src a.nl{font-weight:800}
+</style>
+</head>
+<body>
+<button class="theme" id="theme" type="button" aria-label="Промени тему (светла / тамна)" title="Светла / тамна тема">
+  <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+  <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+</button>
+<script>
+document.getElementById('theme').onclick=()=>{const r=document.documentElement,l=r.dataset.theme!=='light';if(l)r.dataset.theme='light';else delete r.dataset.theme;try{localStorage.setItem('theme',l?'light':'dark')}catch(e){}};
+</script>
+<div class="wrap">
+  <nav class="crumbs" aria-label="Путања"><a href="../">Квизови</a><span>›</span>Напомене</nav>
+  <h1>Напомене о задацима</h1>
+  <p class="sub">Шта је и зашто урађено другачије него у збирци.</p>
+  <div class="notes">
+  <ul class="gen">
+    <li>Задаци, понуђени одговори и слике су из збирке задатака са такмичења „Мислиша“ Математичког друштва „Архимедес“. Текст је преписан из збирке; исправљане су само очигледне словне грешке.</li>
+    <li>Тачни одговори су из званичних табела у збирци. Где табеле нема (2008. за све разреде, 1. разред 2021–2023, 2. разред 2019. и 2022, 3. и 4. разред 2021), одговори су из решења у збирци.</li>
+    <li>Где табела признаје више одговора, сајт их признаје све и то каже после одговора. Једини изузетак је 3. разред 2007, задатак 19 (види испод).</li>
+    <li>Наслови задатака (у збирци курзивом) су део текста задатка. Украсне сличице које нису потребне за решавање су изостављене.</li>
+    <li>Слике су исечене из скенираних страница и затим поново исцртане или очишћене да би биле јасније, без промене садржаја: исти облици, бројеви, ознаке и сенчења.</li>
+    <li>Ако је грешка у самој збирци, задатак је остављен онако како пише у збирци и наведен је испод.</li>
+    <li>Сајт је некомерцијалан: аутор од њега ништа не зарађује (нема реклама ни наплате) и не полаже никаква права на задатке, решења и слике, која припадају Математичком друштву „Архимедес“. Ако носилац права жели да се нешто измени или уклони са сајта, довољно је да се јави преко дугмета „Пријави грешку“ и то ће бити урађено.</li>
+  </ul>
+  <h2>1. разред</h2>
+  <h3 id="g1-2021"><a href="../mislisa-1/2021/">„Мислиша“ 2021</a></h3>
+  <ul>
+    <li>Ранија верзија овог теста на сајту била је прерађена копија теста са сајта provereznanja.rs. Замењена је оригиналним тестом из збирке. Збирка за ову годину нема табелу, па су одговори из решења.</li>
+  </ul>
+  <h3 id="g1-2022"><a href="../mislisa-1/2022/">„Мислиша“ 2022</a></h3>
+  <ul>
+    <li>Задатак 12 из збирке (који се чајник разликује од осталих) је изостављен: у збирци за њега нема решења, а фотографија је премутна да би се поуздано видело који чајник је другачији. Зато тест има 14 задатака и 55 бодова. Задаци 12–14 на сајту су задаци 13–15 у збирци.</li>
+    <li><a href="../mislisa-1/2022/#11">Задатак 11</a>: У збирци нема решења за овај задатак (ни за задатак 13 из збирке, на сајту 12). Одговори су проверени рачуном.</li>
+  </ul>
+  <h3 id="g1-2023"><a href="../mislisa-1/2023/">„Мислиша“ 2023</a></h3>
+  <ul>
+    <li><a href="../mislisa-1/2023/#12">Задатак 12</a>: У збирци пише „Милена је изабрала…“, а затим „На колико начина Ана може…“. Име је погрешно у збирци; остављено је како пише, јер не мења решење.</li>
+  </ul>
+  <h2>2. разред</h2>
+  <h3 id="g2-2008"><a href="../mislisa-2/2008/">„Мислиша“ 2008</a></h3>
+  <ul>
+    <li>„Задатак са звездицом“ са краја теста није укључен, јер нема понуђене одговоре.</li>
+    <li><a href="../mislisa-2/2008/#10">Задатак 10</a>: Носи 5 бодова, како пише у збирци (иначе задаци 6–10 носе по 4). Зато тест има 61 бод.</li>
+  </ul>
+  <h3 id="g2-2021"><a href="../mislisa-2/2021/">„Мислиша“ 2021</a></h3>
+  <ul>
+    <li>На фотографијама задатака у збирци неко је оловком заокружио одговоре, неке и погрешно. Ти трагови нису пренети на сајт; тачни одговори су из табеле.</li>
+  </ul>
+  <h2>3. разред</h2>
+  <h3 id="g3-2007"><a href="../mislisa-3/2007/">„Мислиша“ 2007</a></h3>
+  <ul>
+    <li><a href="../mislisa-3/2007/#19">Задатак 19</a>: Табела у збирци признаје C, D и E, а сајт признаје само C (4). Ако после уклањања треба да остану тачно 3 квадрата и ниједан вишак штапића, најмање се уклањају 4 штапића: 16 − 12 = 4, нпр. горњи и доњи штапић другог и четвртог квадрата. Са 5 или 6 уклоњених штапића такође остају 3 квадрата, али то није најмање. (Ако би вишак штапића смео да остане, био би довољан 1 штапић, а тај одговор није понуђен.)</li>
+  </ul>
+  <h3 id="g3-2009"><a href="../mislisa-3/2009/">„Мислиша“ 2009</a></h3>
+  <ul>
+    <li><a href="../mislisa-3/2009/#12">Задатак 12</a>: Признају се C и D, као у табели: највећа разлика је 9 ако се 0 рачуна као једноцифрен број, а 8 ако се не рачуна.</li>
+  </ul>
+  <h3 id="g3-2016"><a href="../mislisa-3/2016/">„Мислиша“ 2016</a></h3>
+  <ul>
+    <li>У збирци за 3. разред 2016. постоје само задаци 1–6 и 22–25; странице између њих садрже задатке за 4. разред. Сајт има тих 10 задатака (38 бодова). Задаци 7–10 на сајту су задаци 22–25 у збирци и носе по 5 бодова.</li>
+  </ul>
+  <h3 id="g3-2019"><a href="../mislisa-3/2019/">„Мислиша“ 2019</a></h3>
+  <ul>
+    <li><a href="../mislisa-3/2019/#24">Задатак 24</a>: Слика је поново нацртана са правим странама троугла. У збирци су стране благо искривљене тамо где их сече водоравна линија, па би се на тој слици могло избројати само 8 троуглова; званични одговор (11) рачуна са правим странама.</li>
+  </ul>
+  <h3 id="g3-2021"><a href="../mislisa-3/2021/">„Мислиша“ 2021</a></h3>
+  <ul>
+    <li><a href="../mislisa-3/2021/#19">Задатак 19</a>: Слика је поново исечена из збирке са јачим контрастом, јер се сенчење у првом квадрату после „онда је“ готово није видело.</li>
+  </ul>
+  <h3 id="g3-2024"><a href="../mislisa-3/2024/">„Мислиша“ 2024</a></h3>
+  <ul>
+    <li><a href="../mislisa-3/2024/#8">Задатак 8</a>: Одговори A и C су оба „120“, тако пише у збирци. Тачан одговор је D (113), па грешка не мења задатак.</li>
+  </ul>
+  <h2>4. разред</h2>
+  <h3 id="g4-2008"><a href="../mislisa-4/2008/">„Мислиша“ 2008</a></h3>
+  <ul>
+    <li><a href="../mislisa-4/2008/#8">Задатак 8</a>: У решењу у збирци пише (E) 2009, али рачун у истом решењу даје 5000 − 984 − 4·502 = 2008, што је одговор D. Сајт признаје D.</li>
+  </ul>
+  <h3 id="g4-2009"><a href="../mislisa-4/2009/">„Мислиша“ 2009</a></h3>
+  <ul>
+    <li><a href="../mislisa-4/2009/#8">Задатак 8</a>: Признају се D и E, као у табели: зависи да ли се реченица „два пута мање“ прихвата као тачна.</li>
+  </ul>
+  <h3 id="g4-2015"><a href="../mislisa-4/2015/">„Мислиша“ 2015</a></h3>
+  <ul>
+    <li><a href="../mislisa-4/2015/#17">Задатак 17</a>: Признаје се само A, као у табели (бројеви VII и XII). На неким старим сатовима се 4 пише као IIII, што би дало и трећи број; задатак ипак рачуна са римским бројевима како се уче у школи (4 = IV).</li>
+  </ul>
+  <h3 id="g4-2019"><a href="../mislisa-4/2019/">„Мислиша“ 2019</a></h3>
+  <ul>
+    <li><a href="../mislisa-4/2019/#25">Задатак 25</a>: Слике су поново нацртане, јер је у збирци четврта слика одсечена. Нацртане су по истом правилу као прве три и проверене са решењем у збирци.</li>
+  </ul>
+  <h3 id="g4-2021"><a href="../mislisa-4/2021/">„Мислиша“ 2021</a></h3>
+  <ul>
+    <li><a href="../mislisa-4/2021/#6">Задатак 6</a>: Одговор E се у збирци не види (прекривен је датумом са фотографије), па његова вредност на сајту није могла да се провери. То није тачан одговор, па не утиче на задатак. Исто важи за задатак 20.</li>
+    <li><a href="../mislisa-4/2021/#18">Задатак 18</a>: Слика је поново нацртана: на фотографији у збирци сенчење се готово не види. Сенчење је очитано мерењем светлине сваког поља, а резултат се слаже са решењем у збирци (одговор A, заједнички део осенчених области).</li>
+  </ul>
+  </div>
+  <p class="src">Садржај тестова није мој. Задаци су са такмичења „Мислиша“ из збирке Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>). Циљ овог сајта је да деци олакша решавање задатака, како не би морала да их читају из старих скенираних PDF докумената. Сајт је некомерцијалан: аутор од њега ништа не зарађује (нема реклама ни наплате) и не полаже никаква права на задатке, решења и слике. Ако носилац права жели да се нешто измени или уклони, довољно је да се јави преко дугмета „Пријави грешку“.</p>
+  <p class="repbar" data-report-slot></p>
+</div>
+<script src="../report.js" defer></script>
+</body>
+</html>

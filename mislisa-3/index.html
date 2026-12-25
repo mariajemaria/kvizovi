@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow">
 <title>Мислиша · 3. разред</title>
 <link href="../fonts/fonts.css" rel="stylesheet">
 <script>try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
@@ -12,7 +11,7 @@
 :root[data-theme=light]{--bg:#ffd23f;--paper:#ffffff;--grid:#e3ecff;--ink:#1d1b4c;--soft:#4d4b85;--on:#fff;--red:#c8342a;--blue:#2f6bff;--edge:#1d1b4c}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif}
-.wrap{max-width:780px;margin:0 auto;padding:clamp(24px,5vw,56px) max(5vw,16px) 48px}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(24px,5vw,56px) max(5vw,16px) 48px}
 h1{font:800 clamp(36px,7vw,56px)/1.05 Rubik,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
 .sub{margin:0 0 28px;font-weight:700;color:var(--soft)}
 .list{display:grid;gap:16px}
@@ -41,6 +40,13 @@ h1{margin-right:56px}
 .crumbs span{margin:0 6px}
 .gr a{color:inherit;text-decoration:none}
 .gr a:hover{text-decoration:underline}
+.notes h2{font:800 26px/1.2 Rubik,system-ui,sans-serif;margin:30px 0 8px}
+.notes h3{font:800 19px/1.3 Rubik,system-ui,sans-serif;margin:20px 0 6px}
+.notes h3 a,.notes li a{color:var(--ink);text-decoration-thickness:2px;text-underline-offset:3px}
+.notes ul{margin:0;padding-left:22px}
+.notes li{margin:6px 0}
+.notes .gen{background:var(--paper);border:3px solid var(--edge);border-radius:18px;box-shadow:4px 4px 0 var(--edge);padding:14px 18px 14px 38px}
+.src a.nl{font-weight:800}
 </style>
 </head>
 <body>
@@ -147,7 +153,8 @@ document.getElementById('theme').onclick=()=>{const r=document.documentElement,l
       <span class="go">→</span>
     </a>
   </div>
-  <p class="src">Садржај тестова није мој. Задаци су са такмичења „Мислиша“ из збирке Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>). Циљ овог сајта је да деци олакша решавање задатака, како не би морала да их читају из старих скенираних PDF докумената.</p>
+  <p class="src">Садржај тестова није мој. Задаци су са такмичења „Мислиша“ из збирке Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>). Циљ овог сајта је да деци олакша решавање задатака, како не би морала да их читају из старих скенираних PDF докумената. Сајт је некомерцијалан: аутор од њега ништа не зарађује (нема реклама ни наплате) и не полаже никаква права на задатке, решења и слике. Ако носилац права жели да се нешто измени или уклони, довољно је да се јави преко дугмета „Пријави грешку“.</p>
+  <p class="src"><a class="nl" href="../napomene/">Напомене о задацима</a>: шта је и зашто урађено другачије него у збирци.</p>
   <p class="repbar" data-report-slot></p>
 </div>
 <script src="../report.js" defer></script>

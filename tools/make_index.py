@@ -2,14 +2,17 @@
 iz foldera mislisa-N/<godina>/data.json. Pokreni posle dodavanja nove godine:
     python3 tools/make_index.py
 """
-import json, pathlib, re
+import html, json, pathlib, re
 from quiz_info import quiz_info
 
 root = pathlib.Path(__file__).resolve().parent.parent
 GRADES = {g: {'name': f'{g}. разред'} for g in '1234'}
+NOTES = json.loads((root / 'tools' / 'napomene.json').read_text(encoding='utf-8'))
 SRC = ('<p class="src">Садржај тестова није мој. Задаци су са такмичења „Мислиша“ '
        'из збирке Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>). '
-       'Циљ овог сајта је да деци олакша решавање задатака, како не би морала да их читају из старих скенираних PDF докумената.</p>')
+       'Циљ овог сајта је да деци олакша решавање задатака, како не би морала да их читају из старих скенираних PDF докумената. '
+       'Сајт је некомерцијалан: аутор од њега ништа не зарађује (нема реклама ни наплате) и не полаже никаква права на задатке, решења и слике. '
+       'Ако носилац права жели да се нешто измени или уклони, довољно је да се јави преко дугмета „Пријави грешку“.</p>')
 CRUMB_CSS = ('.crumbs{font-weight:700;font-size:15px;color:var(--soft);margin:0 60px 10px 0}\n'
              '.crumbs a{color:var(--ink);text-decoration-thickness:2px;text-underline-offset:3px}\n'
              '.crumbs span{margin:0 6px}\n'
@@ -40,10 +43,21 @@ def card(g, year, n, prefix):
             f'    </a>\n')
 
 
-def write(path, title, body, up):
+NOTES_CSS = ('.notes h2{font:800 26px/1.2 Rubik,system-ui,sans-serif;margin:30px 0 8px}\n'
+             '.notes h3{font:800 19px/1.3 Rubik,system-ui,sans-serif;margin:20px 0 6px}\n'
+             '.notes h3 a,.notes li a{color:var(--ink);text-decoration-thickness:2px;text-underline-offset:3px}\n'
+             '.notes ul{margin:0;padding-left:22px}\n.notes li{margin:6px 0}\n'
+             '.notes .gen{background:var(--paper);border:3px solid var(--edge);border-radius:18px;box-shadow:4px 4px 0 var(--edge);padding:14px 18px 14px 38px}\n'
+             '.src a.nl{font-weight:800}\n')
+
+
+def write(path, title, body, up, notes_link=True):
     h = head.replace('href="fonts/fonts.css"', f'href="{up}fonts/fonts.css"')
     h = re.sub(r'<title>.*?</title>', f'<title>{title}</title>', h, count=1)
-    path.write_text(h + '<div class="wrap">\n' + body + '  ' + SRC + '\n  <p class="repbar" data-report-slot></p>\n</div>\n' + f'<script src="{up}report.js" defer></script>\n' + '</body>\n</html>\n', encoding='utf-8')
+    if '.notes h2{' not in h:
+        h = h.replace('</style>', NOTES_CSS + '</style>', 1)
+    link = f'\n  <p class="src"><a class="nl" href="{up}napomene/">Напомене о задацима</a>: шта је и зашто урађено другачије него у збирци.</p>' if notes_link else ''
+    path.write_text(h + '<div class="wrap">\n' + body + '  ' + SRC + link + '\n  <p class="repbar" data-report-slot></p>\n</div>\n' + f'<script src="{up}report.js" defer></script>\n' + '</body>\n</html>\n', encoding='utf-8')
 
 
 # root: one card per grade, linking to the grade page
@@ -74,3 +88,30 @@ for g, G in GRADES.items():
     body += ''.join(card(g, y, n, '') for y, n in qs) + '  </div>\n'
     write(root / f'mislisa-{g}' / 'index.html', f'Мислиша · {G["name"]}', body, '../')
     print('ok', f'mislisa-{g}', [y for y, _ in qs])
+
+
+# notes page: decisions about tasks (tools/napomene.json)
+def task_link(g, y, n):
+    return f'<a href="../mislisa-{g}/{y}/#{n}">Задатак {n}</a>: ' if n else ''
+
+
+body = ('  <nav class="crumbs" aria-label="Путања"><a href="../">Квизови</a><span>›</span>Напомене</nav>\n'
+        '  <h1>Напомене о задацима</h1>\n  <p class="sub">Шта је и зашто урађено другачије него у збирци.</p>\n'
+        '  <div class="notes">\n  <ul class="gen">\n'
+        + ''.join(f'    <li>{html.escape(t)}</li>\n' for t in NOTES['opste']) + '  </ul>\n')
+by_grade = {}
+for key in sorted(NOTES['kvizovi'], key=lambda k: (k.split('/')[0], k.split('/')[1])):
+    by_grade.setdefault(key.split('/')[0], []).append(key)
+for g, keys in by_grade.items():
+    body += f'  <h2>{GRADES[g]["name"]}</h2>\n'
+    for key in keys:
+        y = key.split('/')[1]
+        assert (root / f'mislisa-{g}' / y / 'data.json').exists(), key
+        body += f'  <h3 id="g{g}-{y}"><a href="../mislisa-{g}/{y}/">„Мислиша“ {y}</a></h3>\n  <ul>\n'
+        for e in NOTES['kvizovi'][key]:
+            body += f'    <li>{task_link(g, y, e.get("n"))}{html.escape(e["t"])}</li>\n'
+        body += '  </ul>\n'
+body += '  </div>\n'
+(root / 'napomene').mkdir(exist_ok=True)
+write(root / 'napomene' / 'index.html', 'Напомене о задацима', body, '../', notes_link=False)
+print('ok napomene', len(NOTES['kvizovi']))
