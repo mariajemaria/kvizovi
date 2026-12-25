@@ -71,7 +71,8 @@ dialog.zoom .zx:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .qnav .lg b{width:16px;height:16px;border-radius:5px;border:2px solid var(--ctl);background:var(--paper)}
 .qnav .lg .c{background:var(--blue)}
 .qnav .lg .d{border-style:dashed;border-color:var(--soft);background:linear-gradient(135deg,var(--green) 50%,var(--red) 50%)}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-top:20px}
+/* tekstualni odgovori u jednoj koloni (bez rasporeda 3 + 2 sa rupom); kratki i slova u jednom redu (make_quiz.py) */
+.opts{display:grid;grid-template-columns:1fr;gap:12px;margin-top:20px}
 .opt{position:relative;font:700 19px/1.25 Nunito,sans-serif;color:var(--ink);background:var(--paper);border:2.5px solid var(--ctl);border-radius:14px;padding:14px 16px;min-height:58px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;box-shadow:3px 3px 0 var(--edge);transition:transform .1s,box-shadow .1s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 /* nevidljiv radio preko cele plocice: citac ekrana na dodir oznacava i aktivira celu plocicu */
 .opt input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;pointer-events:none}
@@ -79,9 +80,12 @@ dialog.zoom .zx:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .opts:not(.locked) .opt:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
 .opt:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:3px}
 @supports not selector(:has(*)){.opt:focus-within{outline:3px solid var(--blue);outline-offset:3px}}
-.opts.letters{grid-template-columns:repeat(5,minmax(0,1fr))}
+.opts.letters,.opts.short{grid-template-columns:repeat(5,minmax(0,1fr))}
 .opts.letters .opt{justify-content:center;padding:10px 4px}
 .opts.letters .k{width:40px;height:40px;font-size:18px}
+.opts.short .opt{justify-content:center;padding:12px 6px;gap:10px;text-align:center}
+@media(max-width:560px){.opts.short{gap:8px}.opts.short .opt{flex-direction:column;gap:6px;padding:10px 2px;font-size:17px}}
+@media(max-width:360px){.opts.letters,.opts.short{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .opt .k{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--ctl);display:grid;place-items:center;font:800 14px Rubik,sans-serif}
 .opt.sel{background:color-mix(in srgb,var(--blue) 18%,var(--paper));border-color:var(--blue);border-width:3.5px;box-shadow:1px 1px 0 var(--blue);transform:translate(2px,2px)}
 .opt.sel .k{background:var(--blue);border-color:var(--blue);color:var(--on)}
@@ -153,6 +157,7 @@ a.btn{display:inline-block;text-decoration:none;text-align:center}
 @supports not selector(:has(*)){.review .ra:focus-visible{outline:3px solid var(--blue);outline-offset:2px}}
 .note{font-size:14px;color:var(--soft);margin-top:20px;font-weight:700}
 .note a{color:var(--ink)}
+.q.long{font-size:clamp(19px,2.6vw,22px);font-weight:600;line-height:1.38}
 .q:focus,.res h2:focus{outline:none}
 .pop{animation:pop .35s ease}
 @keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
@@ -210,6 +215,8 @@ const bod=p=>p+'\u00a0'+(p<5?'бода':'бодова');
 const star=(s)=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="${s==='ok'?'#ffb400':s==='bad'?'var(--redbg)':'none'}" stroke="${s==='ok'?'var(--edge)':s==='bad'?'var(--red)':'var(--starline)'}" stroke-width="${s==='bad'?2:1.6}" stroke-linejoin="round"/>${s==='bad'?'<path d="M9.7 10.7l4.6 4.6M14.3 10.7l-4.6 4.6" stroke="var(--red)" stroke-width="2.4" stroke-linecap="round"/>':''}</svg>`;
 let Q=[],i=0,picks=[],view='q',popAt=-1,navOpen=false,sel=null;
 const TITLE=document.title;
+// pitanja duza od ovoga dobijaju manji, laksi font (.q.long)
+const LONG=120;
 // Odgovori se cuvaju u localStorage (progress.js); PID je null van stranice kviza.
 const PID=window.Progress?Progress.quizId(location.pathname):null;
 const right=k=>picks[k]!=null&&isOk(Q[k],picks[k]);
@@ -275,9 +282,9 @@ function show(){
   const q=Q[i];
   card.innerHTML=`<div class="bar" aria-hidden="true"><b style="width:${done()/Q.length*100}%"></b></div>
   <span class="num">Задатак ${i+1} од ${Q.length} · ${bod(q.pts)}</span><br>
-  <h2 class="q" id="qt" tabindex="-1">${esc(q.q)}</h2>
+  <h2 class="q${q.q.length>LONG?' long':''}" id="qt" tabindex="-1">${esc(q.q)}</h2>
   ${q.img?`<button type="button" class="pic" aria-label="Увећај слику"><img src="${q.img}" alt="Слика уз задатак ${i+1}"></button>`:''}
-  <div role="radiogroup" aria-labelledby="qt" class="opts${q.a.every((a,k)=>a.trim()===L[k])?' letters':''}">${q.a.map((a,k)=>`<label class="opt" id="o${k}" data-k="${k}"><input type="radio" name="ans" value="${k}"><span class="k">${L[k]}</span>${a.trim()===L[k]?'':`<span>${esc(a.trim())}</span>`}</label>`).join('')}</div>
+  <div role="radiogroup" aria-labelledby="qt" class="opts${q.a.every((a,k)=>a.trim()===L[k])?' letters':q.a.every(a=>a.trim().length<=4)?' short':''}">${q.a.map((a,k)=>`<label class="opt" id="o${k}" data-k="${k}"><input type="radio" name="ans" value="${k}"><span class="k">${L[k]}</span>${a.trim()===L[k]?'':`<span>${esc(a.trim())}</span>`}</label>`).join('')}</div>
   <div class="foot on" id="foot"><span class="msg" id="msg"></span><span id="nx"><button type="button" class="btn" id="check" disabled>Провери</button></span></div>
   <div id="rp"></div>
   ${navHtml()}`;

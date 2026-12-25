@@ -41,7 +41,12 @@ for year in sys.argv[2:]:
     s = rep(s, "const h=n===t?'Савршено! Прави си Мислиша!':n>=9?'Одлично мислиш!':n>=6?'Добро је, може и боље!':'Покушај поново, успећеш!';",
         "const h=P===T?'Савршено! Прави си Мислиша!':P>=T*.75?'Одлично мислиш!':P>=T*.5?'Добро је, може и боље!':'Покушај поново, успећеш!';")
     s = rep(s, '<div class="big">${n}<small> / ${t}</small></div>', '<div class="big">${P}<small> / ${T}</small></div><p class="sub">бодова · тачно ${n} од ${t} задатака</p>')
-    s = rep(s, 'class="opts">${q.a.map(', 'class="opts${q.a.every((a,k)=>a.trim()===L[k])?\' letters\':\'\'}">${q.a.map(')
-    s = rep(s, '.opt .k{', '.opts.letters{grid-template-columns:repeat(5,minmax(0,1fr))}\n.opts.letters .opt{justify-content:center;padding:10px 4px}\n.opts.letters .k{width:40px;height:40px;font-size:18px}\n.opt .k{')
+    # letters: odgovori su samo slova; short: svi odgovori do 4 znaka -> pet u jednom redu (na <=360px tri)
+    s = rep(s, 'class="opts">${q.a.map(', 'class="opts${q.a.every((a,k)=>a.trim()===L[k])?\' letters\':q.a.every(a=>a.trim().length<=4)?\' short\':\'\'}">${q.a.map(')
+    s = rep(s, '.opt .k{', '.opts.letters,.opts.short{grid-template-columns:repeat(5,minmax(0,1fr))}\n'
+            '.opts.letters .opt{justify-content:center;padding:10px 4px}\n.opts.letters .k{width:40px;height:40px;font-size:18px}\n'
+            '.opts.short .opt{justify-content:center;padding:12px 6px;gap:10px;text-align:center}\n'
+            '@media(max-width:560px){.opts.short{gap:8px}.opts.short .opt{flex-direction:column;gap:6px;padding:10px 2px;font-size:17px}}\n'
+            '@media(max-width:360px){.opts.letters,.opts.short{grid-template-columns:repeat(3,minmax(0,1fr))}}\n.opt .k{')
     (d / 'index.html').write_text(s, encoding='utf-8')
     print('ok', d.relative_to(root), n)
