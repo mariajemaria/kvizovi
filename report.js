@@ -1,7 +1,7 @@
 // Dugme „Пријави грешку“ + forma. Salje prijavu Cloudflare Workeru, koji otvara GitHub issue.
 // Stranica moze da definise window.reportCtx = () => ({quiz, n, question}) za trenutni zadatak.
 (() => {
-  const ENDPOINT = ''; // npr. https://kvizovi-prijava.<tvoj-nalog>.workers.dev  (prazno = dugme se ne prikazuje)
+  const ENDPOINT = 'https://kvizovi-prijava.mariajemaria.workers.dev';
   if (!ENDPOINT) return;
 
   const css = `
