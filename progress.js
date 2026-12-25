@@ -52,13 +52,13 @@
   // Oblik posle "од": "од 1 теста", "од 3 теста", "од 6 тестова", "од 21 задатка", "од 52 бода"
   const od = (n, few, many) => ((n % 10 === 1 && n % 100 !== 11) || ([2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100)) ? few : many);
 
-  // „N од M реч“ se ne prelama (span.nw); tekst su samo celi brojevi i reci iz ovog fajla.
-  const nw = (a, b, word) => `<span class="nw">${a} од ${b} ${word}</span>`;
+  // Ceo izraz se ne prelama (span.nw), pa nijedna rec ne ostaje sama u redu; tekst su samo celi brojevi i reci iz ovog fajla.
+  const nw = (t) => `<span class="nw">${t}</span>`;
 
   // Stanje kviza, ne ocena: zapocet -> koliko je uradjeno; zavrsen -> bodovi kao na ekranu rezultata.
   const quizLine = (s, n) => (s.done >= n
-    ? { done: true, tag: 'Завршен', text: nw(s.pts, s.max, od(s.max, 'бода', 'бодова')) }
-    : { done: false, tag: 'Настави', text: 'урађено ' + nw(s.done, n, od(n, 'задатка', 'задатака')) });
+    ? { done: true, tag: 'Завршен', text: nw(`${s.pts} од ${s.max} ${od(s.max, 'бода', 'бодова')}`) }
+    : { done: false, tag: 'Настави', text: nw(`урађено ${s.done} од ${n} ${od(n, 'задатка', 'задатака')}`) });
 
   const gradeLine = (items) => {
     let started = 0, finished = 0;
@@ -67,19 +67,21 @@
       if (s) { started++; if (s.done >= it.n) finished++; }
     }
     if (!started) return '';
-    return 'Започето ' + nw(started, items.length, od(items.length, 'теста', 'тестова')) + (finished ? ` · завршено ${finished}` : '');
+    const head = `Започето ${started} од ${items.length} ${od(items.length, 'теста', 'тестова')}`;
+    // tacka ostaje na kraju prvog dela, da nijedan red ne pocne sa „·“
+    return finished ? nw(head + ' ·') + ' ' + nw(`завршено ${finished}`) : nw(head);
   };
 
-  // Red napretka u kartici. Tekst je samo iz ovog fajla i proverenih celih brojeva.
+  // Red napretka: poseban red preko cele sirine kartice, ispod naslova (u uskom stubcu pored znacke se lose prelamao).
+  // Tekst je samo iz ovog fajla i proverenih celih brojeva.
   const setLine = (card, html) => {
-    const div = card.querySelector('div');
     const old = card.querySelector('.prog');
-    if (old) div.removeChild(old);
+    if (old) card.removeChild(old);
     if (!html) return;
     const p = document.createElement('p');
     p.className = 'prog';
     p.innerHTML = html;
-    div.appendChild(p);
+    card.appendChild(p);
   };
 
   // Kartice kviza: data-quiz="mislisa-1/2022" data-n="14".
@@ -103,7 +105,8 @@
   window.Progress = Progress;
 
   const st = document.createElement('style');
-  st.textContent = '.t p.prog{color:var(--ink);margin-top:6px}' +
+  st.textContent = '.t:has(.prog){flex-wrap:wrap;row-gap:12px}.t:has(.prog)>div{flex:1 1 0;min-width:0}' +
+    '.t p.prog{flex:1 0 100%;margin:0;padding-top:10px;border-top:2px dashed color-mix(in srgb,var(--soft) 40%,transparent);color:var(--ink);font-weight:700;font-size:15px;line-height:1.6}' +
     '.t .tag{display:inline-block;font:800 13px/1 Rubik,system-ui,sans-serif;padding:4px 8px;border:2px solid var(--edge);border-radius:8px;background:var(--blue);color:var(--on);margin-right:4px}' +
     ':root{--pgreen:#4fd18a}:root[data-theme=light]{--pgreen:#18804a}' +
     '.t .tag.done{background:var(--pgreen)}.t .prog .nw{white-space:nowrap}';

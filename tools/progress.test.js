@@ -90,8 +90,8 @@ test('summary is null when nothing is answered', () => {
 });
 
 test('quizLine for a started quiz shows how many tasks are done (number phrase kept on one line)', () => {
-  assert.deepStrictEqual(P.quizLine({ done: 5, ok: 2, pts: 9, max: 55 }, 14), { done: false, tag: 'Настави', text: 'урађено <span class="nw">5 од 14 задатака</span>' });
-  assert.strictEqual(P.quizLine({ done: 5, ok: 2, pts: 9, max: 55 }, 21).text, 'урађено <span class="nw">5 од 21 задатка</span>');
+  assert.deepStrictEqual(P.quizLine({ done: 5, ok: 2, pts: 9, max: 55 }, 14), { done: false, tag: 'Настави', text: '<span class="nw">урађено 5 од 14 задатака</span>' });
+  assert.strictEqual(P.quizLine({ done: 5, ok: 2, pts: 9, max: 55 }, 21).text, '<span class="nw">урађено 5 од 21 задатка</span>');
 });
 
 test('quizLine for a finished quiz shows points like the result screen', () => {
@@ -104,15 +104,15 @@ test('gradeLine counts started and finished quizzes', () => {
   const items = [2024, 2023, 2022, 2021, 2020, 2019].map((y) => ({ id: 'mislisa-1/' + y, n: 3 }));
   P.save('mislisa-1/2024', rec([0, 1, 2], 2));
   P.save('mislisa-1/2022', rec([1], 1));
-  assert.strictEqual(P.gradeLine(items), 'Започето <span class="nw">2 од 6 тестова</span> · завршено 1');
+  assert.strictEqual(P.gradeLine(items), '<span class="nw">Започето 2 од 6 тестова ·</span> <span class="nw">завршено 1</span>');
 });
 
 test('gradeLine leaves out finished when none is finished', () => {
   reset();
   P.save('mislisa-1/2024', rec([0], 1));
-  assert.strictEqual(P.gradeLine([{ id: 'mislisa-1/2024', n: 3 }]), 'Започето <span class="nw">1 од 1 теста</span>');
+  assert.strictEqual(P.gradeLine([{ id: 'mislisa-1/2024', n: 3 }]), '<span class="nw">Започето 1 од 1 теста</span>');
   const three = [2024, 2023, 2022].map((y) => ({ id: 'mislisa-1/' + y, n: 3 }));
-  assert.strictEqual(P.gradeLine(three), 'Започето <span class="nw">1 од 3 теста</span>');
+  assert.strictEqual(P.gradeLine(three), '<span class="nw">Започето 1 од 3 теста</span>');
 });
 
 test('gradeLine is empty when nothing is started', () => {
@@ -131,11 +131,13 @@ test('blocked storage does not break anything', () => {
   broken = false;
 });
 
-// Mali lazni DOM za fill: kartica (<a> sa data atributima) sa jednim <div> unutra.
-const fakeCard = (dataset) => {
-  const div = { children: [], appendChild(c) { this.children.push(c); c.parent = this; return c; }, removeChild(c) { this.children = this.children.filter((x) => x !== c); } };
-  return { dataset, div, querySelector: (sel) => (sel === 'div' ? div : sel === '.prog' ? div.children.find((c) => c.className === 'prog') || null : null) };
-};
+// Mali lazni DOM za fill: kartica (<a> sa data atributima); red napretka ide direktno u karticu (ceo red ispod naslova).
+const fakeCard = (dataset) => ({
+  dataset, children: [],
+  appendChild(c) { this.children.push(c); return c; },
+  removeChild(c) { this.children = this.children.filter((x) => x !== c); },
+  querySelector(sel) { return sel === '.prog' ? this.children.find((c) => c.className === 'prog') || null : null; },
+});
 const fakeRoot = (cards) => ({ querySelectorAll: (sel) => cards.filter((c) => (sel === '[data-quiz]' ? 'quiz' in c.dataset : sel === '[data-quizzes]' ? 'quizzes' in c.dataset : false)) });
 globalThis.document = { createElement: (tag) => ({ tag, className: '', innerHTML: '' }) };
 
@@ -145,11 +147,11 @@ test('fill marks a started quiz card with Настави', () => {
   const started = fakeCard({ quiz: 'mislisa-1/2022', n: '14' });
   const fresh = fakeCard({ quiz: 'mislisa-1/2021', n: '15' });
   P.fill(fakeRoot([started, fresh]));
-  assert.strictEqual(started.div.children.length, 1);
-  const p = started.div.children[0];
+  assert.strictEqual(started.children.length, 1);
+  const p = started.children[0];
   assert.strictEqual(p.className, 'prog');
-  assert.strictEqual(p.innerHTML, '<span class="tag">Настави</span> урађено <span class="nw">3 од 14 задатака</span>');
-  assert.strictEqual(fresh.div.children.length, 0);
+  assert.strictEqual(p.innerHTML, '<span class="tag">Настави</span> <span class="nw">урађено 3 од 14 задатака</span>');
+  assert.strictEqual(fresh.children.length, 0);
 });
 
 test('fill marks a finished quiz card with Завршен and points', () => {
@@ -157,7 +159,7 @@ test('fill marks a finished quiz card with Завршен and points', () => {
   P.save('mislisa-1/2022', rec([0, 1, 2], 2, 3, 7, 12));
   const card = fakeCard({ quiz: 'mislisa-1/2022', n: '3' });
   P.fill(fakeRoot([card]));
-  assert.strictEqual(card.div.children[0].innerHTML, '<span class="tag done"><span aria-hidden="true">✓ </span>Завршен</span> <span class="nw">7 од 12 бодова</span>');
+  assert.strictEqual(card.children[0].innerHTML, '<span class="tag done"><span aria-hidden="true">✓ </span>Завршен</span> <span class="nw">7 од 12 бодова</span>');
 });
 
 test('fill adds the grade line to a grade card', () => {
@@ -166,8 +168,8 @@ test('fill adds the grade line to a grade card', () => {
   const grade = fakeCard({ quizzes: 'mislisa-1/2022:14 mislisa-1/2021:15' });
   const empty = fakeCard({ quizzes: 'mislisa-2/2022:15' });
   P.fill(fakeRoot([grade, empty]));
-  assert.strictEqual(grade.div.children[0].innerHTML, 'Започето <span class="nw">1 од 2 теста</span>');
-  assert.strictEqual(empty.div.children.length, 0);
+  assert.strictEqual(grade.children[0].innerHTML, '<span class="nw">Започето 1 од 2 теста</span>');
+  assert.strictEqual(empty.children.length, 0);
 });
 
 test('fill run again replaces the old line and removes it after a reset', () => {
@@ -176,8 +178,8 @@ test('fill run again replaces the old line and removes it after a reset', () => 
   const card = fakeCard({ quiz: 'mislisa-1/2022', n: '14' });
   const root = fakeRoot([card]);
   P.fill(root); P.fill(root);
-  assert.strictEqual(card.div.children.length, 1);
+  assert.strictEqual(card.children.length, 1);
   P.clear('mislisa-1/2022');
   P.fill(root);
-  assert.strictEqual(card.div.children.length, 0);
+  assert.strictEqual(card.children.length, 0);
 });
