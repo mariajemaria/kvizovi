@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Мислиша 2014, 2. разред</title>
+<title>Мислиша 2014, 2.&nbsp;разред</title>
 <link href="../../fonts/fonts.css" rel="stylesheet">
 <script>try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <style>
@@ -25,6 +25,8 @@ h1{font:800 clamp(32px,6vw,48px)/1.05 Rubik,system-ui,sans-serif;letter-spacing:
 .stars{display:flex;gap:4px;flex-wrap:wrap}
 .stars i{width:22px;height:22px;display:block}
 .stars svg{width:100%;height:100%}
+#track{flex-wrap:nowrap}
+#track i{flex:0 1 22px;width:auto;height:auto;aspect-ratio:1}
 .card{position:relative;background:var(--paper);border:3px solid var(--edge);border-radius:22px;box-shadow:6px 6px 0 var(--edge);padding:clamp(18px,4vw,34px);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}
 .bar{height:12px;border:2px solid var(--edge);border-radius:99px;background:var(--paper);overflow:hidden;margin-bottom:18px}
 .bar b{display:block;height:100%;background:var(--blue);width:0;transition:width .35s}
@@ -37,7 +39,7 @@ dialog.zoom{padding:10px;border:3px solid var(--edge);border-radius:16px;backgro
 dialog.zoom::backdrop{background:rgba(10,8,30,.75)}
 dialog.zoom img{display:block;max-width:calc(96vw - 26px);max-height:calc(96vh - 26px);width:auto;height:auto}
 .qnav{margin:22px 0 0}
-.qnav summary{display:inline-flex;align-items:center;gap:6px;list-style:none;cursor:pointer;font:700 14px Nunito,sans-serif;color:var(--soft);padding:4px 2px;border-radius:6px;transition:color .15s}
+.qnav summary{display:inline-flex;align-items:center;gap:6px;list-style:none;cursor:pointer;font:700 14px Nunito,sans-serif;color:var(--soft);min-height:44px;padding:10px 4px;border-radius:6px;transition:color .15s}
 .qnav summary span{text-decoration:underline dotted;text-underline-offset:4px}
 .qnav summary::-webkit-details-marker{display:none}
 .qnav summary::after{content:'▾';font-size:12px;transition:transform .15s}
@@ -64,20 +66,30 @@ dialog.zoom img{display:block;max-width:calc(96vw - 26px);max-height:calc(96vh -
 .qnav .lg .c{background:var(--blue)}
 .qnav .lg .d{border-style:dashed;border-color:var(--soft);background:linear-gradient(135deg,var(--green) 50%,var(--red) 50%)}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-top:20px}
-.opt{font:700 19px/1.25 Nunito,sans-serif;color:var(--ink);background:var(--paper);border:2.5px solid var(--edge);border-radius:14px;padding:14px 16px;min-height:58px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;box-shadow:3px 3px 0 var(--edge);transition:transform .1s,box-shadow .1s}
-.opt:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--edge)}
-.opt:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
-.opt:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.opt{position:relative;font:700 19px/1.25 Nunito,sans-serif;color:var(--ink);background:var(--paper);border:2.5px solid var(--edge);border-radius:14px;padding:14px 16px;min-height:58px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;box-shadow:3px 3px 0 var(--edge);transition:transform .1s,box-shadow .1s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+/* nevidljiv radio preko cele plocice: citac ekrana na dodir oznacava i aktivira celu plocicu */
+.opt input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;pointer-events:none}
+.opts:not(.locked) .opt:hover:not(.sel){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--edge)}
+.opts:not(.locked) .opt:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+.opt:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:3px}
+@supports not selector(:has(*)){.opt:focus-within{outline:3px solid var(--blue);outline-offset:3px}}
 .opts.letters{grid-template-columns:repeat(5,minmax(0,1fr))}
 .opts.letters .opt{justify-content:center;padding:10px 4px}
 .opts.letters .k{width:40px;height:40px;font-size:18px}
 .opt .k{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--edge);display:grid;place-items:center;font:800 14px Rubik,sans-serif}
-.opt:disabled{cursor:default}
+.opt.sel{background:color-mix(in srgb,var(--blue) 18%,var(--paper));border-color:var(--blue);border-width:3.5px;box-shadow:1px 1px 0 var(--blue);transform:translate(2px,2px)}
+.opt.sel .k{background:var(--blue);border-color:var(--blue);color:var(--on)}
+.opts.locked .opt{cursor:default}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#check:disabled{background:var(--paper);color:var(--soft);border-style:dashed;border-color:var(--soft);box-shadow:none;cursor:not-allowed;transform:none}
 .opt.ok{background:var(--greenbg);border-color:var(--green);box-shadow:3px 3px 0 var(--green)}
 .opt.ok .k{background:var(--green);border-color:var(--green);color:var(--on)}
 .opt.bad{background:var(--redbg);border-color:var(--red);box-shadow:3px 3px 0 var(--red)}
 .opt.bad .k{background:var(--red);border-color:var(--red);color:var(--on)}
-.opt.dim{opacity:.45}
+.opt.dim{color:var(--soft);border-style:dashed;border-color:color-mix(in srgb,var(--soft) 55%,var(--paper));box-shadow:none}
+.opt.dim .k{border-color:currentColor}
+.opt .mk{position:absolute;top:-11px;right:-11px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 15px/1 Rubik,sans-serif;color:var(--on);border:2.5px solid var(--paper)}
+.opt.ok .mk{background:var(--green)}.opt.bad .mk{background:var(--red)}
 .resume{margin:0 0 14px;padding:8px 14px;border-left:4px solid var(--blue);background:var(--paper);border-radius:0 12px 12px 0;font-weight:700}
 .resume[hidden]{display:none}
 .linkbtn{font:inherit;font-weight:800;color:var(--ink);background:none;border:0;padding:6px 0;min-height:44px;cursor:pointer;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
@@ -93,15 +105,21 @@ a.btn{display:inline-block;text-decoration:none}
 .res .acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
 .foot.on{margin-top:22px;min-height:52px}
+#foot,#check{scroll-margin:16px}
+.msg:empty{display:none}
+#nx{margin-left:auto}
+@media(max-width:560px){#nx{flex:1 1 100%}#nx .btn{width:100%}}
 .replink{font:700 15px Nunito,system-ui,sans-serif;color:var(--soft);background:none;border:0;padding:8px 2px;min-height:44px;margin-top:6px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
 .replink:hover{color:var(--ink)}
 .replink:focus-visible,.review .rf:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:8px}
 .review .rf{position:absolute;top:4px;right:4px;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;border-radius:10px;color:var(--soft);cursor:pointer;padding:0}
+.review .rf[hidden]{display:none}
 .review .rf:hover{color:var(--ink);background:var(--grid)}
 .msg{white-space:pre-line;font:800 20px Rubik,sans-serif}
 .msg.ok{color:var(--green)}.msg.bad{color:var(--red)}
 .btn{font:800 18px Rubik,sans-serif;color:var(--on);background:var(--blue);border:2.5px solid var(--edge);border-radius:14px;padding:12px 22px;min-height:50px;cursor:pointer;box-shadow:3px 3px 0 var(--edge)}
 .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+.btn:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .btn.ghost{background:var(--paper);color:var(--ink)}
 .res{text-align:center}
 .big{font:800 clamp(64px,14vw,110px)/1 Rubik,sans-serif;margin:8px 0}
@@ -113,12 +131,20 @@ a.btn{display:inline-block;text-decoration:none}
 .review div{position:relative;white-space:pre-line;background:var(--paper);border:2px solid var(--edge);border-radius:12px;padding:10px 56px 10px 14px;font-size:15px}
 .review b{font-family:Rubik,sans-serif}
 .review .y{color:var(--green)}.review .n{color:var(--red)}
+.review .ra{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--soft) 55%,transparent);text-decoration-thickness:1.5px;text-underline-offset:3px}
+.review .ra::after{content:'';position:absolute;inset:0;border-radius:10px}
+.review .rf{z-index:1}
+.review div{transition:transform .1s,box-shadow .1s}
+.review div:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--edge)}
+.review .ra:focus-visible{outline:none}
+.review div:has(.ra:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+@supports not selector(:has(*)){.review .ra:focus-visible{outline:3px solid var(--blue);outline-offset:2px}}
 .note{font-size:14px;color:var(--soft);margin-top:20px;font-weight:700}
 .note a{color:var(--ink)}
 .q:focus,.res h2:focus{outline:none}
 .pop{animation:pop .35s ease}
 @keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
-@media(prefers-reduced-motion:reduce){.pop{animation:none}.bar b,.opt{transition:none}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.bar b,.opt,.review div{transition:none}}
 :root[data-theme=light]{color-scheme:light}
 .theme{position:absolute;z-index:5;top:calc(14px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));width:46px;height:46px;border-radius:50%;border:2.5px solid var(--edge);background:var(--paper);color:var(--ink);box-shadow:3px 3px 0 var(--edge);cursor:pointer;display:grid;place-items:center;padding:0}
 .theme:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
@@ -131,28 +157,30 @@ h1{margin-right:56px}
 .crumbs{font-weight:700;font-size:15px;color:var(--soft);margin:0 60px 10px 0}
 .crumbs a{color:var(--ink);text-decoration-thickness:2px;text-underline-offset:3px}
 .crumbs span{margin:0 6px}
+/* telefon: nizi zaglavlje, da kartica i dugmad budu sto vise u ekranu */
+@media(max-width:600px){header{gap:10px;margin-bottom:14px}.crumbs{margin-bottom:6px}.sub{margin-top:2px;font-size:15px;line-height:1.35}#track{gap:2px}}
 </style>
 </head>
 <body>
-<button class="theme" id="theme" type="button" aria-label="Промени тему (светла / тамна)" title="Светла / тамна тема">
+<button class="theme" id="theme" type="button" aria-label="Светла тема" aria-pressed="false" title="Светла / тамна тема">
   <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
   <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
 </button>
 <script>
-document.getElementById('theme').onclick=()=>{const r=document.documentElement,l=r.dataset.theme!=='light';if(l)r.dataset.theme='light';else delete r.dataset.theme;try{localStorage.setItem('theme',l?'light':'dark')}catch(e){}};
+{const b=document.getElementById('theme'),r=document.documentElement,sync=()=>b.setAttribute('aria-pressed',r.dataset.theme==='light');sync();b.onclick=()=>{const l=r.dataset.theme!=='light';if(l)r.dataset.theme='light';else delete r.dataset.theme;try{localStorage.setItem('theme',l?'light':'dark')}catch(e){}sync()}}
 </script>
 
 <div class="wrap">
   <header>
     <div>
-      <nav class="crumbs" aria-label="Путања"><a href="../../">Квизови</a><span>›</span><a href="../">2. разред</a><span>›</span>2014</nav>
+      <nav class="crumbs" aria-label="Путања"><a href="../../">Квизови</a><span>›</span><a href="../">2.&nbsp;разред</a><span>›</span>2014</nav>
       <h1>„Мислиша“ 2014</h1>
-      <p class="sub">Математичко такмичење · 2. разред · 15 задатака · 60 бодова</p>
+      <p class="sub">Математичко такмичење · 2.&nbsp;разред · 15&nbsp;задатака · 60&nbsp;бодова</p>
     </div>
     <div class="stars" id="track" role="img" aria-label="Освојене звездице"></div>
   </header>
   <p class="resume" id="resume" hidden><span id="resumetxt"></span> <button type="button" class="linkbtn" id="reset">Обриши одговоре и почни поново</button></p>
-  <main class="card" id="card"><p class="q">Учитавам задатке…</p></main>
+  <main class="card" id="card" data-report-inline><p class="q">Учитавам задатке…</p></main>
   <p class="repbar" data-report-slot></p>
   <p class="note">Задаци и слике нису моји: преузети су из збирке задатака са такмичења „Мислиша“ Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>). Тачни одговори су из њихових званичних табела и решења. Циљ овог сајта је да деци олакша решавање задатака, како не би морала да их читају из старих скенираних PDF докумената. Сајт је некомерцијалан и аутор не полаже права на садржај. <a href="../../napomene/">Напомене о задацима</a>.</p>
 </div>
@@ -162,9 +190,10 @@ document.getElementById('theme').onclick=()=>{const r=document.documentElement,l
 {
 const card=document.getElementById('card'),track=document.getElementById('track');
 const L='ABCDE';
-const bod=p=>p+' '+(p<5?'бода':'бодова');
-const star=(c)=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="${c}" stroke="${c==='#ffb400'?'var(--edge)':'var(--starline)'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
-let Q=[],i=0,picks=[],view='q',popAt=-1,navOpen=false;
+const bod=p=>p+'\u00a0'+(p<5?'бода':'бодова');
+// s: 'ok' zlatna, 'bad' netacno (crvena ivica i ✗), '' bez odgovora
+const star=(s)=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="${s==='ok'?'#ffb400':s==='bad'?'var(--redbg)':'var(--paper)'}" stroke="${s==='ok'?'var(--edge)':s==='bad'?'var(--red)':'var(--starline)'}" stroke-width="${s==='bad'?2:1.6}" stroke-linejoin="round"/>${s==='bad'?'<path d="M9.7 10.7l4.6 4.6M14.3 10.7l-4.6 4.6" stroke="var(--red)" stroke-width="2.4" stroke-linecap="round"/>':''}</svg>`;
+let Q=[],i=0,picks=[],view='q',popAt=-1,navOpen=false,sel=null;
 // Odgovori se cuvaju u localStorage (progress.js); PID je null van stranice kviza.
 const PID=window.Progress?Progress.quizId(location.pathname):null;
 const right=k=>picks[k]!=null&&isOk(Q[k],picks[k]);
@@ -185,7 +214,7 @@ function feedback(q,k){
   const ok=isOk(q,k);
   const letters=answers.filter(n=>n!==k).map(n=>L[n]);
   const list=letters.length>1?letters.slice(0,-1).join(', ')+' и '+letters[letters.length-1]:letters[0];
-  if(!ok)return (letters.length>1?'Тачни одговори: ':'Тачан одговор: ')+list;
+  if(!ok)return 'Није тачно.\n'+(letters.length>1?'Тачни одговори су ':'Тачан одговор је ')+list+'.';
   if(!letters.length)return 'Браво, тачно!';
   return 'Браво, тачно!\n'+(letters.length===1?'Признаје се и одговор ':'Признају се и одговори ')+list+'.';
 }
@@ -202,7 +231,7 @@ function reviewAnswer(q,pick){
 function drawTrack(){
   const won=Q.reduce((s,q,k)=>s+(picks[k]!=null&&isOk(q,picks[k])?1:0),0);
   track.setAttribute('aria-label',`Освојене звездице: ${won} од ${Q.length}`);
-  track.innerHTML=Q.map((q,k)=>{const p=picks[k];const c=p==null?'var(--paper)':(isOk(q,p)?'#ffb400':'color-mix(in srgb,var(--paper) 60%,var(--soft))');return `<i class="${k===popAt&&isOk(q,p)?'pop':''}">${star(c)}</i>`}).join('');
+  track.innerHTML=Q.map((q,k)=>{const p=picks[k];const c=p==null?'':(isOk(q,p)?'ok':'bad');return `<i class="${c==='ok'&&k===popAt?'pop':c}">${star(c)}</i>`}).join('');
 }
 const done=()=>Q.reduce((s,q,k)=>s+(picks[k]!=null?1:0),0);
 const nextOpen=()=>{for(let d=1;d<=Q.length;d++){const k=(i+d)%Q.length;if(picks[k]==null)return k}return -1};
@@ -228,16 +257,34 @@ function show(){
   const q=Q[i];
   card.innerHTML=`<div class="bar" aria-hidden="true"><b style="width:${done()/Q.length*100}%"></b></div>
   <span class="num">Задатак ${i+1} од ${Q.length} · ${bod(q.pts)}</span><br>
-  <p class="q" tabindex="-1">${esc(q.q)}</p>
+  <p class="q" id="qt" tabindex="-1">${esc(q.q)}</p>
   ${q.img?`<button type="button" class="pic" aria-label="Увећај слику"><img src="${q.img}" alt="Слика уз задатак ${i+1}"></button>`:''}
-  <div class="opts${q.a.every((a,k)=>a.trim()===L[k])?' letters':''}">${q.a.map((a,k)=>`<button class="opt" id="o${k}" data-k="${k}"><span class="k">${L[k]}</span>${a.trim()===L[k]?'':`<span>${esc(a.trim())}</span>`}</button>`).join('')}</div>
-  <div class="foot" id="foot"><span class="msg" id="msg" aria-live="polite"></span><span id="nx"></span></div>
+  <div role="radiogroup" aria-labelledby="qt" class="opts${q.a.every((a,k)=>a.trim()===L[k])?' letters':''}">${q.a.map((a,k)=>`<label class="opt" id="o${k}" data-k="${k}"><input type="radio" name="ans" value="${k}"><span class="k">${L[k]}</span>${a.trim()===L[k]?'':`<span>${esc(a.trim())}</span>`}</label>`).join('')}</div>
+  <div class="foot on" id="foot"><span class="msg" id="msg"></span><span id="nx"><button type="button" class="btn" id="check" disabled>Провери</button></span></div>
   <div id="rp"></div>
   ${navHtml()}`;
-  card.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+  // Izbor se moze menjati; tek "Провери" upisuje odgovor (pick).
+  sel=null;
+  card.querySelectorAll('.opt input').forEach(r=>r.onchange=()=>choose(+r.value));
+  document.getElementById('check').onclick=()=>{if(sel!=null&&picks[i]==null)pick(sel)};
   const pc=card.querySelector('.pic');if(pc)pc.onclick=()=>{zd.querySelector('img').src=q.img;zd.showModal()};
+  drawRep();
   drawNav();
   if(picks[i]!=null)answered(false);
+}
+// Prijava je samo u kartici (data-report-inline), i pre odgovora. report.js se ucitava sa defer,
+// pa moze stici posle prikaza: tada se ovde dodaje link i otkrivaju zastavice u rezultatu.
+function drawRep(){
+  if(window.openReport)card.querySelectorAll('.rf[hidden]').forEach(b=>b.hidden=false);
+  const rp=document.getElementById('rp');if(!rp||rp.firstChild||!window.openReport)return;
+  rp.innerHTML=`<button type="button" class="replink">${FLAG}Мислиш да је ово грешка? Пријави</button>`;rp.firstChild.onclick=()=>window.openReport();
+}
+document.addEventListener('DOMContentLoaded',drawRep);
+function choose(k){
+  sel=k;
+  card.querySelectorAll('.opt').forEach(b=>b.classList.toggle('sel',+b.dataset.k===k));
+  const c=document.getElementById('check');c.disabled=false;
+  c.scrollIntoView({block:'nearest',behavior:reduceMotion?'auto':'smooth'});
 }
 function pick(k){
   picks[i]=k;popAt=i;
@@ -246,18 +293,21 @@ function pick(k){
   answered(true);
   drawTrack();
 }
+// ✓ / ✗ u plocici, da stanje ne zavisi samo od boje; tekst za citac ekrana.
+const mark=(b,s,t)=>b.insertAdjacentHTML('beforeend',`<span class="mk" aria-hidden="true">${s}</span><span class="sr">, ${t}</span>`);
 function answered(fresh){
   const q=Q[i],k=picks[i];
-  card.querySelectorAll('.opt').forEach(b=>{const n=+b.dataset.k;b.disabled=true;if(isOk(q,n))b.classList.add('ok');else if(n===k)b.classList.add('bad');else b.classList.add('dim')});
+  card.querySelector('.opts').classList.add('locked');
+  card.querySelectorAll('.opt').forEach(b=>{const n=+b.dataset.k,r=b.querySelector('input');r.checked=n===k;r.disabled=true;b.classList.remove('sel');if(isOk(q,n)){b.classList.add('ok');mark(b,'✓',n===k?'твој одговор, тачно':'тачан одговор')}else if(n===k){b.classList.add('bad');mark(b,'✗','твој одговор, није тачно')}else b.classList.add('dim')});
   const m=document.getElementById('msg');
   m.textContent=feedback(q,k);
   m.className=isOk(q,k)?'msg ok':'msg bad';
   card.querySelector('.bar b').style.width=(done()/Q.length*100)+'%';
   const nx=nextOpen();
-  document.getElementById('nx').innerHTML=`<button class="btn" id="next">${nx<0?'Види резултат':nx<i?`Врати се на задатак ${nx+1} →`:nx>i+1?`Следећи задатак (${nx+1}) →`:'Следећи задатак →'}</button>`;
+  document.getElementById('nx').innerHTML=`<button class="btn" id="next" aria-describedby="msg">${nx<0?'Види резултат':nx<i?`Врати се на задатак ${nx+1} →`:nx>i+1?`Следећи задатак (${nx+1}) →`:'Следећи задатак →'}</button>`;
   document.getElementById('foot').classList.add('on');
-  if(window.openReport){document.getElementById('rp').innerHTML=`<button type="button" class="replink">${FLAG}Мислиш да је ово грешка? Пријави</button>`;card.querySelector('.replink').onclick=()=>window.openReport()}
-  const nb=document.getElementById('next');nb.onclick=()=>{if(nx<0)result();else go(nx)};if(fresh)nb.focus({preventScroll:true});
+  // Poruka se cita uz fokus na #next (aria-describedby); aria-live bi prekinulo pomeranje fokusa.
+  const nb=document.getElementById('next');nb.onclick=()=>{if(nx<0)result();else go(nx)};if(fresh){nb.focus({preventScroll:true});document.getElementById('foot').scrollIntoView({block:'nearest',behavior:reduceMotion?'auto':'smooth'})}
   drawNav();
 }
 function result(){
@@ -268,9 +318,9 @@ function result(){
   card.innerHTML=`<div class="res">
     <h2 tabindex="-1">${h}</h2>
     <div class="big">${P}<small> / ${T}</small></div><p class="sub">бодова · тачно ${n} од ${t} задатака</p>
-    <div class="stars" role="img" aria-label="Освојене звездице: ${n} од ${t}">${Q.map((q,k)=>`<i>${star(isOk(q,picks[k])?'#ffb400':'color-mix(in srgb,var(--paper) 60%,var(--soft))')}</i>`).join('')}</div>
+    <div class="stars" role="img" aria-label="Освојене звездице: ${n} од ${t}">${Q.map((q,k)=>`<i>${star(isOk(q,picks[k])?'ok':'bad')}</i>`).join('')}</div>
     <div class="acts"><a class="btn" href="../">Назад на тестове</a><button class="btn ghost" type="button" id="again">Почни поново</button></div>
-    <div class="review">${Q.map((q,k)=>{const ok=isOk(q,picks[k]);return `<div>${window.openReport?`<button type="button" class="rf" data-k="${k}" aria-label="Пријави грешку у задатку ${k+1}" title="Пријави грешку у задатку ${k+1}">${FLAG}</button>`:''}<b class="${ok?'y':'n'}">${k+1}. ${ok?'✓':'✗'}</b> ${esc(q.q)}<br>${reviewAnswer(q,picks[k])}</div>`}).join('')}</div>
+    <div class="review">${Q.map((q,k)=>{const ok=isOk(q,picks[k]);return `<div><button type="button" class="rf" data-k="${k}" aria-label="Пријави грешку у задатку ${k+1}" title="Пријави грешку у задатку ${k+1}"${window.openReport?'':' hidden'}>${FLAG}</button><a class="ra" href="#${k+1}"><b class="${ok?'y':'n'}">${k+1}. <span aria-hidden="true">${ok?'✓':'✗'}</span><span class="sr">${ok?'тачно':'нетачно'}</span></b> ${esc(q.q)}</a><br>${reviewAnswer(q,picks[k])}</div>`}).join('')}</div>
   </div>`;
   const qt=document.querySelector('h1').textContent;
   card.querySelectorAll('.rf').forEach(b=>{const k=+b.dataset.k;b.onclick=()=>window.openReport({quiz:qt,n:k+1,question:Q[k].q})});

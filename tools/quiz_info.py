@@ -6,8 +6,11 @@ PARTIAL = {
 }
 
 
-def quiz_info(grade, year, count):
+def quiz_info(grade, year, count, with_grade=True):
+    """(podnaslov, napomena). with_grade=False izostavlja razred (kartice na stranici razreda).
+    Broj i rec koja ide uz njega spojeni su sa &nbsp; da se ne prelome u dva reda."""
     expected, note = PARTIAL.get((grade, year), (count, ''))
+    g = f' · {grade}.&nbsp;разред' if with_grade else ''
     if count < expected:
-        return f'Непотпун тест · {grade}. разред · {count} од {expected} задатака', note
-    return f'Математичко такмичење · {grade}. разред · {count} задатака', ''
+        return f'Непотпун тест{g} · {count}&nbsp;од&nbsp;{expected}&nbsp;задатака', note
+    return f'Математичко такмичење{g} · {count}&nbsp;задатака', ''

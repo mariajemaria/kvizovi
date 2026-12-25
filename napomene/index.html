@@ -55,12 +55,12 @@ h1{margin-right:56px}
 </style>
 </head>
 <body>
-<button class="theme" id="theme" type="button" aria-label="Промени тему (светла / тамна)" title="Светла / тамна тема">
+<button class="theme" id="theme" type="button" aria-label="Светла тема" aria-pressed="false" title="Светла / тамна тема">
   <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
   <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
 </button>
 <script>
-document.getElementById('theme').onclick=()=>{const r=document.documentElement,l=r.dataset.theme!=='light';if(l)r.dataset.theme='light';else delete r.dataset.theme;try{localStorage.setItem('theme',l?'light':'dark')}catch(e){}};
+{const b=document.getElementById('theme'),r=document.documentElement,sync=()=>b.setAttribute('aria-pressed',r.dataset.theme==='light');sync();b.onclick=()=>{const l=r.dataset.theme!=='light';if(l)r.dataset.theme='light';else delete r.dataset.theme;try{localStorage.setItem('theme',l?'light':'dark')}catch(e){}sync()}}
 </script>
 <div class="wrap">
   <nav class="crumbs" aria-label="Путања"><a href="../">Квизови</a><span>›</span>Напомене</nav>
@@ -77,7 +77,7 @@ document.getElementById('theme').onclick=()=>{const r=document.documentElement,l
     <li>Неке напомене објашњавају решење. Тај део је скривен испод „Образложење (открива решење)“ и види се тек кад се кликне.</li>
     <li>Сајт је некомерцијалан: аутор од њега ништа не зарађује (нема реклама ни наплате) и не полаже никаква права на задатке, решења и слике, која припадају Математичком друштву „Архимедес“. Ако носилац права жели да се нешто измени или уклони са сајта, довољно је да се јави преко дугмета „Пријави грешку“ и то ће бити урађено.</li>
   </ul>
-  <h2>1. разред</h2>
+  <h2>1.&nbsp;разред</h2>
   <h3 id="g1-2021"><a href="../mislisa-1/2021/">„Мислиша“ 2021</a></h3>
   <ul>
     <li>Тест је замењен оригиналним тестом из збирке; ранија верзија на сајту била је прерађена копија са другог сајта.</li>
@@ -91,7 +91,7 @@ document.getElementById('theme').onclick=()=>{const r=document.documentElement,l
   <ul>
     <li><a href="../mislisa-1/2023/#12">Задатак 12</a>: У збирци пише „Милена је изабрала…“, а затим „На колико начина Ана може…“. Име је погрешно у збирци; остављено је како пише, јер не мења решење.</li>
   </ul>
-  <h2>2. разред</h2>
+  <h2>2.&nbsp;разред</h2>
   <h3 id="g2-2008"><a href="../mislisa-2/2008/">„Мислиша“ 2008</a></h3>
   <ul>
     <li>„Задатак са звездицом“ са краја теста није укључен, јер нема понуђене одговоре.</li>
@@ -101,7 +101,7 @@ document.getElementById('theme').onclick=()=>{const r=document.documentElement,l
   <ul>
     <li>На фотографијама задатака у збирци неко је оловком заокружио одговоре, неке и погрешно. Ти трагови нису пренети на сајт; тачни одговори су из табеле.</li>
   </ul>
-  <h2>3. разред</h2>
+  <h2>3.&nbsp;разред</h2>
   <h3 id="g3-2007"><a href="../mislisa-3/2007/">„Мислиша“ 2007</a></h3>
   <ul>
     <li><a href="../mislisa-3/2007/#19">Задатак 19</a>: Табела у збирци признаје три одговора, а сајт признаје само један, јер задатак пита колико штапића најмање треба уклонити.<details><summary>Образложење (открива решење)</summary><p>Табела признаје C, D и E, а сајт само C (4). Ако после уклањања треба да остану тачно 3 квадрата и ниједан вишак штапића, најмање се уклањају 4 штапића: 16 − 12 = 4, нпр. горњи и доњи штапић другог и четвртог квадрата. Са 5 или 6 уклоњених штапића такође остају 3 квадрата, али то није најмање. (Ако би вишак штапића смео да остане, био би довољан 1 штапић, а тај одговор није понуђен.)</p></details></li>
@@ -126,7 +126,7 @@ document.getElementById('theme').onclick=()=>{const r=document.documentElement,l
   <ul>
     <li><a href="../mislisa-3/2024/#8">Задатак 8</a>: Одговори A и C су оба „120“, тако пише у збирци. Грешка не мења задатак.<details><summary>Образложење (открива решење)</summary><p>Тачан одговор је D (113), па то што су A и C исти не утиче на решење.</p></details></li>
   </ul>
-  <h2>4. разред</h2>
+  <h2>4.&nbsp;разред</h2>
   <h3 id="g4-2008"><a href="../mislisa-4/2008/">„Мислиша“ 2008</a></h3>
   <ul>
     <li><a href="../mislisa-4/2008/#8">Задатак 8</a>: Сајт признаје други одговор него решење у збирци, јер рачун у том истом решењу даје други резултат.<details><summary>Образложење (открива решење)</summary><p>У решењу у збирци пише (E) 2009, али рачун у истом решењу даје 5000 − 984 − 4·502 = 2008, што је одговор D. Сајт признаје D.</p></details></li>

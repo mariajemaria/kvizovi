@@ -1,6 +1,7 @@
 // Dugme „Пријави грешку“ + forma. Salje prijavu Cloudflare Workeru, koji otvara GitHub issue.
 // Stranica moze da definise window.reportCtx = () => ({quiz, n, question}) za trenutni zadatak.
 // window.openReport(ctx) otvara formu (bez ctx koristi reportCtx); stranica ga koristi za prijavu iz kartice i pregleda.
+// Ako stranica ima [data-report-inline] (kviz), sama prikazuje link za prijavu, pa se dugme u podnozju ne dodaje.
 (() => {
   const ENDPOINT = 'https://kvizovi-prijava.mariajemaria.workers.dev';
   if (!ENDPOINT) return;
@@ -90,6 +91,7 @@ dialog.rep button:disabled{opacity:.6;cursor:default}`;
   };
 
   window.openReport = open;
+  if (document.querySelector('[data-report-inline]')) return;
   const mk = () => { const b = document.createElement('button'); b.type = 'button'; b.className = 'repbtn';
     b.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Пријави грешку';
     b.onclick = () => open(); return b; };
