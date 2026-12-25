@@ -69,7 +69,7 @@ def write(path, title, body, up, notes_link=True):
         h = h.replace('</style>', SPOILER_CSS + '</style>', 1)
     if '.nw{' not in h:
         h = h.replace('</style>', WRAP_CSS + '</style>', 1)
-    link = f'\n  <p class="src"><a class="nl" href="{up}napomene/">Напомене о задацима</a>: шта је и зашто урађено другачије него у збирци.</p>' if notes_link else ''
+    link = f'\n  <p class="src"><a class="nl" href="{up}napomene/">Напомене о задацима</a>: шта је и зашто урађено другачије него у збирци или тесту.</p>' if notes_link else ''
     path.write_text(h + '<main class="wrap">\n' + body + '  ' + SRC + link + '\n  <p class="repbar" data-report-slot></p>\n</main>\n' + f'<script src="{up}progress.js" defer></script>\n<script src="{up}report.js" defer></script>\n' + '</body>\n</html>\n', encoding='utf-8')
 
 
@@ -110,7 +110,7 @@ def task_link(g, y, n):
 
 
 body = ('  <nav class="crumbs" aria-label="Путања"><a href="../">Квизови</a><span aria-hidden="true">›</span>Напомене</nav>\n'
-        '  <h1>Напомене о задацима</h1>\n  <p class="sub">Шта је и зашто урађено другачије него у збирци.</p>\n'
+        '  <h1>Напомене о задацима</h1>\n  <p class="sub">Шта је и зашто урађено другачије него у збирци или тесту.</p>\n'
         '  <div class="notes">\n  <ul class="gen">\n'
         + ''.join(f'    <li>{html.escape(t)}</li>\n' for t in NOTES['opste']) + '  </ul>\n')
 by_grade = {}

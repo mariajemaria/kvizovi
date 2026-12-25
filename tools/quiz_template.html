@@ -96,6 +96,8 @@ dialog.zoom .zx:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .opts.locked .opt{cursor:default}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* eksponenti i indeksi (x², A₁): fontom sajta, dovoljno krupni za decu */
+/* dug izraz bez razmaka se prelama tek kad ne staje (stranica nikad ne ide u stranu) */
+h2.q,.opt>span:last-child{overflow-wrap:anywhere}
 sup,sub{font-size:.72em;line-height:0}sup{vertical-align:.5em}sub{vertical-align:-.2em}
 #check:disabled{background:var(--paper);color:var(--soft);border-style:dashed;border-color:var(--soft);box-shadow:none;cursor:not-allowed;transform:none}
 .opt.ok{background:var(--greenbg);border-color:var(--green);box-shadow:3px 3px 0 var(--green)}
