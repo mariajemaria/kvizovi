@@ -114,11 +114,18 @@ module.exports = {
       for (const [status, text] of [[429, 'Превише пријава заредом. Покушај поново за минут.'], [500, 'Пријава није послата. Покушај поново мало касније.']]) {
         const c = await t.context();
         c.worker.status = status;
+        let release;
+        c.worker.hold = new Promise((r) => { release = r; });
         const page = await c.newPage();
         await lib.open(page, `${QUIZ}/#3`, '#card .replink');
         await openForm(page);
         await fillValid(page);
         await page.click('#repsend');
+        // focus moves away while the answer is pending; the error brings it back to Пошаљи
+        await page.waitForFunction(() => document.getElementById('repout').textContent === 'Шаљем…');
+        await page.focus('#repdesc');
+        release();
+        c.worker.hold = null;
         await page.waitForFunction(() => document.getElementById('repout').classList.contains('bad'));
         assert.deepEqual(await out(page), { text, cls: 'out bad' }, `status ${status}`);
         assert.equal((await lib.active(page)).id, 'repsend', `status ${status}: focus on Пошаљи`);
