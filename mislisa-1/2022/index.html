@@ -36,8 +36,15 @@ h1{font:800 clamp(32px,6vw,48px)/1.05 Rubik,system-ui,sans-serif;letter-spacing:
 dialog.zoom{padding:10px;border:3px solid var(--edge);border-radius:16px;background:#fff;max-width:96vw;max-height:96vh;cursor:zoom-out}
 dialog.zoom::backdrop{background:rgba(10,8,30,.75)}
 dialog.zoom img{display:block;max-width:calc(96vw - 26px);max-height:calc(96vh - 26px);width:auto;height:auto}
-.qnav{margin:24px 0 0;padding:12px 14px 14px;background:var(--bg);border:2px dashed var(--soft);border-radius:16px}
-.qnav h2{font:800 14px/1.2 Rubik,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);margin:0 0 10px}
+.qnav{margin:22px 0 0}
+.qnav summary{display:inline-flex;align-items:center;gap:6px;list-style:none;cursor:pointer;font:700 14px Nunito,sans-serif;color:var(--soft);opacity:.45;padding:4px 2px;border-radius:6px;transition:opacity .15s}
+.qnav summary span{text-decoration:underline dotted;text-underline-offset:4px}
+.qnav summary::-webkit-details-marker{display:none}
+.qnav summary::after{content:'▾';font-size:12px;transition:transform .15s}
+.qnav[open] summary::after{transform:rotate(180deg)}
+.qnav summary:hover,.qnav[open] summary{opacity:1}
+.qnav summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px;opacity:1}
+.qnav .box{margin-top:8px;padding:12px 14px 14px;background:var(--bg);border:2px dashed var(--soft);border-radius:16px}
 .qnav ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .nv{position:relative;width:44px;height:44px;display:grid;place-items:center;font:800 17px Rubik,sans-serif;color:var(--ink);background:var(--paper);border:2.5px solid var(--edge);border-radius:12px;box-shadow:3px 3px 0 var(--edge);cursor:pointer;padding:0;transition:transform .1s,box-shadow .1s}
 .nv:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--edge)}
@@ -141,7 +148,7 @@ const card=document.getElementById('card'),track=document.getElementById('track'
 const L='АБВГД';
 const bod=p=>p+' '+(p<5?'бода':'бодова');
 const star=(c)=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="${c}" stroke="${c==='#ffb400'?'var(--edge)':'var(--starline)'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
-let Q=[],i=0,picks=[],view='q',popAt=-1;
+let Q=[],i=0,picks=[],view='q',popAt=-1,navOpen=false;
 const zd=document.createElement('dialog');zd.className='zoom';zd.innerHTML='<img alt="Увећана слика">';zd.onclick=()=>zd.close();document.body.appendChild(zd);
 window.reportCtx=()=>{const t=document.querySelector('h1').textContent;return view==='q'&&Q[i]?{quiz:t,n:i+1,question:Q[i].q}:{quiz:t}};
 const accepted=q=>Array.isArray(q.c)?q.c:[q.c];
@@ -173,14 +180,15 @@ function drawTrack(){
 const done=()=>Q.reduce((s,q,k)=>s+(picks[k]!=null?1:0),0);
 const nextOpen=()=>{for(let d=1;d<=Q.length;d++){const k=(i+d)%Q.length;if(picks[k]==null)return k}return -1};
 function navHtml(){
-  return `<nav class="qnav" aria-label="Задаци"><h2>Иди на задатак</h2><ol>${Q.map((q,k)=>{const p=picks[k],a=p!=null,ok=a&&isOk(q,p);
+  return `<details class="qnav"${navOpen?' open':''}><summary><span>Иди на задатак</span></summary><nav class="box" aria-label="Задаци"><ol>${Q.map((q,k)=>{const p=picks[k],a=p!=null,ok=a&&isOk(q,p);
     const st=a?(ok?'урађен, тачно':'урађен, нетачно'):'није урађен';
     return `<li><button type="button" class="nv${k===i?' cur':''}${a?(ok?' ok':' bad'):''}" data-k="${k}"${a?' disabled':''}${k===i?' aria-current="step"':''} aria-label="Задатак ${k+1}, ${st}" title="Задатак ${k+1}: ${st}">${k+1}${a?`<i aria-hidden="true">${ok?'✓':'✗'}</i>`:''}</button></li>`}).join('')}</ol>
-    <p class="lg" aria-hidden="true"><span><b></b>није урађен</span><span><b class="c"></b>овај задатак</span><span><b class="d"></b>урађен (не може поново)</span></p></nav>`;
+    <p class="lg" aria-hidden="true"><span><b></b>није урађен</span><span><b class="c"></b>овај задатак</span><span><b class="d"></b>урађен (не може поново)</span></p></nav></details>`;
 }
 function drawNav(){
   const old=card.querySelector('.qnav');if(!old)return;
   old.outerHTML=navHtml();
+  card.querySelector('.qnav').ontoggle=e=>{navOpen=e.target.open};
   card.querySelectorAll('.nv:not(:disabled)').forEach(b=>b.onclick=()=>{i=+b.dataset.k;show()});
 }
 const fromHash=()=>{const n=+location.hash.slice(1);return Number.isInteger(n)&&n>=1&&n<=Q.length?n-1:0};
