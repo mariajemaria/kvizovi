@@ -15,6 +15,7 @@ dialog.rep::backdrop{background:rgba(10,8,30,.6)}
 dialog.rep h2{font:800 24px/1.2 Rubik,sans-serif;margin:0 0 10px}
 dialog.rep .ctx{font-size:14px;color:var(--soft);font-weight:700;margin:0 0 12px;max-height:5.5em;overflow:auto}
 dialog.rep label{display:block;font-weight:800;margin:12px 0 6px}
+dialog.rep .privacy{margin:0 0 10px;padding:8px 12px;border-left:4px solid var(--blue);background:var(--field);font-size:15px}
 dialog.rep select{-webkit-appearance:none;appearance:none;width:100%;font:700 16px Nunito,sans-serif;color:var(--ink);background-color:var(--field);background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 22px) 50%,calc(100% - 15px) 50%;background-size:7px 7px;background-repeat:no-repeat;border:2px solid var(--edge);border-radius:12px;padding:10px 44px 10px 12px;min-height:46px;cursor:pointer;box-shadow:2px 2px 0 var(--edge)}
 dialog.rep select:invalid{color:var(--soft)}
 dialog.rep select option{color:var(--ink);background:var(--paper)}
@@ -44,7 +45,8 @@ dialog.rep button:disabled{opacity:.6;cursor:default}`;
       <option value="solution">Нетачно решење</option>
     </select>
     <label for="repdesc">Опиши проблем *</label>
-    <textarea id="repdesc" required minlength="5" maxlength="2000" placeholder="Детаљно и јасно објасни шта је тачно погрешно (нпр. која реч, који број или који одговор и зашто)."></textarea>
+    <p class="privacy" id="repprivacy"><strong>Пријава ће бити јавна на GitHub-у.</strong> Не уписуј име, школу, адресу, број телефона ни друге личне податке.</p>
+    <textarea id="repdesc" aria-describedby="repprivacy" required minlength="5" maxlength="2000" placeholder="Детаљно и јасно објасни шта је тачно погрешно (нпр. која реч, који број или који одговор и зашто)."></textarea>
     <div class="hp" aria-hidden="true"><input id="repweb" tabindex="-1" autocomplete="off"></div>
     <p class="out" id="repout" aria-live="polite"></p>
     <div class="row"><button type="button" class="cancel" id="repcancel">Одустани</button><button type="submit" class="send" id="repsend">Пошаљи</button></div>

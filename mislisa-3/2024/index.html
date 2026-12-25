@@ -53,7 +53,7 @@ dialog.zoom img{display:block;max-width:calc(96vw - 26px);max-height:calc(96vh -
 .opt.bad .k{background:var(--red);border-color:var(--red);color:var(--on)}
 .opt.dim{opacity:.45}
 .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;min-height:52px}
-.msg{font:800 20px Rubik,sans-serif}
+.msg{white-space:pre-line;font:800 20px Rubik,sans-serif}
 .msg.ok{color:var(--green)}.msg.bad{color:var(--red)}
 .btn{font:800 18px Rubik,sans-serif;color:var(--on);background:var(--blue);border:2.5px solid var(--edge);border-radius:14px;padding:12px 22px;min-height:50px;cursor:pointer;box-shadow:3px 3px 0 var(--edge)}
 .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
@@ -119,8 +119,28 @@ const star=(c)=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6
 let Q=[],i=0,picks=[],view='q';
 const zd=document.createElement('dialog');zd.className='zoom';zd.innerHTML='<img alt="Увећана слика">';zd.onclick=()=>zd.close();document.body.appendChild(zd);
 window.reportCtx=()=>{const t=document.querySelector('h1').textContent;return view==='q'&&Q[i]?{quiz:t,n:i+1,question:Q[i].q}:{quiz:t}};
-const isOk=(q,k)=>Array.isArray(q.c)?q.c.includes(k):k===q.c,cc=q=>Array.isArray(q.c)?q.c[0]:q.c;
+const accepted=q=>Array.isArray(q.c)?q.c:[q.c];
+const isOk=(q,k)=>accepted(q).includes(k);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function feedback(q,k){
+  const answers=accepted(q);
+  const ok=isOk(q,k);
+  const letters=answers.filter(n=>n!==k).map(n=>L[n]);
+  const list=letters.length>1?letters.slice(0,-1).join(', ')+' и '+letters[letters.length-1]:letters[0];
+  if(!ok)return (letters.length>1?'Тачни одговори: ':'Тачан одговор: ')+list;
+  if(!letters.length)return 'Браво, тачно!';
+  return 'Браво, тачно!\n'+(letters.length===1?'Признаје се и одговор ':'Признају се и одговори ')+list+'.';
+}
+function reviewAnswer(q,pick){
+  const label=k=>q.a[k].trim()===L[k]?L[k]:L[k]+' ('+esc(q.a[k].trim())+')';
+  const answers=accepted(q);
+  const ok=isOk(q,pick);
+  const chosen=pick==null?'Без одговора':'Твој одговор: '+label(pick);
+  if(answers.length===1)return (ok?'':chosen+' · ')+`<b class="y">Тачно: ${label(answers[0])}</b>`;
+  const others=answers.filter(n=>n!==pick).map(label);
+  const title=ok?(others.length===1?'Такође је тачно':'Такође су тачни'):'Тачни одговори';
+  return `${chosen}<br><b class="y">${title}: ${others.join('<br>')}</b>`;
+}
 function drawTrack(){
   track.innerHTML=Q.map((q,k)=>{const p=picks[k];const c=p==null?'var(--paper)':(isOk(q,p)?'#ffb400':'color-mix(in srgb,var(--paper) 60%,var(--soft))');return `<i class="${k===picks.length-1&&isOk(q,p)?'pop':''}">${star(c)}</i>`}).join('');
 }
@@ -143,7 +163,8 @@ function pick(k){
   const q=Q[i];picks[i]=k;
   card.querySelectorAll('.opt').forEach(b=>{const n=+b.dataset.k;b.disabled=true;if(isOk(q,n))b.classList.add('ok');else if(n===k)b.classList.add('bad');else b.classList.add('dim')});
   const m=document.getElementById('msg');
-  if(isOk(q,k)){m.textContent='Браво, тачно!';m.className='msg ok'}else{m.textContent='Тачан одговор: '+L[cc(q)];m.className='msg bad'}
+  m.textContent=feedback(q,k);
+  m.className=isOk(q,k)?'msg ok':'msg bad';
   card.querySelector('.bar b').style.width=((i+1)/Q.length*100)+'%';
   const last=i===Q.length-1;
   document.getElementById('nx').innerHTML=`<button class="btn" id="next">${last?'Види резултат':'Следећи задатак →'}</button>`;
@@ -160,7 +181,7 @@ function result(){
     <div class="big">${P}<small> / ${T}</small></div><p class="sub">бодова · тачно ${n} од ${t} задатака</p>
     <div class="stars">${Q.map((q,k)=>`<i>${star(isOk(q,picks[k])?'#ffb400':'color-mix(in srgb,var(--paper) 60%,var(--soft))')}</i>`).join('')}</div>
     <button class="btn" id="again">Уради тест поново</button>
-    <div class="review">${Q.map((q,k)=>{const ok=isOk(q,picks[k]);return `<div><b class="${ok?'y':'n'}">${k+1}. ${ok?'✓':'✗'}</b> ${esc(q.q)}<br>${ok?'':picks[k]==null?'Без одговора · ':`Твој одговор: ${L[picks[k]]}${q.a[picks[k]].trim()===L[picks[k]]?'':' ('+esc(q.a[picks[k]].trim())+')'} · `}<b class="y">Тачно: ${L[cc(q)]}${q.a[cc(q)].trim()===L[cc(q)]?'':' ('+esc(q.a[cc(q)].trim())+')'}</b></div>`}).join('')}</div>
+    <div class="review">${Q.map((q,k)=>{const ok=isOk(q,picks[k]);return `<div><b class="${ok?'y':'n'}">${k+1}. ${ok?'✓':'✗'}</b> ${esc(q.q)}<br>${reviewAnswer(q,picks[k])}</div>`}).join('')}</div>
   </div>`;
   document.getElementById('again').onclick=()=>{i=0;picks=[];drawTrack();show();window.scrollTo({top:0})};
 }
