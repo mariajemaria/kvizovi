@@ -36,6 +36,7 @@ dialog.rep button:disabled{opacity:.6;cursor:default}`;
       <option value="text">Проблем у тексту</option>
       <option value="image">Проблем на слици</option>
       <option value="answers">Проблем у одговорима</option>
+      <option value="solution">Нетачно решење</option>
     </select>
     <label for="repdesc">Опиши проблем *</label>
     <textarea id="repdesc" required minlength="5" maxlength="2000" placeholder="Детаљно и јасно објасни шта је тачно погрешно (нпр. која реч, који број или који одговор и зашто)."></textarea>
