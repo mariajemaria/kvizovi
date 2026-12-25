@@ -1,5 +1,6 @@
 // Dugme „Пријави грешку“ + forma. Salje prijavu Cloudflare Workeru, koji otvara GitHub issue.
 // Stranica moze da definise window.reportCtx = () => ({quiz, n, question}) za trenutni zadatak.
+// window.openReport(ctx) otvara formu (bez ctx koristi reportCtx); stranica ga koristi za prijavu iz kartice i pregleda.
 (() => {
   const ENDPOINT = 'https://kvizovi-prijava.mariajemaria.workers.dev';
   if (!ENDPOINT) return;
@@ -9,6 +10,7 @@
 .repbtn{font:800 15px Rubik,system-ui,sans-serif;color:var(--ink);background:var(--paper);border:2px solid var(--edge);border-radius:12px;padding:9px 14px;min-height:44px;cursor:pointer;box-shadow:2px 2px 0 var(--edge);display:inline-flex;align-items:center;gap:8px}
 .repbtn:active{transform:translate(2px,2px);box-shadow:none}
 .repbtn:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+:root:not([data-theme=light]) .repbtn{border-color:var(--soft);box-shadow:2px 2px 0 var(--soft)}
 .repbar{margin:18px 0 0}
 dialog.rep{border:3px solid var(--edge);border-radius:20px;box-shadow:6px 6px 0 var(--edge);background:var(--paper);color:var(--ink);padding:22px;width:min(520px,calc(100vw - 32px));font:16px/1.5 Nunito,system-ui,sans-serif}
 dialog.rep::backdrop{background:rgba(10,8,30,.6)}
@@ -55,8 +57,8 @@ dialog.rep button:disabled{opacity:.6;cursor:default}`;
   const $ = (id) => dlg.querySelector('#' + id);
   let ctx = {};
 
-  const open = () => {
-    ctx = (window.reportCtx && window.reportCtx()) || { quiz: document.title };
+  const open = (given) => {
+    ctx = (given && given.quiz && given) || (window.reportCtx && window.reportCtx()) || { quiz: document.title };
     $('repctx').textContent = ctx.n ? `${ctx.quiz} · задатак ${ctx.n}: ${ctx.question || ''}` : (ctx.quiz || document.title);
     $('repdesc').value = ''; $('repcat').value = ''; $('repout').textContent = ''; $('repout').className = 'out';
     $('repsend').disabled = false; $('repsend').hidden = false; $('repcancel').textContent = 'Одустани';
@@ -86,9 +88,10 @@ dialog.rep button:disabled{opacity:.6;cursor:default}`;
     }
   };
 
+  window.openReport = open;
   const mk = () => { const b = document.createElement('button'); b.type = 'button'; b.className = 'repbtn';
     b.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Пријави грешку';
-    b.onclick = open; return b; };
+    b.onclick = () => open(); return b; };
   const slots = document.querySelectorAll('[data-report-slot]');
   if (slots.length) slots.forEach((s) => s.appendChild(mk()));
   else { const p = document.createElement('p'); p.className = 'repbar'; p.appendChild(mk()); (document.querySelector('.wrap') || document.body).appendChild(p); }
