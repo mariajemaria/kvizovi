@@ -94,6 +94,18 @@ const active = (page) => page.evaluate(() => {
     text: (a.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 80), inDialog: !!a.closest('dialog[open]') };
 });
 
+// Press Tab until the focused element matches pred(active) (at most `max` times).
+async function tabTo(page, pred, what, max = 30) {
+  const seen = [];
+  for (let i = 0; i < max; i++) {
+    await page.keyboard.press('Tab');
+    const a = await active(page);
+    if (pred(a)) return a;
+    seen.push(a.tag + (a.id ? '#' + a.id : '') + (a.cls ? '.' + a.cls.split(' ')[0] : ''));
+  }
+  throw new Error(`Tab never reached ${what}; focus went: ${seen.join(' > ')}`);
+}
+
 const box = (page, sel) => page.$eval(sel, (e) => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, height: r.height, pageTop: r.top + scrollY }; });
 const visible = (page, sel) => page.$eval(sel, (e) => { const s = getComputedStyle(e); const r = e.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 0 && r.height > 0; });
 
@@ -130,5 +142,5 @@ async function axe(page) {
 
 module.exports = {
   ROOT, VIEWS, state, data, accepted, rightOf, wrongOf, lettersOf, quizzes, layoutOf, tasks, record, partial, full,
-  url, open, settle, answer, answerAndNext, taskNo, stored, active, box, visible, textLines, words, axe,
+  url, open, settle, answer, answerAndNext, taskNo, stored, active, tabTo, box, visible, textLines, words, axe,
 };
