@@ -31,15 +31,18 @@ def quizzes(g):
     for d in sorted((root / f'mislisa-{g}').glob('[0-9][0-9][0-9][0-9]'), reverse=True):
         f = d / 'data.json'
         if f.exists():
-            out.append((d.name, len(json.loads(f.read_text(encoding='utf-8')))))
+            data = json.loads(f.read_text(encoding='utf-8'))
+            out.append((d.name, len(data) if 'pts' in data[0] else -len(data)))
     return out
 
 
 def card(g, year, n, prefix):
     G = GRADES[g]
+    # n < 0 marks the provereznanja.rs quiz (no points): logic test with "питања"
+    kind, unit, n = ('Логичко мишљење', 'питања', -n) if n < 0 else ('Математичко такмичење', 'задатака', n)
     return (f'    <a class="t" href="{prefix}{year}/">\n'
             f'      <span class="ic">{year[2:]}</span>\n'
-            f'      <span><h2>„Мислиша“ {year}</h2><p>{G["kind"]} · {G["name"]} · {n} {G["unit"]}</p></span>\n'
+            f'      <span><h2>„Мислиша“ {year}</h2><p>{kind} · {G["name"]} · {n} {unit}</p></span>\n'
             f'      <span class="go">→</span>\n'
             f'    </a>\n')
 
