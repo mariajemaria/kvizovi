@@ -67,7 +67,8 @@ dialog.zoom img{display:block;max-width:calc(96vw - 26px);max-height:calc(96vh -
 .qnav .lg .d{border-style:dashed;border-color:var(--soft);background:linear-gradient(135deg,var(--green) 50%,var(--red) 50%)}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-top:20px}
 .opt{position:relative;font:700 19px/1.25 Nunito,sans-serif;color:var(--ink);background:var(--paper);border:2.5px solid var(--edge);border-radius:14px;padding:14px 16px;min-height:58px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;box-shadow:3px 3px 0 var(--edge);transition:transform .1s,box-shadow .1s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.opt input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+/* nevidljiv radio preko cele plocice: citac ekrana na dodir oznacava i aktivira celu plocicu */
+.opt input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;pointer-events:none}
 .opts:not(.locked) .opt:hover:not(.sel){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--edge)}
 .opts:not(.locked) .opt:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
 .opt:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:3px}
