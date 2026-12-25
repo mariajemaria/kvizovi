@@ -11,7 +11,7 @@ const lib = require('./lib');
 const net = require('./net');
 const { start } = require('./server');
 
-const ORDER = ['safety', 'quiz', 'progress', 'lists', 'report', 'layout', 'a11y'];
+const ORDER = ['safety', 'quiz', 'progress', 'lists', 'report', 'layout', 'a11y', 'full'];
 const DEFAULT_CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const TEST_TIMEOUT = 120e3;
 const ACTION_TIMEOUT = 10e3;
