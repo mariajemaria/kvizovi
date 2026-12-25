@@ -45,7 +45,7 @@ def card(g, year, n, prefix):
 def write(path, title, body, up):
     h = head.replace('href="fonts/fonts.css"', f'href="{up}fonts/fonts.css"')
     h = re.sub(r'<title>.*?</title>', f'<title>{title}</title>', h, count=1)
-    path.write_text(h + '<div class="wrap">\n' + body + '  ' + SRC + '\n</div>\n</body>\n</html>\n', encoding='utf-8')
+    path.write_text(h + '<div class="wrap">\n' + body + '  ' + SRC + '\n  <p class="repbar" data-report-slot></p>\n</div>\n' + f'<script src="{up}report.js" defer></script>\n' + '</body>\n</html>\n', encoding='utf-8')
 
 
 # root

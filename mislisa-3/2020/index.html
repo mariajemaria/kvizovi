@@ -101,6 +101,7 @@ document.getElementById('theme').onclick=()=>{const r=document.documentElement,l
     <div class="stars" id="track" aria-label="Освојене звездице"></div>
   </header>
   <main class="card" id="card"><p class="q">Учитавам питања…</p></main>
+  <p class="repbar" data-report-slot></p>
   <p class="note">Задаци и слике нису моји: преузети су из збирке задатака са такмичења „Мислиша“ Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>). Тачни одговори су из њихових званичних табела. Овде је само другачији изглед теста.</p>
 </div>
 
@@ -110,12 +111,14 @@ const card=document.getElementById('card'),track=document.getElementById('track'
 const L='ABCDE';
 const bod=p=>p+' '+(p<5?'бода':'бодова');
 const star=(c)=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="${c}" stroke="var(--edge)" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
-let Q=[],i=0,picks=[];
+let Q=[],i=0,picks=[],view='q';
+window.reportCtx=()=>{const t=document.querySelector('h1').textContent;return view==='q'&&Q[i]?{quiz:t,n:i+1,question:Q[i].q}:{quiz:t}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function drawTrack(){
   track.innerHTML=Q.map((q,k)=>{const p=picks[k];const c=p==null?'var(--paper)':(p===q.c?'#ffb400':'color-mix(in srgb,var(--paper) 60%,var(--soft))');return `<i class="${k===picks.length-1&&p===q.c?'pop':''}">${star(c)}</i>`}).join('');
 }
 function show(){
+  view='q';
   const q=Q[i];
   card.innerHTML=`<div class="bar" aria-hidden="true"><b style="width:${i/Q.length*100}%"></b></div>
   <span class="num">Задатак ${i+1} од ${Q.length} · ${bod(q.pts)}</span><br>
@@ -138,6 +141,7 @@ function pick(k){
   drawTrack();
 }
 function result(){
+  view='res';
   const n=picks.filter((p,k)=>p===Q[k].c).length,t=Q.length,P=Q.reduce((s,q,k)=>s+(picks[k]===q.c?q.pts:0),0),T=Q.reduce((s,q)=>s+q.pts,0);
   const h=P===T?'Савршено! Прави си Мислиша!':P>=T*.75?'Одлично мислиш!':P>=T*.5?'Добро је, може и боље!':'Покушај поново, успећеш!';
   card.innerHTML=`<div class="res">
@@ -152,5 +156,6 @@ function result(){
 fetch('data.json').then(r=>r.json()).then(d=>{Q=d;drawTrack();show()}).catch(()=>{card.innerHTML='<p class="q">Питања нису могла да се учитају. Освежи страницу.</p>'});
 }
 </script>
+<script src="../../report.js" defer></script>
 </body>
 </html>

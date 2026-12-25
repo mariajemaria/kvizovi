@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Мислиша 2018, 3. разред</title>
+<link href="../../fonts/fonts.css" rel="stylesheet">
+<script>try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
+<style>
+/* VOICE occasion: children's quiz, cheerful but uncluttered
+   IDEA a page from a squared school workbook, one task per sheet, with a gold star for each correct answer
+   PICTURE the question card itself, image right under the question, answers as big tappable tiles
+   COLOUR sunny yellow ground, deep ink navy, tomato red, leaf green for correct, sky blue accent
+   TYPE Rubik 800 display + Nunito text (both Cyrillic)
+   LAYOUT laptop: header row (title + star track), card centred max 760px; phone: same stack, full-width card */
+:root{color-scheme:dark;--bg:light-dark(#ffd23f,#1b1840);--paper:light-dark(#ffffff,#26235a);--grid:light-dark(#e3ecff,#302d6b);--ink:light-dark(#1d1b4c,#f3f1ff);--soft:light-dark(#5a5893,#b9b6e8);--red:light-dark(#ef4b3f,#ff7a6e);--green:light-dark(#1f9d55,#4fd18a);--greenbg:light-dark(#e2f7ea,#173d2c);--redbg:light-dark(#fde6e3,#4a2028);--blue:light-dark(#2f6bff,#7ea2ff);--edge:light-dark(#1d1b4c,#0e0c2a)}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:780px;margin:0 auto;padding-block:clamp(20px,4vw,44px) 48px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px;margin-bottom:18px}
+h1{font:800 clamp(32px,6vw,48px)/1.05 Rubik,system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+.sub{margin:4px 0 0;font-weight:700;color:var(--soft)}
+.stars{display:flex;gap:4px;flex-wrap:wrap}
+.stars i{width:22px;height:22px;display:block}
+.stars svg{width:100%;height:100%}
+.card{position:relative;background:var(--paper);border:3px solid var(--edge);border-radius:22px;box-shadow:6px 6px 0 var(--edge);padding:clamp(18px,4vw,34px);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}
+.bar{height:12px;border:2px solid var(--edge);border-radius:99px;background:var(--paper);overflow:hidden;margin-bottom:18px}
+.bar b{display:block;height:100%;background:var(--blue);width:0;transition:width .35s}
+.num{display:inline-flex;align-items:center;justify-content:center;font:800 16px Rubik,sans-serif;background:var(--red);color:#fff;border:2px solid var(--edge);border-radius:12px;padding:4px 12px;margin-bottom:12px;transform:rotate(-2deg)}
+.q{font:700 clamp(21px,3.4vw,27px)/1.3 Rubik,system-ui,sans-serif;margin:0 0 16px;background:var(--paper);display:inline;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.pic{margin:18px 0 6px;background:#fff;border:2px solid var(--edge);border-radius:16px;padding:14px;display:flex;justify-content:center}
+.pic img{max-height:240px;width:auto;max-width:100%;image-rendering:auto}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-top:20px}
+.opt{font:700 19px/1.25 Nunito,sans-serif;color:var(--ink);background:var(--paper);border:2.5px solid var(--edge);border-radius:14px;padding:14px 16px;min-height:58px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;box-shadow:3px 3px 0 var(--edge);transition:transform .1s,box-shadow .1s}
+.opt:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--edge)}
+.opt:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+.opt:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.opts.letters{grid-template-columns:repeat(5,minmax(0,1fr))}
+.opts.letters .opt{justify-content:center;padding:10px 4px}
+.opts.letters .k{width:40px;height:40px;font-size:18px}
+.opt .k{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--edge);display:grid;place-items:center;font:800 14px Rubik,sans-serif}
+.opt:disabled{cursor:default}
+.opt.ok{background:var(--greenbg);border-color:var(--green);box-shadow:3px 3px 0 var(--green)}
+.opt.ok .k{background:var(--green);border-color:var(--green);color:#fff}
+.opt.bad{background:var(--redbg);border-color:var(--red);box-shadow:3px 3px 0 var(--red)}
+.opt.bad .k{background:var(--red);border-color:var(--red);color:#fff}
+.opt.dim{opacity:.45}
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;min-height:52px}
+.msg{font:800 20px Rubik,sans-serif}
+.msg.ok{color:var(--green)}.msg.bad{color:var(--red)}
+.btn{font:800 18px Rubik,sans-serif;color:#fff;background:var(--blue);border:2.5px solid var(--edge);border-radius:14px;padding:12px 22px;min-height:50px;cursor:pointer;box-shadow:3px 3px 0 var(--edge)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+.btn.ghost{background:var(--paper);color:var(--ink)}
+.res{text-align:center}
+.big{font:800 clamp(64px,14vw,110px)/1 Rubik,sans-serif;margin:8px 0}
+.big small{font-size:.4em;color:var(--soft)}
+.res h2{font:800 clamp(26px,4vw,34px)/1.15 Rubik,sans-serif;margin:6px 0 10px}
+.res .stars{justify-content:center;margin:14px 0 20px}
+.res .stars i{width:34px;height:34px}
+.review{text-align:left;margin-top:24px;display:grid;gap:8px}
+.review div{background:var(--paper);border:2px solid var(--edge);border-radius:12px;padding:10px 14px;font-size:15px}
+.review b{font-family:Rubik,sans-serif}
+.review .y{color:var(--green)}.review .n{color:var(--red)}
+.note{font-size:14px;color:var(--soft);margin-top:20px;font-weight:700}
+.note a{color:var(--ink)}
+.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.bar b,.opt{transition:none}}
+:root[data-theme=light]{color-scheme:light}
+.theme{position:fixed;z-index:5;top:calc(14px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));width:46px;height:46px;border-radius:50%;border:2.5px solid var(--edge);background:var(--paper);color:var(--ink);box-shadow:3px 3px 0 var(--edge);cursor:pointer;display:grid;place-items:center;padding:0}
+.theme:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+.theme:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.theme svg{width:22px;height:22px}
+.theme .sun{display:none}
+:root[data-theme=light] .theme .sun{display:block}
+:root[data-theme=light] .theme .moon{display:none}
+h1{margin-right:56px}
+.crumbs{font-weight:700;font-size:15px;color:var(--soft);margin:0 60px 10px 0}
+.crumbs a{color:var(--ink);text-decoration-thickness:2px;text-underline-offset:3px}
+.crumbs span{margin:0 6px}
+</style>
+</head>
+<body>
+<button class="theme" id="theme" type="button" aria-label="Промени тему (светла / тамна)" title="Светла / тамна тема">
+  <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+  <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+</button>
+<script>
+document.getElementById('theme').onclick=()=>{const r=document.documentElement,l=r.dataset.theme!=='light';if(l)r.dataset.theme='light';else delete r.dataset.theme;try{localStorage.setItem('theme',l?'light':'dark')}catch(e){}};
+</script>
+
+<div class="wrap">
+  <header>
+    <div>
+      <nav class="crumbs" aria-label="Путања"><a href="../../">Квизови</a><span>›</span><a href="../">3. разред</a><span>›</span>2018</nav>
+      <h1>„Мислиша“ 2018</h1>
+      <p class="sub">Математичко такмичење · 3. разред · 25 задатака · 100 бодова</p>
+    </div>
+    <div class="stars" id="track" aria-label="Освојене звездице"></div>
+  </header>
+  <main class="card" id="card"><p class="q">Учитавам питања…</p></main>
+  <p class="repbar" data-report-slot></p>
+  <p class="note">Задаци и слике нису моји: преузети су из збирке задатака са такмичења „Мислиша“ Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>). Тачни одговори су из њихових званичних табела. Овде је само другачији изглед теста.</p>
+</div>
+
+<script>
+{
+const card=document.getElementById('card'),track=document.getElementById('track');
+const L='ABCDE';
+const bod=p=>p+' '+(p<5?'бода':'бодова');
+const star=(c)=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="${c}" stroke="var(--edge)" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+let Q=[],i=0,picks=[],view='q';
+window.reportCtx=()=>{const t=document.querySelector('h1').textContent;return view==='q'&&Q[i]?{quiz:t,n:i+1,question:Q[i].q}:{quiz:t}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function drawTrack(){
+  track.innerHTML=Q.map((q,k)=>{const p=picks[k];const c=p==null?'var(--paper)':(p===q.c?'#ffb400':'color-mix(in srgb,var(--paper) 60%,var(--soft))');return `<i class="${k===picks.length-1&&p===q.c?'pop':''}">${star(c)}</i>`}).join('');
+}
+function show(){
+  view='q';
+  const q=Q[i];
+  card.innerHTML=`<div class="bar" aria-hidden="true"><b style="width:${i/Q.length*100}%"></b></div>
+  <span class="num">Задатак ${i+1} од ${Q.length} · ${bod(q.pts)}</span><br>
+  <p class="q">${esc(q.q)}</p>
+  ${q.img?`<div class="pic"><img src="${q.img}" alt="Слика уз питање ${i+1}"></div>`:''}
+  <div class="opts${q.a.every((a,k)=>a.trim()===L[k])?' letters':''}">${q.a.map((a,k)=>`<button class="opt" id="o${k}" data-k="${k}"><span class="k">${L[k]}</span>${a.trim()===L[k]?'':`<span>${esc(a.trim())}</span>`}</button>`).join('')}</div>
+  <div class="foot"><span class="msg" id="msg" aria-live="polite"></span><span id="nx"></span></div>`;
+  card.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+  requestAnimationFrame(()=>{const b=card.querySelector('.bar b');if(b)b.style.width=((i)/Q.length*100)+'%'});
+}
+function pick(k){
+  const q=Q[i];picks[i]=k;
+  card.querySelectorAll('.opt').forEach(b=>{const n=+b.dataset.k;b.disabled=true;if(n===q.c)b.classList.add('ok');else if(n===k)b.classList.add('bad');else b.classList.add('dim')});
+  const m=document.getElementById('msg');
+  if(k===q.c){m.textContent='Браво, тачно!';m.className='msg ok'}else{m.textContent='Тачан одговор: '+L[q.c];m.className='msg bad'}
+  card.querySelector('.bar b').style.width=((i+1)/Q.length*100)+'%';
+  const last=i===Q.length-1;
+  document.getElementById('nx').innerHTML=`<button class="btn" id="next">${last?'Види резултат':'Следеће питање →'}</button>`;
+  const nb=document.getElementById('next');nb.onclick=()=>{if(last)result();else{i++;show()}};nb.focus({preventScroll:true});
+  drawTrack();
+}
+function result(){
+  view='res';
+  const n=picks.filter((p,k)=>p===Q[k].c).length,t=Q.length,P=Q.reduce((s,q,k)=>s+(picks[k]===q.c?q.pts:0),0),T=Q.reduce((s,q)=>s+q.pts,0);
+  const h=P===T?'Савршено! Прави си Мислиша!':P>=T*.75?'Одлично мислиш!':P>=T*.5?'Добро је, може и боље!':'Покушај поново, успећеш!';
+  card.innerHTML=`<div class="res">
+    <h2>${h}</h2>
+    <div class="big">${P}<small> / ${T}</small></div><p class="sub">бодова · тачно ${n} од ${t} задатака</p>
+    <div class="stars">${Q.map((q,k)=>`<i>${star(picks[k]===q.c?'#ffb400':'color-mix(in srgb,var(--paper) 60%,var(--soft))')}</i>`).join('')}</div>
+    <button class="btn" id="again">Уради тест поново</button>
+    <div class="review">${Q.map((q,k)=>{const ok=picks[k]===q.c;return `<div><b class="${ok?'y':'n'}">${k+1}. ${ok?'✓':'✗'}</b> ${esc(q.q)}<br>${ok?'':`Твој одговор: ${L[picks[k]]}${q.a[picks[k]].trim()===L[picks[k]]?'':' ('+esc(q.a[picks[k]].trim())+')'} · `}<b class="y">Тачно: ${L[q.c]}${q.a[q.c].trim()===L[q.c]?'':' ('+esc(q.a[q.c].trim())+')'}</b></div>`}).join('')}</div>
+  </div>`;
+  document.getElementById('again').onclick=()=>{i=0;picks=[];drawTrack();show();window.scrollTo({top:0})};
+}
+fetch('data.json').then(r=>r.json()).then(d=>{Q=d;drawTrack();show()}).catch(()=>{card.innerHTML='<p class="q">Питања нису могла да се учитају. Освежи страницу.</p>'});
+}
+</script>
+<script src="../../report.js" defer></script>
+</body>
+</html>

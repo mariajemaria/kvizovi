@@ -1,0 +1,77 @@
+// Dugme „Пријави грешку“ + forma. Salje prijavu Cloudflare Workeru, koji otvara GitHub issue.
+// Stranica moze da definise window.reportCtx = () => ({quiz, n, question}) za trenutni zadatak.
+(() => {
+  const ENDPOINT = ''; // npr. https://kvizovi-prijava.<tvoj-nalog>.workers.dev  (prazno = dugme se ne prikazuje)
+  if (!ENDPOINT) return;
+
+  const css = `
+.repbtn{font:800 15px Rubik,system-ui,sans-serif;color:var(--ink);background:var(--paper);border:2px solid var(--edge);border-radius:12px;padding:9px 14px;min-height:44px;cursor:pointer;box-shadow:2px 2px 0 var(--edge);display:inline-flex;align-items:center;gap:8px}
+.repbtn:active{transform:translate(2px,2px);box-shadow:none}
+.repbtn:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.repbar{margin:18px 0 0}
+dialog.rep{border:3px solid var(--edge);border-radius:20px;box-shadow:6px 6px 0 var(--edge);background:var(--paper);color:var(--ink);padding:22px;width:min(520px,calc(100vw - 32px));font:16px/1.5 Nunito,system-ui,sans-serif}
+dialog.rep::backdrop{background:rgba(10,8,30,.6)}
+dialog.rep h2{font:800 24px/1.2 Rubik,sans-serif;margin:0 0 10px}
+dialog.rep .ctx{font-size:14px;color:var(--soft);font-weight:700;margin:0 0 12px;max-height:5.5em;overflow:auto}
+dialog.rep label{display:block;font-weight:800;margin-bottom:6px}
+dialog.rep textarea{width:100%;min-height:120px;font:16px/1.4 Nunito,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--edge);border-radius:12px;padding:10px;resize:vertical}
+dialog.rep .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+dialog.rep .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:14px}
+dialog.rep .out{font-weight:800;margin:10px 0 0;min-height:1.5em}
+dialog.rep .out.ok{color:var(--green,#1f9d55)}dialog.rep .out.bad{color:var(--red)}
+dialog.rep button{font:800 16px Rubik,sans-serif;border:2px solid var(--edge);border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer}
+dialog.rep .send{background:var(--blue);color:#fff}dialog.rep .cancel{background:var(--paper);color:var(--ink)}
+dialog.rep button:disabled{opacity:.6;cursor:default}`;
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  const dlg = document.createElement('dialog');
+  dlg.className = 'rep';
+  dlg.innerHTML = `<form method="dialog" novalidate>
+    <h2>Пријави грешку</h2>
+    <p class="ctx" id="repctx"></p>
+    <label for="repdesc">Опиши проблем *</label>
+    <textarea id="repdesc" required minlength="5" maxlength="2000" placeholder="Нпр. тачан одговор није добар, слика се не види, грешка у тексту…"></textarea>
+    <div class="hp" aria-hidden="true"><input id="repweb" tabindex="-1" autocomplete="off"></div>
+    <p class="out" id="repout" aria-live="polite"></p>
+    <div class="row"><button type="button" class="cancel" id="repcancel">Одустани</button><button type="submit" class="send" id="repsend">Пошаљи</button></div>
+  </form>`;
+  document.body.appendChild(dlg);
+  const $ = (id) => dlg.querySelector('#' + id);
+  let ctx = {};
+
+  const open = () => {
+    ctx = (window.reportCtx && window.reportCtx()) || { quiz: document.title };
+    $('repctx').textContent = ctx.n ? `${ctx.quiz} · задатак ${ctx.n}: ${ctx.question || ''}` : (ctx.quiz || document.title);
+    $('repdesc').value = ''; $('repout').textContent = ''; $('repout').className = 'out';
+    $('repsend').disabled = false; $('repsend').hidden = false; $('repcancel').textContent = 'Одустани';
+    dlg.showModal(); $('repdesc').focus();
+  };
+  $('repcancel').onclick = () => dlg.close();
+  dlg.querySelector('form').onsubmit = async (e) => {
+    e.preventDefault();
+    const description = $('repdesc').value.trim();
+    const out = $('repout');
+    if (description.length < 5) { out.textContent = 'Опиши проблем (бар неколико речи).'; out.className = 'out bad'; $('repdesc').focus(); return; }
+    $('repsend').disabled = true; out.textContent = 'Шаљем…'; out.className = 'out';
+    try {
+      const r = await fetch(ENDPOINT, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: location.href, quiz: ctx.quiz || document.title, n: ctx.n || null, question: ctx.question || '', description, website: $('repweb').value }),
+      });
+      if (r.status === 429) throw new Error('rate');
+      if (!r.ok) throw new Error('http');
+      out.textContent = 'Хвала! Пријава је послата.'; out.className = 'out ok';
+      $('repsend').hidden = true; $('repcancel').textContent = 'Затвори';
+    } catch (err) {
+      out.textContent = err.message === 'rate' ? 'Превише пријава заредом. Покушај поново за минут.' : 'Пријава није послата. Покушај поново мало касније.';
+      out.className = 'out bad'; $('repsend').disabled = false;
+    }
+  };
+
+  const mk = () => { const b = document.createElement('button'); b.type = 'button'; b.className = 'repbtn';
+    b.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Пријави грешку';
+    b.onclick = open; return b; };
+  const slots = document.querySelectorAll('[data-report-slot]');
+  if (slots.length) slots.forEach((s) => s.appendChild(mk()));
+  else { const p = document.createElement('p'); p.className = 'repbar'; p.appendChild(mk()); (document.querySelector('.wrap') || document.body).appendChild(p); }
+})();

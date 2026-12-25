@@ -1,0 +1,14 @@
+name = "kvizovi-prijava"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+
+[vars]
+GITHUB_REPO = "mariajemaria/kvizovi"
+ALLOWED_ORIGIN = "https://mariajemaria.github.io"
+SITE_PREFIX = "https://mariajemaria.github.io/kvizovi/"
+
+# Najvise 5 prijava u minuti sa jedne IP adrese
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+simple = { limit = 5, period = 60 }
