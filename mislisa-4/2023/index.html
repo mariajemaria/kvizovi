@@ -228,8 +228,16 @@ const bod=p=>p+'\u00a0'+(p<5?'бода':'бодова');
 const star=(s)=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="${s==='ok'?'#ffb400':s==='bad'?'var(--redbg)':'none'}" stroke="${s==='ok'?'var(--edge)':s==='bad'?'var(--red)':'var(--starline)'}" stroke-width="${s==='bad'?2:1.6}" stroke-linejoin="round"/>${s==='bad'?'<path d="M9.7 10.7l4.6 4.6M14.3 10.7l-4.6 4.6" stroke="var(--red)" stroke-width="2.4" stroke-linecap="round"/>':''}</svg>`;
 let Q=[],i=0,picks=[],view='q',popAt=-1,navOpen=false,sel=null;
 const TITLE=document.title;
-// pitanja duza od ovoga dobijaju manji, laksi font (.q.long)
-const LONG=120;
+// Pitanje koje u normalnoj velicini zauzima vise od MAXL redova (na ovom ekranu) dobija manji, laksi font (.q.long).
+// Meri se broj redova, ne broj znakova: na desktopu ista recenica zauzima manje redova nego na telefonu.
+const MAXL=7;
+function fitQ(){
+  const h=view==='q'&&card.querySelector('h2.q');if(!h)return;
+  h.classList.remove('long');
+  if(h.getClientRects().length>MAXL)h.classList.add('long');
+}
+let fitT;window.addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(fitQ,150)});
+if(document.fonts)document.fonts.ready.then(fitQ);
 // Odgovori se cuvaju u localStorage (progress.js); PID je null van stranice kviza.
 const PID=window.Progress?Progress.quizId(location.pathname):null;
 const right=k=>picks[k]!=null&&isOk(Q[k],picks[k]);
@@ -297,7 +305,7 @@ function show(){
   const q=Q[i];
   card.innerHTML=`<div class="bar" aria-hidden="true"><b style="width:${done()/Q.length*100}%"></b></div>
   <span class="num">Задатак ${i+1} од ${Q.length} · ${bod(q.pts)}</span><br>
-  <h2 class="q${q.q.length>LONG?' long':''}" id="qt" tabindex="-1">${esc(q.q)}</h2>
+  <h2 class="q" id="qt" tabindex="-1">${esc(q.q)}</h2>
   ${q.img?`<button type="button" class="pic" aria-label="Увећај слику"><img src="${q.img}" alt="Слика уз задатак ${i+1}"></button>`:''}
   <div role="radiogroup" aria-labelledby="qt" class="opts${q.a.every((a,k)=>a.trim()===L[k])?' letters':q.a.every(a=>a.trim().length<=4)?' short':''}">${q.a.map((a,k)=>`<label class="opt" id="o${k}" data-k="${k}"><input type="radio" name="ans" value="${k}"><span class="k">${L[k]}</span>${a.trim()===L[k]?'':`<span>${esc(a.trim())}</span>`}</label>`).join('')}</div>
   <div class="foot on" id="foot"><span class="msg" id="msg"></span><span class="hint" id="chkhint">Прво изабери одговор</span><span id="nx"><button type="button" class="btn" id="check" disabled aria-describedby="chkhint">Провери</button></span></div>
@@ -309,6 +317,7 @@ function show(){
   const pc=card.querySelector('.pic');if(pc)pc.onclick=()=>{const im=zd.querySelector('img');im.src=q.img;im.alt=`Слика уз задатак ${i+1}`;zd.setAttribute('aria-label',`Увећана слика уз задатак ${i+1}`);zd.showModal();zd.querySelector('.zx').focus()};
   drawRep();
   drawNav();
+  fitQ();
   if(picks[i]!=null)answered(false);
 }
 // Prijava je samo u kartici (data-report-inline), i pre odgovora. report.js se ucitava sa defer,
