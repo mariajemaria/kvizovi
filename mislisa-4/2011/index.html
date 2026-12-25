@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Мислиша 2011, 4. разред</title>
+<title>Мислиша 2011, 4.&nbsp;разред</title>
 <link href="../../fonts/fonts.css" rel="stylesheet">
 <script>try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <style>
@@ -154,20 +154,20 @@ h1{margin-right:56px}
 </style>
 </head>
 <body>
-<button class="theme" id="theme" type="button" aria-label="Промени тему (светла / тамна)" title="Светла / тамна тема">
+<button class="theme" id="theme" type="button" aria-label="Светла тема" aria-pressed="false" title="Светла / тамна тема">
   <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
   <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
 </button>
 <script>
-document.getElementById('theme').onclick=()=>{const r=document.documentElement,l=r.dataset.theme!=='light';if(l)r.dataset.theme='light';else delete r.dataset.theme;try{localStorage.setItem('theme',l?'light':'dark')}catch(e){}};
+{const b=document.getElementById('theme'),r=document.documentElement,sync=()=>b.setAttribute('aria-pressed',r.dataset.theme==='light');sync();b.onclick=()=>{const l=r.dataset.theme!=='light';if(l)r.dataset.theme='light';else delete r.dataset.theme;try{localStorage.setItem('theme',l?'light':'dark')}catch(e){}sync()}}
 </script>
 
 <div class="wrap">
   <header>
     <div>
-      <nav class="crumbs" aria-label="Путања"><a href="../../">Квизови</a><span>›</span><a href="../">4. разред</a><span>›</span>2011</nav>
+      <nav class="crumbs" aria-label="Путања"><a href="../../">Квизови</a><span>›</span><a href="../">4.&nbsp;разред</a><span>›</span>2011</nav>
       <h1>„Мислиша“ 2011</h1>
-      <p class="sub">Математичко такмичење · 4. разред · 25 задатака · 100 бодова</p>
+      <p class="sub">Математичко такмичење · 4.&nbsp;разред · 25&nbsp;задатака · 100&nbsp;бодова</p>
     </div>
     <div class="stars" id="track" role="img" aria-label="Освојене звездице"></div>
   </header>
@@ -181,7 +181,7 @@ document.getElementById('theme').onclick=()=>{const r=document.documentElement,l
 {
 const card=document.getElementById('card'),track=document.getElementById('track');
 const L='ABCDE';
-const bod=p=>p+' '+(p<5?'бода':'бодова');
+const bod=p=>p+'\u00a0'+(p<5?'бода':'бодова');
 // s: 'ok' zlatna, 'bad' netacno (crvena ivica i ✗), '' bez odgovora
 const star=(s)=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="${s==='ok'?'#ffb400':s==='bad'?'var(--redbg)':'var(--paper)'}" stroke="${s==='ok'?'var(--edge)':s==='bad'?'var(--red)':'var(--starline)'}" stroke-width="${s==='bad'?2:1.6}" stroke-linejoin="round"/>${s==='bad'?'<path d="M9.7 10.7l4.6 4.6M14.3 10.7l-4.6 4.6" stroke="var(--red)" stroke-width="2.4" stroke-linecap="round"/>':''}</svg>`;
 let Q=[],i=0,picks=[],view='q',popAt=-1,navOpen=false,sel=null;

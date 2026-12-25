@@ -151,12 +151,12 @@ h1{margin-right:56px}
 </style>
 </head>
 <body>
-<button class="theme" id="theme" type="button" aria-label="Промени тему (светла / тамна)" title="Светла / тамна тема">
+<button class="theme" id="theme" type="button" aria-label="Светла тема" aria-pressed="false" title="Светла / тамна тема">
   <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
   <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
 </button>
 <script>
-document.getElementById('theme').onclick=()=>{const r=document.documentElement,l=r.dataset.theme!=='light';if(l)r.dataset.theme='light';else delete r.dataset.theme;try{localStorage.setItem('theme',l?'light':'dark')}catch(e){}};
+{const b=document.getElementById('theme'),r=document.documentElement,sync=()=>b.setAttribute('aria-pressed',r.dataset.theme==='light');sync();b.onclick=()=>{const l=r.dataset.theme!=='light';if(l)r.dataset.theme='light';else delete r.dataset.theme;try{localStorage.setItem('theme',l?'light':'dark')}catch(e){}sync()}}
 </script>
 
 <div class="wrap">

@@ -6,7 +6,7 @@ import html, json, pathlib, re
 from quiz_info import quiz_info
 
 root = pathlib.Path(__file__).resolve().parent.parent
-GRADES = {g: {'name': f'{g}. разред'} for g in '1234'}
+GRADES = {g: {'name': f'{g}.&nbsp;разред'} for g in '1234'}
 NOTES = json.loads((root / 'tools' / 'napomene.json').read_text(encoding='utf-8'))
 SRC = ('<p class="src">Садржај тестова није мој. Задаци су са такмичења „Мислиша“ '
        'из збирке Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>). '
@@ -35,11 +35,11 @@ def quizzes(g):
 
 
 def card(g, year, n, prefix):
-    summary, _ = quiz_info(g, year, n)
+    summary, _ = quiz_info(g, year, n, with_grade=False)
     return (f'    <a class="t" href="{prefix}{year}/" data-quiz="mislisa-{g}/{year}" data-n="{n}">\n'
             f'      <span class="ic">{year[2:]}</span>\n'
             f'      <div><h2>„Мислиша“ {year}</h2><p>{summary}</p></div>\n'
-            f'      <span class="go">→</span>\n'
+            f'      <span class="go" aria-hidden="true">→</span>\n'
             f'    </a>\n')
 
 
@@ -80,8 +80,8 @@ for g, G in GRADES.items():
     ids = ' '.join(f'mislisa-{g}/{y}:{n}' for y, n in qs)
     body += (f'    <a class="t" href="mislisa-{g}/" data-quizzes="{ids}">\n'
              f'      <span class="ic">{g}.</span>\n'
-             f'      <div><h2>„Мислиша“ · {G["name"]}</h2><p>{cnt} {word} · {span}</p></div>\n'
-             f'      <span class="go">→</span>\n'
+             f'      <div><h2>„Мислиша“&nbsp;· {G["name"]}</h2><p>{cnt}&nbsp;{word} · {span}</p></div>\n'
+             f'      <span class="go" aria-hidden="true">→</span>\n'
              f'    </a>\n')
 body += '  </div>\n'
 write(root / 'index.html', 'Квизови', body, '')
@@ -92,7 +92,7 @@ for g, G in GRADES.items():
     if not qs:
         continue
     body = (f'  <nav class="crumbs" aria-label="Путања"><a href="../">Квизови</a><span>›</span>{G["name"]}</nav>\n'
-            f'  <h1>„Мислиша“ · {G["name"]}</h1>\n  <p class="sub">Изабери годину.</p>\n  <div class="list">\n')
+            f'  <h1>„Мислиша“&nbsp;· {G["name"]}</h1>\n  <p class="sub">Изабери годину.</p>\n  <div class="list">\n')
     body += ''.join(card(g, y, n, '') for y, n in qs) + '  </div>\n'
     write(root / f'mislisa-{g}' / 'index.html', f'Мислиша · {G["name"]}', body, '../')
     print('ok', f'mislisa-{g}', [y for y, _ in qs])
