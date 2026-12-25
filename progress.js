@@ -1,11 +1,13 @@
 // Napredak u kvizovima, sacuvan u localStorage (samo u ovom browseru).
-// Kljuc po kvizu: "kvizovi:mislisa-<razred>/<godina>" -> {n, picks, ok}
-//   n: broj zadataka, picks: izabrani odgovor po zadatku (indeks ili null), ok: broj tacnih.
+// Kljuc po kvizu: "kvizovi:mislisa-<razred>/<godina>" -> {n, picks, ok, pts, max}
+//   n: broj zadataka, picks: izabrani odgovor po zadatku (indeks ili null), ok: broj tacnih,
+//   pts / max: osvojeni / ukupni bodovi (isto kao na ekranu rezultata).
 // Kviz upisuje (save/clear), spiskovi citaju (fill popunjava kartice sa data-quiz / data-quizzes).
 // Bez localStorage (privatni prozor, blokiran storage) sve radi, samo se nista ne pamti.
 (() => {
   const PREFIX = 'kvizovi:';
   const ls = () => globalThis.localStorage;
+  const key = (id) => PREFIX + id;
   const get = (id) => { try { return ls().getItem(PREFIX + id); } catch (e) { return null; } };
   const set = (id, v) => { try { ls().setItem(PREFIX + id, v); } catch (e) {} };
   const clear = (id) => { try { ls().removeItem(PREFIX + id); } catch (e) {} };
@@ -15,15 +17,17 @@
     return m ? `mislisa-${m[1]}/${m[2]}` : null;
   };
 
-  // Procitan i proveren zapis, ili null (nevazeci zapis se brise).
-  const read = (id, n) => {
+  const int = (x) => Number.isInteger(x) && x >= 0;
+  // Procitan i proveren zapis, ili null. Nevazeci zapis brise samo kviz (keep=false):
+  // spisak mozda ima zastareo broj zadataka, pa nista ne brise.
+  const read = (id, n, keep) => {
     const raw = get(id);
     if (raw == null) return null;
     let r;
     try { r = JSON.parse(raw); } catch (e) { r = null; }
     const valid = r && typeof r === 'object' && r.n === n && Array.isArray(r.picks) && r.picks.length <= n &&
-      r.picks.every((p) => p === null || (Number.isInteger(p) && p >= 0)) && Number.isInteger(r.ok) && r.ok >= 0;
-    if (!valid) { clear(id); return null; }
+      r.picks.every((p) => p === null || int(p)) && int(r.ok) && int(r.pts) && int(r.max);
+    if (!valid) { if (!keep) clear(id); return null; }
     return r;
   };
 
@@ -34,41 +38,44 @@
     return r.picks;
   };
 
-  const save = (id, n, picks, ok) => {
-    set(id, JSON.stringify({ n, picks: Array.from(picks, (p) => (p == null ? null : p)), ok }));
+  const save = (id, { n, picks, ok, pts, max }) => {
+    set(id, JSON.stringify({ n, picks: Array.from(picks, (p) => (p == null ? null : p)), ok, pts, max }));
   };
 
   const summary = (id, n) => {
-    const r = read(id, n);
+    const r = read(id, n, true);
     if (!r) return null;
     const done = r.picks.filter((p) => p !== null).length;
-    return done ? { done, ok: r.ok } : null;
+    return done ? { done, ok: r.ok, pts: r.pts, max: r.max } : null;
   };
 
-  const quizLine = (s, n) => `★ ${s.ok} тачно · урађено ${s.done}/${n}`;
+  // Oblik posle "од": "од 1 теста", "од 3 теста", "од 6 тестова", "од 21 задатка", "од 52 бода"
+  const od = (n, few, many) => ((n % 10 === 1 && n % 100 !== 11) || ([2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100)) ? few : many);
 
-  // "од 1 теста", "од 3 теста", "од 6 тестова", "од 21 теста"
-  const testa = (n) => ((n % 10 === 1 && n % 100 !== 11) || ([2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100)) ? 'теста' : 'тестова');
+  // Stanje kviza, ne ocena: zapocet -> koliko je uradjeno; zavrsen -> bodovi kao na ekranu rezultata.
+  const quizLine = (s, n) => (s.done >= n
+    ? { done: true, tag: 'Завршен', text: `${s.pts} од ${s.max} ${od(s.max, 'бода', 'бодова')}` }
+    : { done: false, tag: 'Настави', text: `урађено ${s.done} од ${n} ${od(n, 'задатка', 'задатака')}` });
 
   const gradeLine = (items) => {
-    let ok = 0, total = 0, started = 0;
+    let started = 0, finished = 0;
     for (const it of items) {
-      total += it.n;
       const s = summary(it.id, it.n);
-      if (s) { started++; ok += s.ok; }
+      if (s) { started++; if (s.done >= it.n) finished++; }
     }
-    return started ? `★ ${ok} тачно од ${total} · започето ${started} од ${items.length} ${testa(items.length)}` : '';
+    if (!started) return '';
+    return `Започето ${started} од ${items.length} ${od(items.length, 'теста', 'тестова')}` + (finished ? ` · завршено ${finished}` : '');
   };
 
-  // Red napretka u kartici: zvezdica je ukras (citac ekrana cita samo tekst).
-  const setLine = (card, line) => {
+  // Red napretka u kartici. Tekst je samo iz ovog fajla i proverenih celih brojeva.
+  const setLine = (card, html) => {
     const div = card.querySelector('div');
     const old = card.querySelector('.prog');
     if (old) div.removeChild(old);
-    if (!line) return;
+    if (!html) return;
     const p = document.createElement('p');
     p.className = 'prog';
-    p.innerHTML = '<span aria-hidden="true">★</span>' + line.slice(1);
+    p.innerHTML = html;
     div.appendChild(p);
   };
 
@@ -77,7 +84,9 @@
   const fill = (root) => {
     root.querySelectorAll('[data-quiz]').forEach((card) => {
       const n = +card.dataset.n, s = summary(card.dataset.quiz, n);
-      setLine(card, s ? quizLine(s, n) : '');
+      if (!s) return setLine(card, '');
+      const l = quizLine(s, n);
+      setLine(card, (l.done ? '<span class="tag done"><span aria-hidden="true">✓ </span>' : '<span class="tag">') + l.tag + '</span> ' + l.text);
     });
     root.querySelectorAll('[data-quizzes]').forEach((card) => {
       const items = card.dataset.quizzes.trim().split(/\s+/).map((x) => { const [id, n] = x.split(':'); return { id, n: +n }; });
@@ -85,13 +94,16 @@
     });
   };
 
-  const Progress = { quizId, load, save, clear, summary, quizLine, gradeLine, fill };
+  const Progress = { key, quizId, load, save, clear, summary, quizLine, gradeLine, fill };
   if (typeof module !== 'undefined') module.exports = Progress;
   if (typeof window === 'undefined') return;
   window.Progress = Progress;
 
   const st = document.createElement('style');
-  st.textContent = '.t p.prog{color:var(--ink)}.t p.prog span{color:#ffb400;-webkit-text-stroke:1px var(--edge)}';
+  st.textContent = '.t p.prog{color:var(--ink);margin-top:6px}' +
+    '.t .tag{display:inline-block;font:800 13px/1 Rubik,system-ui,sans-serif;padding:4px 8px;border:2px solid var(--edge);border-radius:8px;background:var(--blue);color:var(--on);margin-right:4px}' +
+    ':root{--pgreen:#4fd18a}:root[data-theme=light]{--pgreen:#18804a}' +
+    '.t .tag.done{background:var(--pgreen);border-color:var(--pgreen)}';
   document.head.appendChild(st);
   const run = () => fill(document);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();

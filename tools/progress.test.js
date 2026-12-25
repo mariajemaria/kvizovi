@@ -1,4 +1,4 @@
-// Testovi za progress.js. Pokretanje: node --test tools/
+// Testovi za progress.js. Pokretanje: node --test tools/*.test.js
 const test = require('node:test');
 const assert = require('node:assert');
 
@@ -22,22 +22,28 @@ test('quizId reads grade and year from the page address', () => {
   assert.strictEqual(P.quizId('/kvizovi/mislisa-1/'), null);
 });
 
+const rec = (picks, ok = 0, n = 3, pts = 0, max = 9) => ({ n, picks, ok, pts, max });
+
+test('key is the storage key of a quiz', () => {
+  assert.strictEqual(P.key(ID), 'kvizovi:' + ID);
+});
+
 test('save then load returns the same answers', () => {
   reset();
-  P.save(ID, 3, [0, null, 2], 1);
+  P.save(ID, rec([0, null, 2], 1));
   assert.deepStrictEqual(P.load(ID, [5, 5, 5]), [0, null, 2]);
 });
 
 test('load drops a record made for a different number of questions', () => {
   reset();
-  P.save(ID, 3, [0, null, 2], 1);
+  P.save(ID, rec([0, null, 2], 1));
   assert.strictEqual(P.load(ID, [5, 5, 5, 5]), null);
   assert.strictEqual(store.has('kvizovi:' + ID), false);
 });
 
 test('load drops a record with an answer outside the options', () => {
   reset();
-  P.save(ID, 3, [0, 5, null], 1);
+  P.save(ID, rec([0, 5, null], 1));
   assert.strictEqual(P.load(ID, [5, 5, 5]), null);
   assert.strictEqual(store.has('kvizovi:' + ID), false);
 });
@@ -49,46 +55,64 @@ test('load drops a record that is not valid JSON', () => {
   assert.strictEqual(store.has('kvizovi:' + ID), false);
 });
 
+test('load drops a record without points', () => {
+  reset();
+  store.set('kvizovi:' + ID, JSON.stringify({ n: 3, picks: [0], ok: 1 }));
+  assert.strictEqual(P.load(ID, [5, 5, 5]), null);
+});
+
 test('clear removes the quiz record', () => {
   reset();
-  P.save(ID, 3, [0, null, 2], 1);
+  P.save(ID, rec([0, null, 2], 1));
   P.clear(ID);
   assert.strictEqual(P.load(ID, [5, 5, 5]), null);
   assert.strictEqual(P.summary(ID, 3), null);
 });
 
-test('summary counts answered and correct questions', () => {
+test('summary counts answered, correct and points', () => {
   reset();
-  P.save(ID, 3, [0, null, 2], 1);
-  assert.deepStrictEqual(P.summary(ID, 3), { done: 2, ok: 1 });
-  assert.strictEqual(P.summary(ID, 4), null);
+  P.save(ID, rec([0, null, 2], 1, 3, 4, 9));
+  assert.deepStrictEqual(P.summary(ID, 3), { done: 2, ok: 1, pts: 4, max: 9 });
   assert.strictEqual(P.summary('mislisa-1/2021', 3), null);
+});
+
+test('summary ignores a record for a different n but keeps it', () => {
+  reset();
+  P.save(ID, rec([0, null, 2], 1));
+  assert.strictEqual(P.summary(ID, 4), null);
+  assert.strictEqual(store.has('kvizovi:' + ID), true);
 });
 
 test('summary is null when nothing is answered', () => {
   reset();
-  P.save(ID, 3, [], 0);
+  P.save(ID, rec([], 0));
   assert.strictEqual(P.summary(ID, 3), null);
 });
 
-test('quizLine formats one quiz', () => {
-  assert.strictEqual(P.quizLine({ done: 11, ok: 9 }, 14), '★ 9 тачно · урађено 11/14');
+test('quizLine for a started quiz shows how many tasks are done', () => {
+  assert.deepStrictEqual(P.quizLine({ done: 5, ok: 2, pts: 9, max: 55 }, 14), { done: false, tag: 'Настави', text: 'урађено 5 од 14 задатака' });
+  assert.strictEqual(P.quizLine({ done: 5, ok: 2, pts: 9, max: 55 }, 21).text, 'урађено 5 од 21 задатка');
 });
 
-test('gradeLine sums a whole grade', () => {
-  reset();
-  const items = [2024, 2023, 2022, 2021, 2020, 2019].map((y) => ({ id: 'mislisa-1/' + y, n: 15 }));
-  P.save('mislisa-1/2024', 15, Array(15).fill(0), 13);
-  P.save('mislisa-1/2022', 15, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 8);
-  assert.strictEqual(P.gradeLine(items), '★ 21 тачно од 90 · започето 2 од 6 тестова');
+test('quizLine for a finished quiz shows points like the result screen', () => {
+  assert.deepStrictEqual(P.quizLine({ done: 14, ok: 9, pts: 32, max: 55 }, 14), { done: true, tag: 'Завршен', text: '32 од 55 бодова' });
+  assert.strictEqual(P.quizLine({ done: 14, ok: 9, pts: 32, max: 52 }, 14).text, '32 од 52 бода');
 });
 
-test('gradeLine uses the right word form for the number of quizzes', () => {
+test('gradeLine counts started and finished quizzes', () => {
   reset();
-  P.save('mislisa-1/2024', 15, [0], 1);
-  assert.strictEqual(P.gradeLine([{ id: 'mislisa-1/2024', n: 15 }]), '★ 1 тачно од 15 · започето 1 од 1 теста');
-  const three = [2024, 2023, 2022].map((y) => ({ id: 'mislisa-1/' + y, n: 15 }));
-  assert.strictEqual(P.gradeLine(three), '★ 1 тачно од 45 · започето 1 од 3 теста');
+  const items = [2024, 2023, 2022, 2021, 2020, 2019].map((y) => ({ id: 'mislisa-1/' + y, n: 3 }));
+  P.save('mislisa-1/2024', rec([0, 1, 2], 2));
+  P.save('mislisa-1/2022', rec([1], 1));
+  assert.strictEqual(P.gradeLine(items), 'Започето 2 од 6 тестова · завршено 1');
+});
+
+test('gradeLine leaves out finished when none is finished', () => {
+  reset();
+  P.save('mislisa-1/2024', rec([0], 1));
+  assert.strictEqual(P.gradeLine([{ id: 'mislisa-1/2024', n: 3 }]), 'Започето 1 од 1 теста');
+  const three = [2024, 2023, 2022].map((y) => ({ id: 'mislisa-1/' + y, n: 3 }));
+  assert.strictEqual(P.gradeLine(three), 'Започето 1 од 3 теста');
 });
 
 test('gradeLine is empty when nothing is started', () => {
@@ -101,7 +125,7 @@ test('blocked storage does not break anything', () => {
   broken = true;
   assert.strictEqual(P.load(ID, [5, 5, 5]), null);
   assert.strictEqual(P.summary(ID, 3), null);
-  assert.doesNotThrow(() => P.save(ID, 3, [0], 1));
+  assert.doesNotThrow(() => P.save(ID, rec([0], 1)));
   assert.doesNotThrow(() => P.clear(ID));
   assert.strictEqual(P.gradeLine([{ id: ID, n: 3 }]), '');
   broken = false;
@@ -115,32 +139,40 @@ const fakeCard = (dataset) => {
 const fakeRoot = (cards) => ({ querySelectorAll: (sel) => cards.filter((c) => (sel === '[data-quiz]' ? 'quiz' in c.dataset : sel === '[data-quizzes]' ? 'quizzes' in c.dataset : false)) });
 globalThis.document = { createElement: (tag) => ({ tag, className: '', innerHTML: '' }) };
 
-test('fill adds a progress line to a started quiz card only', () => {
+test('fill marks a started quiz card with Настави', () => {
   reset();
-  P.save('mislisa-1/2022', 14, [0, 1, null, 2], 2);
+  P.save('mislisa-1/2022', rec([0, 1, null, 2], 2, 14, 7, 55));
   const started = fakeCard({ quiz: 'mislisa-1/2022', n: '14' });
   const fresh = fakeCard({ quiz: 'mislisa-1/2021', n: '15' });
   P.fill(fakeRoot([started, fresh]));
   assert.strictEqual(started.div.children.length, 1);
-  assert.strictEqual(started.div.children[0].className, 'prog');
-  assert.match(started.div.children[0].innerHTML, /2 тачно · урађено 3\/14/);
-  assert.match(started.div.children[0].innerHTML, /aria-hidden="true"/);
+  const p = started.div.children[0];
+  assert.strictEqual(p.className, 'prog');
+  assert.strictEqual(p.innerHTML, '<span class="tag">Настави</span> урађено 3 од 14 задатака');
   assert.strictEqual(fresh.div.children.length, 0);
 });
 
-test('fill adds the grade total to a grade card', () => {
+test('fill marks a finished quiz card with Завршен and points', () => {
   reset();
-  P.save('mislisa-1/2022', 14, [0, 1], 1);
+  P.save('mislisa-1/2022', rec([0, 1, 2], 2, 3, 7, 12));
+  const card = fakeCard({ quiz: 'mislisa-1/2022', n: '3' });
+  P.fill(fakeRoot([card]));
+  assert.strictEqual(card.div.children[0].innerHTML, '<span class="tag done"><span aria-hidden="true">✓ </span>Завршен</span> 7 од 12 бодова');
+});
+
+test('fill adds the grade line to a grade card', () => {
+  reset();
+  P.save('mislisa-1/2022', rec([0, 1], 1, 14));
   const grade = fakeCard({ quizzes: 'mislisa-1/2022:14 mislisa-1/2021:15' });
   const empty = fakeCard({ quizzes: 'mislisa-2/2022:15' });
   P.fill(fakeRoot([grade, empty]));
-  assert.match(grade.div.children[0].innerHTML, /1 тачно од 29 · започето 1 од 2 теста/);
+  assert.strictEqual(grade.div.children[0].innerHTML, 'Започето 1 од 2 теста');
   assert.strictEqual(empty.div.children.length, 0);
 });
 
 test('fill run again replaces the old line and removes it after a reset', () => {
   reset();
-  P.save('mislisa-1/2022', 14, [0], 1);
+  P.save('mislisa-1/2022', rec([0], 1, 14));
   const card = fakeCard({ quiz: 'mislisa-1/2022', n: '14' });
   const root = fakeRoot([card]);
   P.fill(root); P.fill(root);

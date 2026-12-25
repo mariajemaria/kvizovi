@@ -78,12 +78,19 @@ dialog.zoom img{display:block;max-width:calc(96vw - 26px);max-height:calc(96vh -
 .opt.bad{background:var(--redbg);border-color:var(--red);box-shadow:3px 3px 0 var(--red)}
 .opt.bad .k{background:var(--red);border-color:var(--red);color:var(--on)}
 .opt.dim{opacity:.45}
-.tools{display:flex;flex-wrap:wrap;gap:10px}
-.rstbtn{font:800 15px Rubik,system-ui,sans-serif;color:var(--ink);background:var(--paper);border:2px solid var(--edge);border-radius:12px;padding:9px 14px;min-height:44px;cursor:pointer;box-shadow:2px 2px 0 var(--edge);display:inline-flex;align-items:center;gap:8px}
-.rstbtn[hidden]{display:none}
-.rstbtn:active{transform:translate(2px,2px);box-shadow:none}
-.rstbtn:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-:root:not([data-theme=light]) .rstbtn{border-color:var(--soft);box-shadow:2px 2px 0 var(--soft)}
+.resume{margin:0 0 14px;padding:8px 14px;border-left:4px solid var(--blue);background:var(--paper);border-radius:0 12px 12px 0;font-weight:700}
+.resume[hidden]{display:none}
+.linkbtn{font:inherit;font-weight:800;color:var(--ink);background:none;border:0;padding:6px 0;min-height:44px;cursor:pointer;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.linkbtn:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:6px}
+dialog.cf{border:3px solid var(--edge);border-radius:20px;box-shadow:6px 6px 0 var(--edge);background:var(--paper);color:var(--ink);padding:22px;width:min(440px,calc(100vw - 32px));font:17px/1.5 Nunito,system-ui,sans-serif}
+dialog.cf::backdrop{background:rgba(10,8,30,.6)}
+dialog.cf h2{font:800 24px/1.2 Rubik,sans-serif;margin:0 0 8px}
+dialog.cf p{margin:0}
+dialog.cf .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:18px}
+.btn.danger{background:var(--red)}
+.btn:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+a.btn{display:inline-block;text-decoration:none}
+.res .acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
 .foot.on{margin-top:22px;min-height:52px}
 .replink{font:700 15px Nunito,system-ui,sans-serif;color:var(--soft);background:none;border:0;padding:8px 2px;min-height:44px;margin-top:6px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
@@ -144,8 +151,9 @@ document.getElementById('theme').onclick=()=>{const r=document.documentElement,l
     </div>
     <div class="stars" id="track" role="img" aria-label="Освојене звездице"></div>
   </header>
+  <p class="resume" id="resume" hidden><span id="resumetxt"></span> <button type="button" class="linkbtn" id="reset">Обриши одговоре и почни поново</button></p>
   <main class="card" id="card"><p class="q">Учитавам задатке…</p></main>
-  <p class="repbar tools" data-report-slot><button class="rstbtn" type="button" id="reset" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg>Почни испочетка</button></p>
+  <p class="repbar" data-report-slot></p>
   <p class="note">Задаци и слике нису моји: преузети су из збирке задатака са такмичења „Мислиша“ Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>). Тачни одговори су из њихових званичних табела и решења. Циљ овог сајта је да деци олакша решавање задатака, како не би морала да их читају из старих скенираних PDF докумената. Сајт је некомерцијалан и аутор не полаже права на садржај. <a href="../../napomene/#g4-2021">Напомене уз овај тест</a>.</p>
 </div>
 
@@ -159,7 +167,13 @@ const star=(c)=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6
 let Q=[],i=0,picks=[],view='q',popAt=-1,navOpen=false;
 // Odgovori se cuvaju u localStorage (progress.js); PID je null van stranice kviza.
 const PID=window.Progress?Progress.quizId(location.pathname):null;
-const store=()=>{if(PID)Progress.save(PID,Q.length,picks,Q.reduce((s,q,k)=>s+(picks[k]!=null&&isOk(q,picks[k])?1:0),0))};
+const right=k=>picks[k]!=null&&isOk(Q[k],picks[k]);
+const store=()=>{if(PID)Progress.save(PID,{n:Q.length,picks,ok:Q.filter((q,k)=>right(k)).length,pts:Q.reduce((s,q,k)=>s+(right(k)?q.pts||1:0),0),max:Q.reduce((s,q)=>s+(q.pts||1),0)})};
+const first=()=>Math.max(0,Q.findIndex((q,k)=>picks[k]==null));
+// Potvrda pre brisanja: sigurno dugme je fokusirano, brisanje je crveno.
+const cf=document.createElement('dialog');cf.className='cf';cf.setAttribute('aria-labelledby','cfh');cf.setAttribute('aria-describedby','cfp');
+cf.innerHTML='<h2 id="cfh">Почни поново?</h2><p id="cfp"></p><div class="row"><button type="button" class="btn ghost" id="cfno">Не, настави</button><button type="button" class="btn danger" id="cfyes">Да, обриши</button></div>';
+document.body.appendChild(cf);
 const zd=document.createElement('dialog');zd.className='zoom';zd.innerHTML='<img alt="Увећана слика">';zd.onclick=()=>zd.close();document.body.appendChild(zd);
 window.reportCtx=()=>{const t=document.querySelector('h1').textContent;return view==='q'&&Q[i]?{quiz:t,n:i+1,question:Q[i].q}:{quiz:t}};
 const accepted=q=>Array.isArray(q.c)?q.c:[q.c];
@@ -188,7 +202,6 @@ function reviewAnswer(q,pick){
 function drawTrack(){
   const won=Q.reduce((s,q,k)=>s+(picks[k]!=null&&isOk(q,picks[k])?1:0),0);
   track.setAttribute('aria-label',`Освојене звездице: ${won} од ${Q.length}`);
-  document.getElementById('reset').hidden=!done();
   track.innerHTML=Q.map((q,k)=>{const p=picks[k];const c=p==null?'var(--paper)':(isOk(q,p)?'#ffb400':'color-mix(in srgb,var(--paper) 60%,var(--soft))');return `<i class="${k===popAt&&isOk(q,p)?'pop':''}">${star(c)}</i>`}).join('');
 }
 const done=()=>Q.reduce((s,q,k)=>s+(picks[k]!=null?1:0),0);
@@ -229,6 +242,7 @@ function show(){
 function pick(k){
   picks[i]=k;popAt=i;
   store();
+  document.getElementById('resume').hidden=true;
   answered(true);
   drawTrack();
 }
@@ -255,7 +269,7 @@ function result(){
     <h2 tabindex="-1">${h}</h2>
     <div class="big">${P}<small> / ${T}</small></div><p class="sub">бодова · тачно ${n} од ${t} задатака</p>
     <div class="stars" role="img" aria-label="Освојене звездице: ${n} од ${t}">${Q.map((q,k)=>`<i>${star(isOk(q,picks[k])?'#ffb400':'color-mix(in srgb,var(--paper) 60%,var(--soft))')}</i>`).join('')}</div>
-    <button class="btn" id="again">Уради тест поново</button>
+    <div class="acts"><a class="btn" href="../">Назад на тестове</a><button class="btn ghost" type="button" id="again">Почни поново</button></div>
     <div class="review">${Q.map((q,k)=>{const ok=isOk(q,picks[k]);return `<div>${window.openReport?`<button type="button" class="rf" data-k="${k}" aria-label="Пријави грешку у задатку ${k+1}" title="Пријави грешку у задатку ${k+1}">${FLAG}</button>`:''}<b class="${ok?'y':'n'}">${k+1}. ${ok?'✓':'✗'}</b> ${esc(q.q)}<br>${reviewAnswer(q,picks[k])}</div>`}).join('')}</div>
   </div>`;
   const qt=document.querySelector('h1').textContent;
@@ -264,20 +278,36 @@ function result(){
   reveal('h2');
 }
 function restart(){
-  if(!confirm('Да ли сигурно желиш да обришеш све одговоре у овом тесту?'))return;
-  if(PID)Progress.clear(PID);
-  i=0;picks=[];popAt=-1;drawTrack();show();window.scrollTo({top:0});card.querySelector('.q').focus({preventScroll:true});
+  document.getElementById('cfp').textContent=`Обрисаћеш све одговоре (урађено: ${done()} од ${Q.length}). То не може да се врати.`;
+  cf.showModal();document.getElementById('cfno').focus();
 }
+document.getElementById('cfno').onclick=()=>cf.close();
+document.getElementById('cfyes').onclick=()=>{
+  cf.close();
+  if(PID)Progress.clear(PID);
+  document.getElementById('resume').hidden=true;
+  i=0;picks=[];popAt=-1;drawTrack();show();window.scrollTo({top:0});card.querySelector('.q').focus({preventScroll:true});
+};
 document.getElementById('reset').onclick=restart;
+// Drugi tab istog kviza ili povratak iz kesa: ponovo procitaj sacuvano, da se nista ne prepise starim stanjem.
+function sync(){
+  if(!Q.length||!PID)return;
+  picks=Progress.load(PID,Q.map(q=>q.a.length))||[];popAt=-1;drawTrack();
+  if(view==='res'&&done()===Q.length)result();else{if(view==='res')i=first();show()}
+}
+window.addEventListener('storage',e=>{if(PID&&(e.key===null||e.key===Progress.key(PID)))sync()});
+window.addEventListener('pageshow',e=>{if(e.persisted)sync()});
 window.addEventListener('hashchange',()=>{if(!Q.length)return;const k=fromHash();if(view!=='q'||k!==i){i=k;show();window.scrollTo({top:0})}});
 fetch('data.json').then(r=>r.json()).then(d=>{Q=d;
   picks=(PID&&Progress.load(PID,Q.map(q=>q.a.length)))||[];
   if(done())store();
   drawTrack();
   // #broj otvara taj zadatak; inace prvi neuradjen, a ako je sve uradjeno, rezultat.
-  if(location.hash.length>1){i=fromHash();show()}
+  const h=+location.hash.slice(1);
+  if(location.hash.length>1&&Number.isInteger(h)&&h>=1&&h<=Q.length){i=h-1;show()}
   else if(done()===Q.length)result();
-  else{i=Q.findIndex((q,k)=>picks[k]==null);show()}
+  else{i=first();show()}
+  if(done()&&done()<Q.length){document.getElementById('resumetxt').textContent=`Настављаш где си стао: урађено ${done()} од ${Q.length}. Одговори се памте само на овом уређају.`;document.getElementById('resume').hidden=false}
 }).catch(()=>{card.innerHTML='<p class="q">Задаци нису могли да се учитају. Освежи страницу.</p>'});
 }
 </script>
