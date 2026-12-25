@@ -19,7 +19,8 @@ CRUMB_CSS = ('.crumbs{font-weight:700;font-size:15px;color:var(--soft);margin:0 
              '.gr a{color:inherit;text-decoration:none}\n.gr a:hover{text-decoration:underline}\n')
 
 page = (root / 'index.html').read_text(encoding='utf-8')
-head = page[:page.index('<div class="wrap">')]
+# glava (do omotaca .wrap) se kopira na sve spiskove; omotac je <main class="wrap"> (ranije <div>)
+head = page[:re.search(r'<(main|div) class="wrap">', page).start()]
 if '.crumbs{' not in head:
     head = head.replace('</style>', CRUMB_CSS + '</style>', 1)
 
@@ -37,7 +38,7 @@ def quizzes(g):
 def card(g, year, n, prefix):
     summary, _ = quiz_info(g, year, n, with_grade=False)
     return (f'    <a class="t" href="{prefix}{year}/" data-quiz="mislisa-{g}/{year}" data-n="{n}">\n'
-            f'      <span class="ic">{year[2:]}</span>\n'
+            f'      <span class="ic" aria-hidden="true">{year[2:]}</span>\n'
             f'      <div><h2>„Мислиша“ {year}</h2><p>{summary}</p></div>\n'
             f'      <span class="go" aria-hidden="true">→</span>\n'
             f'    </a>\n')
@@ -64,7 +65,7 @@ def write(path, title, body, up, notes_link=True):
     if '.notes details{' not in h:
         h = h.replace('</style>', SPOILER_CSS + '</style>', 1)
     link = f'\n  <p class="src"><a class="nl" href="{up}napomene/">Напомене о задацима</a>: шта је и зашто урађено другачије него у збирци.</p>' if notes_link else ''
-    path.write_text(h + '<div class="wrap">\n' + body + '  ' + SRC + link + '\n  <p class="repbar" data-report-slot></p>\n</div>\n' + f'<script src="{up}progress.js" defer></script>\n<script src="{up}report.js" defer></script>\n' + '</body>\n</html>\n', encoding='utf-8')
+    path.write_text(h + '<main class="wrap">\n' + body + '  ' + SRC + link + '\n  <p class="repbar" data-report-slot></p>\n</main>\n' + f'<script src="{up}progress.js" defer></script>\n<script src="{up}report.js" defer></script>\n' + '</body>\n</html>\n', encoding='utf-8')
 
 
 # root: one card per grade, linking to the grade page
@@ -79,7 +80,7 @@ for g, G in GRADES.items():
     word = 'тест' if cnt % 10 == 1 and cnt % 100 != 11 else ('теста' if cnt % 10 in (2, 3, 4) and cnt % 100 not in (12, 13, 14) else 'тестова')
     ids = ' '.join(f'mislisa-{g}/{y}:{n}' for y, n in qs)
     body += (f'    <a class="t" href="mislisa-{g}/" data-quizzes="{ids}">\n'
-             f'      <span class="ic">{g}.</span>\n'
+             f'      <span class="ic" aria-hidden="true">{g}.</span>\n'
              f'      <div><h2>„Мислиша“&nbsp;· {G["name"]}</h2><p>{cnt}&nbsp;{word} · {span}</p></div>\n'
              f'      <span class="go" aria-hidden="true">→</span>\n'
              f'    </a>\n')
@@ -91,7 +92,7 @@ for g, G in GRADES.items():
     qs = quizzes(g)
     if not qs:
         continue
-    body = (f'  <nav class="crumbs" aria-label="Путања"><a href="../">Квизови</a><span>›</span>{G["name"]}</nav>\n'
+    body = (f'  <nav class="crumbs" aria-label="Путања"><a href="../">Квизови</a><span aria-hidden="true">›</span>{G["name"]}</nav>\n'
             f'  <h1>„Мислиша“&nbsp;· {G["name"]}</h1>\n  <p class="sub">Изабери годину.</p>\n  <div class="list">\n')
     body += ''.join(card(g, y, n, '') for y, n in qs) + '  </div>\n'
     write(root / f'mislisa-{g}' / 'index.html', f'Мислиша · {G["name"]}', body, '../')
@@ -103,7 +104,7 @@ def task_link(g, y, n):
     return f'<a href="../mislisa-{g}/{y}/#{n}">Задатак {n}</a>: ' if n else ''
 
 
-body = ('  <nav class="crumbs" aria-label="Путања"><a href="../">Квизови</a><span>›</span>Напомене</nav>\n'
+body = ('  <nav class="crumbs" aria-label="Путања"><a href="../">Квизови</a><span aria-hidden="true">›</span>Напомене</nav>\n'
         '  <h1>Напомене о задацима</h1>\n  <p class="sub">Шта је и зашто урађено другачије него у збирци.</p>\n'
         '  <div class="notes">\n  <ul class="gen">\n'
         + ''.join(f'    <li>{html.escape(t)}</li>\n' for t in NOTES['opste']) + '  </ul>\n')

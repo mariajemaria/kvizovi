@@ -19,7 +19,7 @@ for year in sys.argv[2:]:
     n = len(data); total = sum(q['pts'] for q in data)
     s = base
     s = rep(s, '<title>Мислиша за прваке</title>', f'<title>Мислиша {year}, {grade}.&nbsp;разред</title>')
-    s = rep(s, '<a href="../">1. разред</a><span>›</span>2021</nav>', f'<a href="../">{grade}.&nbsp;разред</a><span>›</span>{year}</nav>')
+    s = rep(s, '<a href="../">1. разред</a><span aria-hidden="true">›</span>2021</nav>', f'<a href="../">{grade}.&nbsp;разред</a><span aria-hidden="true">›</span>{year}</nav>')
     s = rep(s, '<h1>„Мислиша“ за прваке</h1>', f'<h1>„Мислиша“ {year}</h1>')
     summary, note = quiz_info(grade, year, n)
     subtitle = f'<p class="sub">{summary} · {total}&nbsp;бодова</p>'

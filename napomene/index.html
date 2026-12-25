@@ -62,8 +62,8 @@ h1{margin-right:56px}
 <script>
 {const b=document.getElementById('theme'),r=document.documentElement,sync=()=>b.setAttribute('aria-pressed',r.dataset.theme==='light');sync();b.onclick=()=>{const l=r.dataset.theme!=='light';if(l)r.dataset.theme='light';else delete r.dataset.theme;try{localStorage.setItem('theme',l?'light':'dark')}catch(e){}sync()}}
 </script>
-<div class="wrap">
-  <nav class="crumbs" aria-label="Путања"><a href="../">Квизови</a><span>›</span>Напомене</nav>
+<main class="wrap">
+  <nav class="crumbs" aria-label="Путања"><a href="../">Квизови</a><span aria-hidden="true">›</span>Напомене</nav>
   <h1>Напомене о задацима</h1>
   <p class="sub">Шта је и зашто урађено другачије него у збирци.</p>
   <div class="notes">
@@ -152,7 +152,7 @@ h1{margin-right:56px}
   </div>
   <p class="src">Садржај тестова није мој. Задаци су са такмичења „Мислиша“ из збирке Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>). Циљ овог сајта је да деци олакша решавање задатака, како не би морала да их читају из старих скенираних PDF докумената. Сајт је некомерцијалан: аутор од њега ништа не зарађује (нема реклама ни наплате) и не полаже никаква права на задатке, решења и слике. Ако носилац права жели да се нешто измени или уклони, довољно је да се јави преко дугмета „Пријави грешку“.</p>
   <p class="repbar" data-report-slot></p>
-</div>
+</main>
 <script src="../progress.js" defer></script>
 <script src="../report.js" defer></script>
 </body>

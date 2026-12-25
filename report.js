@@ -35,8 +35,9 @@ dialog.rep button:disabled{opacity:.6;cursor:default}`;
 
   const dlg = document.createElement('dialog');
   dlg.className = 'rep';
+  dlg.setAttribute('aria-labelledby', 'reph');
   dlg.innerHTML = `<form method="dialog" novalidate>
-    <h2>Пријави грешку</h2>
+    <h2 id="reph">Пријави грешку</h2>
     <p class="ctx" id="repctx"></p>
     <label for="repcat">Врста проблема *</label>
     <select id="repcat" required>

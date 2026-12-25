@@ -37,7 +37,11 @@ h1{font:800 clamp(32px,6vw,48px)/1.05 Rubik,system-ui,sans-serif;letter-spacing:
 .pic img{max-height:min(440px,60vh);width:auto;max-width:100%;image-rendering:auto}
 dialog.zoom{padding:10px;border:3px solid var(--edge);border-radius:16px;background:#fff;max-width:96vw;max-height:96vh;cursor:zoom-out}
 dialog.zoom::backdrop{background:rgba(10,8,30,.75)}
-dialog.zoom img{display:block;max-width:calc(96vw - 26px);max-height:calc(96vh - 26px);width:auto;height:auto}
+dialog.zoom img{display:block;max-width:calc(96vw - 26px);max-height:calc(96vh - 80px);width:auto;height:auto}
+dialog.zoom .zx{display:grid;place-items:center;width:46px;height:46px;margin:0 0 8px auto;padding:0;border-radius:50%;border:2.5px solid var(--ctl);background:var(--paper);color:var(--ink);box-shadow:3px 3px 0 var(--edge);cursor:pointer}
+dialog.zoom .zx svg{width:22px;height:22px}
+dialog.zoom .zx:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+dialog.zoom .zx:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .qnav{margin:22px 0 0}
 .qnav summary{display:inline-flex;align-items:center;gap:6px;list-style:none;cursor:pointer;font:700 14px Nunito,sans-serif;color:var(--soft);min-height:44px;padding:10px 4px;border-radius:6px;transition:color .15s}
 .qnav summary span{text-decoration:underline dotted;text-underline-offset:4px}
@@ -171,18 +175,20 @@ h1{margin-right:56px}
 </script>
 
 <div class="wrap">
+  <main>
   <header>
     <div>
-      <nav class="crumbs" aria-label="Путања"><a href="../../">Квизови</a><span>›</span><a href="../">2.&nbsp;разред</a><span>›</span>2016</nav>
+      <nav class="crumbs" aria-label="Путања"><a href="../../">Квизови</a><span aria-hidden="true">›</span><a href="../">2.&nbsp;разред</a><span aria-hidden="true">›</span>2016</nav>
       <h1>„Мислиша“ 2016</h1>
       <p class="sub">Математичко такмичење · 2.&nbsp;разред · 15&nbsp;задатака · 60&nbsp;бодова</p>
     </div>
     <div class="stars" id="track" role="img" aria-label="Освојене звездице"></div>
   </header>
   <p class="resume" id="resume" hidden><span id="resumetxt"></span> <button type="button" class="linkbtn" id="reset">Обриши одговоре и почни поново</button></p>
-  <main class="card" id="card" data-report-inline><p class="q">Учитавам задатке…</p></main>
+  <div class="card" id="card" data-report-inline><p class="q">Учитавам задатке…</p></div>
   <p class="repbar" data-report-slot></p>
-  <p class="note">Задаци и слике нису моји: преузети су из збирке задатака са такмичења „Мислиша“ Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>). Тачни одговори су из њихових званичних табела и решења. Циљ овог сајта је да деци олакша решавање задатака, како не би морала да их читају из старих скенираних PDF докумената. Сајт је некомерцијалан и аутор не полаже права на садржај. <a href="../../napomene/">Напомене о задацима</a>.</p>
+  </main>
+  <footer><p class="note">Задаци и слике нису моји: преузети су из збирке задатака са такмичења „Мислиша“ Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>). Тачни одговори су из њихових званичних табела и решења. Циљ овог сајта је да деци олакша решавање задатака, како не би морала да их читају из старих скенираних PDF докумената. Сајт је некомерцијалан и аутор не полаже права на садржај. <a href="../../napomene/">Напомене о задацима</a>.</p></footer>
 </div>
 
 <script src="../../progress.js"></script>
@@ -203,7 +209,8 @@ const first=()=>Math.max(0,Q.findIndex((q,k)=>picks[k]==null));
 const cf=document.createElement('dialog');cf.className='cf';cf.setAttribute('aria-labelledby','cfh');cf.setAttribute('aria-describedby','cfp');
 cf.innerHTML='<h2 id="cfh">Почни поново?</h2><p id="cfp"></p><div class="row"><button type="button" class="btn ghost" id="cfno">Не, настави</button><button type="button" class="btn danger" id="cfyes">Да, обриши</button></div>';
 document.body.appendChild(cf);
-const zd=document.createElement('dialog');zd.className='zoom';zd.innerHTML='<img alt="Увећана слика">';zd.onclick=()=>zd.close();document.body.appendChild(zd);
+// Uvecana slika: klik bilo gde zatvara; dugme „Затвори“ dobija fokus (tastatura, citac ekrana).
+const zd=document.createElement('dialog');zd.className='zoom';zd.innerHTML='<button type="button" class="zx" aria-label="Затвори"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><img alt="">';zd.onclick=()=>zd.close();document.body.appendChild(zd);
 window.reportCtx=()=>{const t=document.querySelector('h1').textContent;return view==='q'&&Q[i]?{quiz:t,n:i+1,question:Q[i].q}:{quiz:t}};
 const accepted=q=>Array.isArray(q.c)?q.c:[q.c];
 const isOk=(q,k)=>accepted(q).includes(k);
@@ -238,7 +245,7 @@ const nextOpen=()=>{for(let d=1;d<=Q.length;d++){const k=(i+d)%Q.length;if(picks
 function navHtml(){
   return `<details class="qnav"${navOpen?' open':''}><summary><span>Иди на задатак</span></summary><nav class="box" aria-label="Задаци"><ol>${Q.map((q,k)=>{const p=picks[k],a=p!=null,ok=a&&isOk(q,p);
     const st=a?(ok?'урађен, тачно':'урађен, нетачно'):'није урађен';
-    return `<li><button type="button" class="nv${k===i?' cur':''}${a?(ok?' ok':' bad'):''}" data-k="${k}"${a?' disabled':''}${k===i?' aria-current="step"':''} aria-label="Задатак ${k+1}, ${st}" title="Задатак ${k+1}: ${st}">${k+1}${a?`<i aria-hidden="true">${ok?'✓':'✗'}</i>`:''}</button></li>`}).join('')}</ol>
+    return `<li><button type="button" class="nv${k===i?' cur':''}${a?(ok?' ok':' bad'):''}" data-k="${k}"${a?' disabled':''}${k===i?' aria-current="step"':''} aria-label="Задатак ${k+1}, ${st}">${k+1}${a?`<i aria-hidden="true">${ok?'✓':'✗'}</i>`:''}</button></li>`}).join('')}</ol>
     <p class="lg" aria-hidden="true"><span><b></b>није урађен</span><span><b class="c"></b>овај задатак</span><span><b class="d"></b>урађен (не може поново)</span></p></nav></details>`;
 }
 function drawNav(){
@@ -257,7 +264,7 @@ function show(){
   const q=Q[i];
   card.innerHTML=`<div class="bar" aria-hidden="true"><b style="width:${done()/Q.length*100}%"></b></div>
   <span class="num">Задатак ${i+1} од ${Q.length} · ${bod(q.pts)}</span><br>
-  <p class="q" id="qt" tabindex="-1">${esc(q.q)}</p>
+  <h2 class="q" id="qt" tabindex="-1">${esc(q.q)}</h2>
   ${q.img?`<button type="button" class="pic" aria-label="Увећај слику"><img src="${q.img}" alt="Слика уз задатак ${i+1}"></button>`:''}
   <div role="radiogroup" aria-labelledby="qt" class="opts${q.a.every((a,k)=>a.trim()===L[k])?' letters':''}">${q.a.map((a,k)=>`<label class="opt" id="o${k}" data-k="${k}"><input type="radio" name="ans" value="${k}"><span class="k">${L[k]}</span>${a.trim()===L[k]?'':`<span>${esc(a.trim())}</span>`}</label>`).join('')}</div>
   <div class="foot on" id="foot"><span class="msg" id="msg"></span><span id="nx"><button type="button" class="btn" id="check" disabled>Провери</button></span></div>
@@ -267,7 +274,7 @@ function show(){
   sel=null;
   card.querySelectorAll('.opt input').forEach(r=>r.onchange=()=>choose(+r.value));
   document.getElementById('check').onclick=()=>{if(sel!=null&&picks[i]==null)pick(sel)};
-  const pc=card.querySelector('.pic');if(pc)pc.onclick=()=>{zd.querySelector('img').src=q.img;zd.showModal()};
+  const pc=card.querySelector('.pic');if(pc)pc.onclick=()=>{const im=zd.querySelector('img');im.src=q.img;im.alt=`Слика уз задатак ${i+1}`;zd.setAttribute('aria-label',`Увећана слика уз задатак ${i+1}`);zd.showModal();zd.querySelector('.zx').focus()};
   drawRep();
   drawNav();
   if(picks[i]!=null)answered(false);
@@ -304,7 +311,7 @@ function answered(fresh){
   m.className=isOk(q,k)?'msg ok':'msg bad';
   card.querySelector('.bar b').style.width=(done()/Q.length*100)+'%';
   const nx=nextOpen();
-  document.getElementById('nx').innerHTML=`<button class="btn" id="next" aria-describedby="msg">${nx<0?'Види резултат':nx<i?`Врати се на задатак ${nx+1} →`:nx>i+1?`Следећи задатак (${nx+1}) →`:'Следећи задатак →'}</button>`;
+  document.getElementById('nx').innerHTML=`<button class="btn" id="next" aria-describedby="msg">${nx<0?'Види резултат':(nx<i?`Врати се на задатак ${nx+1}`:nx>i+1?`Следећи задатак (${nx+1})`:'Следећи задатак')+' <span aria-hidden="true">→</span>'}</button>`;
   document.getElementById('foot').classList.add('on');
   // Poruka se cita uz fokus na #next (aria-describedby); aria-live bi prekinulo pomeranje fokusa.
   const nb=document.getElementById('next');nb.onclick=()=>{if(nx<0)result();else go(nx)};if(fresh){nb.focus({preventScroll:true});document.getElementById('foot').scrollIntoView({block:'nearest',behavior:reduceMotion?'auto':'smooth'})}
