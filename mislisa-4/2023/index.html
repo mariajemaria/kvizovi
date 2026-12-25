@@ -37,13 +37,14 @@ dialog.zoom{padding:10px;border:3px solid var(--edge);border-radius:16px;backgro
 dialog.zoom::backdrop{background:rgba(10,8,30,.75)}
 dialog.zoom img{display:block;max-width:calc(96vw - 26px);max-height:calc(96vh - 26px);width:auto;height:auto}
 .qnav{margin:22px 0 0}
-.qnav summary{display:inline-flex;align-items:center;gap:6px;list-style:none;cursor:pointer;font:700 14px Nunito,sans-serif;color:var(--soft);opacity:.45;padding:4px 2px;border-radius:6px;transition:opacity .15s}
+.qnav summary{display:inline-flex;align-items:center;gap:6px;list-style:none;cursor:pointer;font:700 14px Nunito,sans-serif;color:var(--soft);padding:4px 2px;border-radius:6px;transition:color .15s}
 .qnav summary span{text-decoration:underline dotted;text-underline-offset:4px}
 .qnav summary::-webkit-details-marker{display:none}
 .qnav summary::after{content:'▾';font-size:12px;transition:transform .15s}
 .qnav[open] summary::after{transform:rotate(180deg)}
-.qnav summary:hover,.qnav[open] summary{opacity:1}
-.qnav summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px;opacity:1}
+.qnav summary:hover,.qnav[open] summary{color:var(--ink)}
+.qnav summary:hover span{text-decoration-style:solid}
+.qnav summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .qnav .box{margin-top:8px;padding:12px 14px 14px;background:var(--bg);border:2px dashed var(--soft);border-radius:16px}
 .qnav ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .nv{position:relative;width:44px;height:44px;display:grid;place-items:center;font:800 17px Rubik,sans-serif;color:var(--ink);background:var(--paper);border:2.5px solid var(--edge);border-radius:12px;box-shadow:3px 3px 0 var(--edge);cursor:pointer;padding:0;transition:transform .1s,box-shadow .1s}
