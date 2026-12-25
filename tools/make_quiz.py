@@ -23,7 +23,7 @@ for year in sys.argv[2:]:
     s = rep(s, s[s.index('<p class="note">'):s.index('</p>', s.index('<p class="note">'))+4],
         '<p class="note">Задаци и слике нису моји: преузети су из збирке задатака са такмичења „Мислиша“ '
         'Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>). '
-        'Тачни одговори су из њихових званичних табела. Овде је само другачији изглед теста.</p>')
+        'Тачни одговори су из њихових званичних табела и решења. Циљ овог сајта је да деци олакша решавање задатака, како не би морала да их читају из старих скенираних PDF докумената.</p>')
     s = rep(s, "const L='АБВГД';", f"const L='{LET}';\nconst bod=p=>p+' '+(p<5?'бода':'бодова');")
     s = rep(s, '<span class="num">Питање ${i+1} од ${Q.length}</span>', '<span class="num">Задатак ${i+1} од ${Q.length} · ${bod(q.pts)}</span>')
     s = rep(s, '<span class="k">${L[k]}</span><span>${esc(a.trim())}</span>', '<span class="k">${L[k]}</span>${a.trim()===L[k]?\'\':`<span>${esc(a.trim())}</span>`}')

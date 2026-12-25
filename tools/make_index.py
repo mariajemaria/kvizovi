@@ -14,7 +14,7 @@ GRADES = {
 SRC = ('<p class="src">Садржај тестова није мој. Тест „Мислиша“ 2021 за 1. разред је преузет са сајта '
        '<a href="https://provereznanja.rs/">provereznanja.rs</a>, а остали задаци са такмичења „Мислиша“ '
        'из збирке Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>). '
-       'Сваки тест наводи свој извор. Овде је само другачији изглед.</p>')
+       'Сваки тест наводи свој извор. Циљ овог сајта је да деци олакша решавање задатака, како не би морала да их читају из старих скенираних PDF докумената.</p>')
 CRUMB_CSS = ('.crumbs{font-weight:700;font-size:15px;color:var(--soft);margin:0 60px 10px 0}\n'
              '.crumbs a{color:var(--ink);text-decoration-thickness:2px;text-underline-offset:3px}\n'
              '.crumbs span{margin:0 6px}\n'
