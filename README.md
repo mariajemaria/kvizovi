@@ -12,3 +12,6 @@ Interaktivne verzije testova za učenike: https://mariajemaria.github.io/kvizovi
 | „Мислиша“ 2022, 3. разред | Zbirka zadataka MD „Arhimedes“ ([arhimedes.rs](https://www.arhimedes.rs/)) | Matematičko društvo „Arhimedes“, Beograd |
 | „Мислиша“ 2023, 3. разред | Zbirka zadataka MD „Arhimedes“ ([arhimedes.rs](https://www.arhimedes.rs/)) | Matematičko društvo „Arhimedes“, Beograd |
 | „Мислиша“ 2024, 3. разред | Zbirka zadataka MD „Arhimedes“ ([arhimedes.rs](https://www.arhimedes.rs/)) | Matematičko društvo „Arhimedes“, Beograd |
+| „Мислиша“ 2019, 3. разред | Zbirka zadataka MD „Arhimedes“ ([arhimedes.rs](https://www.arhimedes.rs/)) | Matematičko društvo „Arhimedes“, Beograd |
+| „Мислиша“ 2020, 3. разред | Zbirka zadataka MD „Arhimedes“ ([arhimedes.rs](https://www.arhimedes.rs/)) | Matematičko društvo „Arhimedes“, Beograd |
+| „Мислиша“ 2021, 3. разред | Zbirka zadataka MD „Arhimedes“ ([arhimedes.rs](https://www.arhimedes.rs/)) | Matematičko društvo „Arhimedes“, Beograd |
