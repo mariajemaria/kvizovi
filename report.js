@@ -30,7 +30,7 @@ dialog.rep .out{font-weight:800;margin:10px 0 0;min-height:1.5em}
 dialog.rep .out.ok{color:var(--green,#18804a)}dialog.rep .out.bad{color:var(--red)}
 dialog.rep button{font:800 16px Rubik,sans-serif;border:2px solid var(--edge);border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer}
 dialog.rep .send{background:var(--blue);color:var(--on,#fff)}dialog.rep .cancel{background:var(--paper);color:var(--ink);border-color:var(--ctl,var(--edge))}
-dialog.rep button:disabled{opacity:.6;cursor:default}`;
+dialog.rep button[aria-disabled=true]{opacity:.6;cursor:progress}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   const dlg = document.createElement('dialog');
@@ -57,24 +57,26 @@ dialog.rep button:disabled{opacity:.6;cursor:default}`;
   </form>`;
   document.body.appendChild(dlg);
   const $ = (id) => dlg.querySelector('#' + id);
-  let ctx = {};
+  let ctx = {}, sending = false;
 
   const open = (given) => {
     ctx = (given && given.quiz && given) || (window.reportCtx && window.reportCtx()) || { quiz: document.title };
     $('repctx').textContent = ctx.n ? `${ctx.quiz} · задатак ${ctx.n}: ${ctx.question || ''}` : (ctx.quiz || document.title);
     $('repdesc').value = ''; $('repcat').value = ''; $('repout').textContent = ''; $('repout').className = 'out';
-    $('repsend').disabled = false; $('repsend').hidden = false; $('repcancel').textContent = 'Одустани';
+    $('repsend').hidden = false; $('repcancel').textContent = 'Одустани';
     dlg.showModal(); $('repcat').focus();
   };
   $('repcancel').onclick = () => dlg.close();
   dlg.querySelector('form').onsubmit = async (e) => {
     e.preventDefault();
+    if (sending) return;
     const description = $('repdesc').value.trim();
     const category = $('repcat').value;
     const out = $('repout');
     if (!category) { out.textContent = 'Изабери врсту проблема.'; out.className = 'out bad'; $('repcat').focus(); return; }
     if (description.length < 5) { out.textContent = 'Опиши проблем (бар неколико речи).'; out.className = 'out bad'; $('repdesc').focus(); return; }
-    $('repsend').disabled = true; out.textContent = 'Шаљем…'; out.className = 'out';
+    // aria-disabled umesto disabled: fokus ostaje na „Пошаљи“ dok se salje
+    sending = true; $('repsend').setAttribute('aria-disabled', 'true'); out.textContent = 'Шаљем…'; out.className = 'out';
     try {
       const r = await fetch(ENDPOINT, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -83,10 +85,12 @@ dialog.rep button:disabled{opacity:.6;cursor:default}`;
       if (r.status === 429) throw new Error('rate');
       if (!r.ok) throw new Error('http');
       out.textContent = 'Хвала! Пријава је послата.'; out.className = 'out ok';
-      $('repsend').hidden = true; $('repcancel').textContent = 'Затвори';
+      $('repsend').hidden = true; $('repcancel').textContent = 'Затвори'; $('repcancel').focus();
     } catch (err) {
       out.textContent = err.message === 'rate' ? 'Превише пријава заредом. Покушај поново за минут.' : 'Пријава није послата. Покушај поново мало касније.';
-      out.className = 'out bad'; $('repsend').disabled = false;
+      out.className = 'out bad'; $('repsend').focus();
+    } finally {
+      sending = false; $('repsend').removeAttribute('aria-disabled');
     }
   };
 

@@ -257,7 +257,8 @@ function drawNav(){
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function reveal(sel){if(card.getBoundingClientRect().top<0)card.scrollIntoView({block:'start',behavior:reduceMotion?'auto':'smooth'});const h=card.querySelector(sel);if(h)h.focus({preventScroll:true})}
 function go(k){i=k;show();reveal('.q')}
-const fromHash=()=>{const n=+location.hash.slice(1);return Number.isInteger(n)&&n>=1&&n<=Q.length?n-1:0};
+// #broj u adresi -> indeks zadatka, ili -1 ako ga nema / nije ispravan
+const fromHash=()=>{const n=+location.hash.slice(1);return location.hash.length>1&&Number.isInteger(n)&&n>=1&&n<=Q.length?n-1:-1};
 function show(){
   view='q';
   history.replaceState(null,'','#'+(i+1));
@@ -287,11 +288,11 @@ function drawRep(){
   rp.innerHTML=`<button type="button" class="replink">${FLAG}Мислиш да је ово грешка? Пријави</button>`;rp.firstChild.onclick=()=>window.openReport();
 }
 document.addEventListener('DOMContentLoaded',drawRep);
-function choose(k){
+function choose(k,quiet){
   sel=k;
   card.querySelectorAll('.opt').forEach(b=>b.classList.toggle('sel',+b.dataset.k===k));
   const c=document.getElementById('check');c.disabled=false;
-  c.scrollIntoView({block:'nearest',behavior:reduceMotion?'auto':'smooth'});
+  if(!quiet)c.scrollIntoView({block:'nearest',behavior:reduceMotion?'auto':'smooth'});
 }
 function pick(k){
   picks[i]=k;popAt=i;
@@ -347,21 +348,33 @@ document.getElementById('cfyes').onclick=()=>{
 };
 document.getElementById('reset').onclick=restart;
 // Drugi tab istog kviza ili povratak iz kesa: ponovo procitaj sacuvano, da se nista ne prepise starim stanjem.
+// Izabran a neproveren odgovor i fokus u kartici ostaju (ako zadatak u medjuvremenu nije uradjen).
+const spot=a=>!a||!card.contains(a)?null:a.id?'#'+a.id:a.matches('.opt input')?`.opt input[value="${a.value}"]`:a.matches('.nv')?`.nv[data-k="${a.dataset.k}"]`:a.matches('.qnav summary')?'.qnav summary':a.matches('.replink')?'.replink':'.q';
 function sync(){
   if(!Q.length||!PID)return;
+  const was=view==='q'?i:-1,keep=sel,at=spot(document.activeElement);
   picks=Progress.load(PID,Q.map(q=>q.a.length))||[];popAt=-1;drawTrack();
-  if(view==='res'&&done()===Q.length)result();else{if(view==='res')i=first();show()}
+  if(view==='res'&&done()===Q.length)return result();
+  if(view==='res')i=first();
+  show();
+  if(i===was&&keep!=null&&picks[i]==null){card.querySelector(`.opt input[value="${keep}"]`).checked=true;choose(keep,true)}
+  if(at){const t=card.querySelector(at);(t&&!t.disabled?t:card.querySelector('.q')).focus({preventScroll:true})}
 }
 window.addEventListener('storage',e=>{if(PID&&(e.key===null||e.key===Progress.key(PID)))sync()});
 window.addEventListener('pageshow',e=>{if(e.persisted)sync()});
-window.addEventListener('hashchange',()=>{if(!Q.length)return;const k=fromHash();if(view!=='q'||k!==i){i=k;show();window.scrollTo({top:0})}});
+// #broj (stavka u pregledu rezultata, rucno upisan): taj zadatak, fokus na pitanje kao u go().
+// Bez #broja (npr. „nazad“ sa zadatka otvorenog iz pregleda): kao pri ucitavanju, rezultat ako je sve uradjeno.
+window.addEventListener('hashchange',()=>{if(!Q.length)return;let k=fromHash();
+  if(k<0){if(done()===Q.length){if(view!=='res')result();return}k=first()}
+  if(view==='q'&&k===i)return;
+  i=k;show();window.scrollTo({top:0});card.querySelector('.q').focus({preventScroll:true})});
 fetch('data.json').then(r=>r.json()).then(d=>{Q=d;
   picks=(PID&&Progress.load(PID,Q.map(q=>q.a.length)))||[];
   if(done())store();
   drawTrack();
   // #broj otvara taj zadatak; inace prvi neuradjen, a ako je sve uradjeno, rezultat.
-  const h=+location.hash.slice(1);
-  if(location.hash.length>1&&Number.isInteger(h)&&h>=1&&h<=Q.length){i=h-1;show()}
+  const h=fromHash();
+  if(h>=0){i=h;show()}
   else if(done()===Q.length)result();
   else{i=first();show()}
   if(done()&&done()<Q.length){document.getElementById('resumetxt').textContent=`Настављаш где си стао: урађено ${done()} од ${Q.length}. Одговори се памте само на овом уређају.`;document.getElementById('resume').hidden=false}
