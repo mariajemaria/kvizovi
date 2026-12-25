@@ -99,7 +99,7 @@ module.exports = {
       let seven = null, eight = null, tried = 0;
       for (const x of candidates) {
         if (seven && eight) break;
-        if (++tried > 80) break;
+        if (++tried > 400) break;
         await lib.open(page, `${x.id}/#${x.n}`, 'h2.q');
         const s = await qLines(page);
         assert.equal(s.long, s.lines > 7, `${x.id}#${x.n}: ${s.lines} lines, long=${s.long}`);
