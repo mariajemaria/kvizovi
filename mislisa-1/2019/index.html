@@ -25,7 +25,9 @@ h1{font:800 clamp(32px,6vw,48px)/1.05 Rubik,system-ui,sans-serif;letter-spacing:
 .stars{display:flex;gap:4px;flex-wrap:wrap}
 .stars i{width:22px;height:22px;display:block}
 .stars svg{width:100%;height:100%}
-#track{flex-wrap:nowrap}
+/* traka sa zvezdicama na papiru (zlatna se ne vidi na zutoj podlozi) */
+#track{flex-wrap:nowrap;background:var(--paper);border:2.5px solid var(--edge);border-radius:12px;padding:6px 10px;box-shadow:3px 3px 0 var(--edge);width:fit-content;max-width:100%}
+#track[hidden]{display:none}
 #track i{flex:0 1 22px;width:auto;height:auto;aspect-ratio:1}
 .card{position:relative;background:var(--paper);border:3px solid var(--edge);border-radius:22px;box-shadow:6px 6px 0 var(--edge);padding:clamp(18px,4vw,34px);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}
 .bar{height:12px;border:2px solid var(--edge);border-radius:99px;background:var(--paper);overflow:hidden;margin-bottom:18px}
@@ -109,8 +111,9 @@ dialog .row .btn{flex:1 1 140px;padding-inline:12px;white-space:nowrap;min-width
 :root[data-theme=light] dialog::backdrop{background:rgba(255,255,255,.6)}
 .btn.danger{background:var(--red)}
 .btn:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-a.btn{display:inline-block;text-decoration:none}
+a.btn{display:inline-block;text-decoration:none;text-align:center}
 .res .acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.res .acts .btn{flex:1 1 220px;max-width:300px}
 .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
 .foot.on{margin-top:22px;min-height:52px}
 #foot,#check{scroll-margin:16px}
@@ -139,7 +142,8 @@ a.btn{display:inline-block;text-decoration:none}
 .review div{position:relative;white-space:pre-line;background:var(--paper);border:2px solid var(--edge);border-radius:12px;padding:10px 56px 10px 14px;font-size:15px}
 .review b{font-family:Rubik,sans-serif}
 .review .y{color:var(--green)}.review .n{color:var(--red)}
-.review .ra{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--soft) 55%,transparent);text-decoration-thickness:1.5px;text-underline-offset:3px}
+.review .ra{color:inherit;text-decoration:none;text-decoration-color:color-mix(in srgb,var(--soft) 55%,transparent);text-decoration-thickness:1.5px;text-underline-offset:3px}
+.review .ra:hover,.review .ra:focus-visible{text-decoration-line:underline}
 .review .ra::after{content:'';position:absolute;inset:0;border-radius:10px}
 .review .rf{z-index:1}
 .review div{transition:transform .1s,box-shadow .1s}
@@ -201,9 +205,10 @@ h1{margin-right:56px}
 const card=document.getElementById('card'),track=document.getElementById('track');
 const L='АБВГД';
 const bod=p=>p+'\u00a0'+(p<5?'бода':'бодова');
-// s: 'ok' zlatna, 'bad' netacno (crvena ivica i ✗), '' bez odgovora
-const star=(s)=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="${s==='ok'?'#ffb400':s==='bad'?'var(--redbg)':'var(--paper)'}" stroke="${s==='ok'?'var(--edge)':s==='bad'?'var(--red)':'var(--starline)'}" stroke-width="${s==='bad'?2:1.6}" stroke-linejoin="round"/>${s==='bad'?'<path d="M9.7 10.7l4.6 4.6M14.3 10.7l-4.6 4.6" stroke="var(--red)" stroke-width="2.4" stroke-linecap="round"/>':''}</svg>`;
+// s: 'ok' zlatna, 'bad' netacno (crvena ivica i ✗), '' bez odgovora (samo obris)
+const star=(s)=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="${s==='ok'?'#ffb400':s==='bad'?'var(--redbg)':'none'}" stroke="${s==='ok'?'var(--edge)':s==='bad'?'var(--red)':'var(--starline)'}" stroke-width="${s==='bad'?2:1.6}" stroke-linejoin="round"/>${s==='bad'?'<path d="M9.7 10.7l4.6 4.6M14.3 10.7l-4.6 4.6" stroke="var(--red)" stroke-width="2.4" stroke-linecap="round"/>':''}</svg>`;
 let Q=[],i=0,picks=[],view='q',popAt=-1,navOpen=false,sel=null;
+const TITLE=document.title;
 // Odgovori se cuvaju u localStorage (progress.js); PID je null van stranice kviza.
 const PID=window.Progress?Progress.quizId(location.pathname):null;
 const right=k=>picks[k]!=null&&isOk(Q[k],picks[k]);
@@ -264,7 +269,7 @@ function go(k){i=k;show();reveal('.q')}
 // #broj u adresi -> indeks zadatka, ili -1 ako ga nema / nije ispravan
 const fromHash=()=>{const n=+location.hash.slice(1);return location.hash.length>1&&Number.isInteger(n)&&n>=1&&n<=Q.length?n-1:-1};
 function show(){
-  view='q';
+  view='q';track.hidden=false;document.title=TITLE;
   history.replaceState(null,'','#'+(i+1));
   const q=Q[i];
   card.innerHTML=`<div class="bar" aria-hidden="true"><b style="width:${done()/Q.length*100}%"></b></div>
@@ -323,7 +328,8 @@ function answered(fresh){
   drawNav();
 }
 function result(){
-  view='res';
+  // zvezdice su vec u kartici; naslov kartice kaze da je ovo rezultat
+  view='res';track.hidden=true;document.title='Резултат · '+TITLE;
   history.replaceState(null,'',location.pathname+location.search);
   const n=picks.filter((p,k)=>isOk(Q[k],p)).length,t=Q.length,P=Q.reduce((s,q,k)=>s+(isOk(q,picks[k])?q.pts:0),0),T=Q.reduce((s,q)=>s+q.pts,0);
   const h=P===T?'Савршено! Прави си Мислиша!':P>=T*.75?'Одлично мислиш!':P>=T*.5?'Добро је, може и боље!':'Покушај поново, успећеш!';
