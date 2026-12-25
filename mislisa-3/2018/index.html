@@ -124,8 +124,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function drawTrack(){
   track.innerHTML=Q.map((q,k)=>{const p=picks[k];const c=p==null?'var(--paper)':(isOk(q,p)?'#ffb400':'color-mix(in srgb,var(--paper) 60%,var(--soft))');return `<i class="${k===picks.length-1&&isOk(q,p)?'pop':''}">${star(c)}</i>`}).join('');
 }
+const fromHash=()=>{const n=+location.hash.slice(1);return Number.isInteger(n)&&n>=1&&n<=Q.length?n-1:0};
 function show(){
   view='q';
+  history.replaceState(null,'','#'+(i+1));
   const q=Q[i];
   card.innerHTML=`<div class="bar" aria-hidden="true"><b style="width:${i/Q.length*100}%"></b></div>
   <span class="num">Задатак ${i+1} од ${Q.length} · ${bod(q.pts)}</span><br>
@@ -150,6 +152,7 @@ function pick(k){
 }
 function result(){
   view='res';
+  history.replaceState(null,'',location.pathname+location.search);
   const n=picks.filter((p,k)=>isOk(Q[k],p)).length,t=Q.length,P=Q.reduce((s,q,k)=>s+(isOk(q,picks[k])?q.pts:0),0),T=Q.reduce((s,q)=>s+q.pts,0);
   const h=P===T?'Савршено! Прави си Мислиша!':P>=T*.75?'Одлично мислиш!':P>=T*.5?'Добро је, може и боље!':'Покушај поново, успећеш!';
   card.innerHTML=`<div class="res">
@@ -157,11 +160,12 @@ function result(){
     <div class="big">${P}<small> / ${T}</small></div><p class="sub">бодова · тачно ${n} од ${t} задатака</p>
     <div class="stars">${Q.map((q,k)=>`<i>${star(isOk(q,picks[k])?'#ffb400':'color-mix(in srgb,var(--paper) 60%,var(--soft))')}</i>`).join('')}</div>
     <button class="btn" id="again">Уради тест поново</button>
-    <div class="review">${Q.map((q,k)=>{const ok=isOk(q,picks[k]);return `<div><b class="${ok?'y':'n'}">${k+1}. ${ok?'✓':'✗'}</b> ${esc(q.q)}<br>${ok?'':`Твој одговор: ${L[picks[k]]}${q.a[picks[k]].trim()===L[picks[k]]?'':' ('+esc(q.a[picks[k]].trim())+')'} · `}<b class="y">Тачно: ${L[cc(q)]}${q.a[cc(q)].trim()===L[cc(q)]?'':' ('+esc(q.a[cc(q)].trim())+')'}</b></div>`}).join('')}</div>
+    <div class="review">${Q.map((q,k)=>{const ok=isOk(q,picks[k]);return `<div><b class="${ok?'y':'n'}">${k+1}. ${ok?'✓':'✗'}</b> ${esc(q.q)}<br>${ok?'':picks[k]==null?'Без одговора · ':`Твој одговор: ${L[picks[k]]}${q.a[picks[k]].trim()===L[picks[k]]?'':' ('+esc(q.a[picks[k]].trim())+')'} · `}<b class="y">Тачно: ${L[cc(q)]}${q.a[cc(q)].trim()===L[cc(q)]?'':' ('+esc(q.a[cc(q)].trim())+')'}</b></div>`}).join('')}</div>
   </div>`;
   document.getElementById('again').onclick=()=>{i=0;picks=[];drawTrack();show();window.scrollTo({top:0})};
 }
-fetch('data.json').then(r=>r.json()).then(d=>{Q=d;drawTrack();show()}).catch(()=>{card.innerHTML='<p class="q">Задаци нису могли да се учитају. Освежи страницу.</p>'});
+window.addEventListener('hashchange',()=>{if(!Q.length)return;const k=fromHash();if(view!=='q'||k!==i){i=k;show();window.scrollTo({top:0})}});
+fetch('data.json').then(r=>r.json()).then(d=>{Q=d;i=fromHash();drawTrack();show()}).catch(()=>{card.innerHTML='<p class="q">Задаци нису могли да се учитају. Освежи страницу.</p>'});
 }
 </script>
 <script src="../../report.js" defer></script>

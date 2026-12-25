@@ -46,7 +46,7 @@ export default {
 
     const title = `${category}: ${quiz || 'сајт'}${n ? ` · задатак ${n}` : ''}`.slice(0, 120);
     const body = [
-      `**Страница:** ${url}`,
+      `**Страница:** ${url}${n ? `#${n}` : ''}`,
       `**Врста проблема:** ${category}`,
       quiz && `**Квиз:** ${safe(quiz)}`,
       n && `**Задатак:** ${n}`,
