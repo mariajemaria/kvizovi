@@ -64,15 +64,21 @@ dialog.zoom img{display:block;max-width:calc(96vw - 26px);max-height:calc(96vh -
 .qnav .lg .c{background:var(--blue)}
 .qnav .lg .d{border-style:dashed;border-color:var(--soft);background:linear-gradient(135deg,var(--green) 50%,var(--red) 50%)}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-top:20px}
-.opt{font:700 19px/1.25 Nunito,sans-serif;color:var(--ink);background:var(--paper);border:2.5px solid var(--edge);border-radius:14px;padding:14px 16px;min-height:58px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;box-shadow:3px 3px 0 var(--edge);transition:transform .1s,box-shadow .1s}
-.opt:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--edge)}
-.opt:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
-.opt:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.opt{position:relative;font:700 19px/1.25 Nunito,sans-serif;color:var(--ink);background:var(--paper);border:2.5px solid var(--edge);border-radius:14px;padding:14px 16px;min-height:58px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;box-shadow:3px 3px 0 var(--edge);transition:transform .1s,box-shadow .1s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.opt input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.opts:not(.locked) .opt:hover:not(.sel){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--edge)}
+.opts:not(.locked) .opt:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+.opt:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:3px}
+@supports not selector(:has(*)){.opt:focus-within{outline:3px solid var(--blue);outline-offset:3px}}
 .opts.letters{grid-template-columns:repeat(5,minmax(0,1fr))}
 .opts.letters .opt{justify-content:center;padding:10px 4px}
 .opts.letters .k{width:40px;height:40px;font-size:18px}
 .opt .k{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--edge);display:grid;place-items:center;font:800 14px Rubik,sans-serif}
-.opt:disabled{cursor:default}
+.opt.sel{background:color-mix(in srgb,var(--blue) 18%,var(--paper));border-color:var(--blue);border-width:3.5px;box-shadow:1px 1px 0 var(--blue);transform:translate(2px,2px)}
+.opt.sel .k{background:var(--blue);border-color:var(--blue);color:var(--on)}
+.opts.locked .opt{cursor:default}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#check:disabled{background:var(--paper);color:var(--soft);border-style:dashed;border-color:var(--soft);box-shadow:none;cursor:not-allowed;transform:none}
 .opt.ok{background:var(--greenbg);border-color:var(--green);box-shadow:3px 3px 0 var(--green)}
 .opt.ok .k{background:var(--green);border-color:var(--green);color:var(--on)}
 .opt.bad{background:var(--redbg);border-color:var(--red);box-shadow:3px 3px 0 var(--red)}
@@ -86,6 +92,9 @@ dialog.zoom img{display:block;max-width:calc(96vw - 26px);max-height:calc(96vh -
 :root:not([data-theme=light]) .rstbtn{border-color:var(--soft);box-shadow:2px 2px 0 var(--soft)}
 .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
 .foot.on{margin-top:22px;min-height:52px}
+.msg:empty{display:none}
+#nx{margin-left:auto}
+@media(max-width:560px){#nx{flex:1 1 100%}#nx .btn{width:100%}}
 .replink{font:700 15px Nunito,system-ui,sans-serif;color:var(--soft);background:none;border:0;padding:8px 2px;min-height:44px;margin-top:6px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
 .replink:hover{color:var(--ink)}
 .replink:focus-visible,.review .rf:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:8px}
@@ -95,6 +104,7 @@ dialog.zoom img{display:block;max-width:calc(96vw - 26px);max-height:calc(96vh -
 .msg.ok{color:var(--green)}.msg.bad{color:var(--red)}
 .btn{font:800 18px Rubik,sans-serif;color:var(--on);background:var(--blue);border:2.5px solid var(--edge);border-radius:14px;padding:12px 22px;min-height:50px;cursor:pointer;box-shadow:3px 3px 0 var(--edge)}
 .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+.btn:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .btn.ghost{background:var(--paper);color:var(--ink)}
 .res{text-align:center}
 .big{font:800 clamp(64px,14vw,110px)/1 Rubik,sans-serif;margin:8px 0}
@@ -157,7 +167,7 @@ const card=document.getElementById('card'),track=document.getElementById('track'
 const L='АБВГД';
 const bod=p=>p+' '+(p<5?'бода':'бодова');
 const star=(c)=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="${c}" stroke="${c==='#ffb400'?'var(--edge)':'var(--starline)'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
-let Q=[],i=0,picks=[],view='q',popAt=-1,navOpen=false;
+let Q=[],i=0,picks=[],view='q',popAt=-1,navOpen=false,sel=null;
 // Odgovori se cuvaju u localStorage (progress.js); PID je null van stranice kviza.
 const PID=window.Progress?Progress.quizId(location.pathname):null;
 const store=()=>{if(PID)Progress.save(PID,Q.length,picks,Q.reduce((s,q,k)=>s+(picks[k]!=null&&isOk(q,picks[k])?1:0),0))};
@@ -216,16 +226,25 @@ function show(){
   const q=Q[i];
   card.innerHTML=`<div class="bar" aria-hidden="true"><b style="width:${done()/Q.length*100}%"></b></div>
   <span class="num">Задатак ${i+1} од ${Q.length} · ${bod(q.pts)}</span><br>
-  <p class="q" tabindex="-1">${esc(q.q)}</p>
+  <p class="q" id="qt" tabindex="-1">${esc(q.q)}</p>
   ${q.img?`<button type="button" class="pic" aria-label="Увећај слику"><img src="${q.img}" alt="Слика уз задатак ${i+1}"></button>`:''}
-  <div class="opts${q.a.every((a,k)=>a.trim()===L[k])?' letters':''}">${q.a.map((a,k)=>`<button class="opt" id="o${k}" data-k="${k}"><span class="k">${L[k]}</span>${a.trim()===L[k]?'':`<span>${esc(a.trim())}</span>`}</button>`).join('')}</div>
-  <div class="foot" id="foot"><span class="msg" id="msg" aria-live="polite"></span><span id="nx"></span></div>
+  <div role="radiogroup" aria-labelledby="qt" class="opts${q.a.every((a,k)=>a.trim()===L[k])?' letters':''}">${q.a.map((a,k)=>`<label class="opt" id="o${k}" data-k="${k}"><input type="radio" name="ans" value="${k}"><span class="k">${L[k]}</span>${a.trim()===L[k]?'':`<span>${esc(a.trim())}</span>`}</label>`).join('')}</div>
+  <div class="foot on" id="foot"><span class="msg" id="msg" aria-live="polite"></span><span id="nx"><button type="button" class="btn" id="check" disabled>Провери</button></span></div>
   <div id="rp"></div>
   ${navHtml()}`;
-  card.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+  // Izbor se moze menjati; tek "Провери" upisuje odgovor (pick).
+  sel=null;
+  card.querySelectorAll('.opt input').forEach(r=>r.onchange=()=>choose(+r.value));
+  document.getElementById('check').onclick=()=>{if(sel!=null&&picks[i]==null)pick(sel)};
   const pc=card.querySelector('.pic');if(pc)pc.onclick=()=>{zd.querySelector('img').src=q.img;zd.showModal()};
   drawNav();
   if(picks[i]!=null)answered(false);
+}
+function choose(k){
+  sel=k;
+  card.querySelectorAll('.opt').forEach(b=>b.classList.toggle('sel',+b.dataset.k===k));
+  const c=document.getElementById('check');c.disabled=false;
+  c.scrollIntoView({block:'nearest',behavior:reduceMotion?'auto':'smooth'});
 }
 function pick(k){
   picks[i]=k;popAt=i;
@@ -235,7 +254,8 @@ function pick(k){
 }
 function answered(fresh){
   const q=Q[i],k=picks[i];
-  card.querySelectorAll('.opt').forEach(b=>{const n=+b.dataset.k;b.disabled=true;if(isOk(q,n))b.classList.add('ok');else if(n===k)b.classList.add('bad');else b.classList.add('dim')});
+  card.querySelector('.opts').classList.add('locked');
+  card.querySelectorAll('.opt').forEach(b=>{const n=+b.dataset.k,r=b.querySelector('input');r.checked=n===k;r.disabled=true;b.classList.remove('sel');if(isOk(q,n))b.classList.add('ok');else if(n===k)b.classList.add('bad');else b.classList.add('dim')});
   const m=document.getElementById('msg');
   m.textContent=feedback(q,k);
   m.className=isOk(q,k)?'msg ok':'msg bad';

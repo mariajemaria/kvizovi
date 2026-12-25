@@ -41,7 +41,7 @@ for year in sys.argv[2:]:
     s = rep(s, "const h=n===t?'Савршено! Прави си Мислиша!':n>=9?'Одлично мислиш!':n>=6?'Добро је, може и боље!':'Покушај поново, успећеш!';",
         "const h=P===T?'Савршено! Прави си Мислиша!':P>=T*.75?'Одлично мислиш!':P>=T*.5?'Добро је, може и боље!':'Покушај поново, успећеш!';")
     s = rep(s, '<div class="big">${n}<small> / ${t}</small></div>', '<div class="big">${P}<small> / ${T}</small></div><p class="sub">бодова · тачно ${n} од ${t} задатака</p>')
-    s = rep(s, '<div class="opts">${q.a.map(', '<div class="opts${q.a.every((a,k)=>a.trim()===L[k])?\' letters\':\'\'}">${q.a.map(')
+    s = rep(s, 'class="opts">${q.a.map(', 'class="opts${q.a.every((a,k)=>a.trim()===L[k])?\' letters\':\'\'}">${q.a.map(')
     s = rep(s, '.opt .k{', '.opts.letters{grid-template-columns:repeat(5,minmax(0,1fr))}\n.opts.letters .opt{justify-content:center;padding:10px 4px}\n.opts.letters .k{width:40px;height:40px;font-size:18px}\n.opt .k{')
     (d / 'index.html').write_text(s, encoding='utf-8')
     print('ok', d.relative_to(root), n)
