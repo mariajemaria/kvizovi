@@ -17,6 +17,12 @@ Interaktivne verzije testova za učenike: https://mariajemaria.github.io/kvizovi
 | „Мислиша“ 2021, 3. разред | Zbirka zadataka MD „Arhimedes“ ([arhimedes.rs](https://www.arhimedes.rs/)) | Matematičko društvo „Arhimedes“, Beograd |
 | „Мислиша“ 2017, 3. разред | Zbirka zadataka MD „Arhimedes“ ([arhimedes.rs](https://www.arhimedes.rs/)) | Matematičko društvo „Arhimedes“, Beograd |
 | „Мислиша“ 2018, 3. разред | Zbirka zadataka MD „Arhimedes“ ([arhimedes.rs](https://www.arhimedes.rs/)) | Matematičko društvo „Arhimedes“, Beograd |
+| „Мислиша“ 2024, 1. разред | Zbirka zadataka MD „Arhimedes“ ([arhimedes.rs](https://www.arhimedes.rs/)) | Matematičko društvo „Arhimedes“, Beograd |
+| „Мислиша“ 2023, 2. разред | Zbirka zadataka MD „Arhimedes“ ([arhimedes.rs](https://www.arhimedes.rs/)) | Matematičko društvo „Arhimedes“, Beograd |
+| „Мислиша“ 2024, 2. разред | Zbirka zadataka MD „Arhimedes“ ([arhimedes.rs](https://www.arhimedes.rs/)) | Matematičko društvo „Arhimedes“, Beograd |
+| „Мислиша“ 2022, 4. разред | Zbirka zadataka MD „Arhimedes“ ([arhimedes.rs](https://www.arhimedes.rs/)) | Matematičko društvo „Arhimedes“, Beograd |
+| „Мислиша“ 2023, 4. разред | Zbirka zadataka MD „Arhimedes“ ([arhimedes.rs](https://www.arhimedes.rs/)) | Matematičko društvo „Arhimedes“, Beograd |
+| „Мислиша“ 2024, 4. разред | Zbirka zadataka MD „Arhimedes“ ([arhimedes.rs](https://www.arhimedes.rs/)) | Matematičko društvo „Arhimedes“, Beograd |
 
 ## Prijava grešaka
 

@@ -1,5 +1,5 @@
-"""Pravi stranicu kviza mislisa-3/<godina>/index.html od sablona mislisa-1/2021/index.html.
-Upotreba: python3 tools/make_mislisa3.py 2022 2023 2024
+"""Pravi stranicu kviza mislisa-<razred>/<godina>/index.html od sablona mislisa-1/2021/index.html.
+Upotreba: python3 tools/make_quiz.py <razred> <godina> [<godina> ...]   npr. python3 tools/make_quiz.py 3 2022 2023
 Svaki folder mora vec da ima data.json (i img/ ako ima slika)."""
 import json, sys, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -9,19 +9,22 @@ def rep(s, old, new):
     assert old in s, old[:60]
     return s.replace(old, new, 1)
 
-for year in sys.argv[1:]:
-    d = root / 'mislisa-3' / year
-    n = len(json.loads((d / 'data.json').read_text(encoding='utf-8')))
+grade = sys.argv[1]
+LET = 'АБВГД' if grade == '1' else 'ABCDE'
+for year in sys.argv[2:]:
+    d = root / f'mislisa-{grade}' / year
+    data = json.loads((d / 'data.json').read_text(encoding='utf-8'))
+    n = len(data); total = sum(q['pts'] for q in data)
     s = base
-    s = rep(s, '<title>Мислиша за прваке</title>', f'<title>Мислиша {year}, 3. разред</title>')
-    s = rep(s, '<a href="../">1. разред</a><span>›</span>2021</nav>', f'<a href="../">3. разред</a><span>›</span>{year}</nav>')
+    s = rep(s, '<title>Мислиша за прваке</title>', f'<title>Мислиша {year}, {grade}. разред</title>')
+    s = rep(s, '<a href="../">1. разред</a><span>›</span>2021</nav>', f'<a href="../">{grade}. разред</a><span>›</span>{year}</nav>')
     s = rep(s, '<h1>„Мислиша“ за прваке</h1>', f'<h1>„Мислиша“ {year}</h1>')
-    s = rep(s, '<p class="sub">Тест логичког мишљења · 12 питања</p>', f'<p class="sub">Математичко такмичење · 3. разред · {n} задатака · 100 бодова</p>')
+    s = rep(s, '<p class="sub">Тест логичког мишљења · 12 питања</p>', f'<p class="sub">Математичко такмичење · {grade}. разред · {n} задатака · {total} бодова</p>')
     s = rep(s, s[s.index('<p class="note">'):s.index('</p>', s.index('<p class="note">'))+4],
         '<p class="note">Задаци и слике нису моји: преузети су из збирке задатака са такмичења „Мислиша“ '
         'Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>). '
         'Тачни одговори су из њихових званичних табела. Овде је само другачији изглед теста.</p>')
-    s = rep(s, "const L='АБВГД';", "const L='ABCDE';\nconst bod=p=>p+' '+(p<5?'бода':'бодова');")
+    s = rep(s, "const L='АБВГД';", f"const L='{LET}';\nconst bod=p=>p+' '+(p<5?'бода':'бодова');")
     s = rep(s, '<span class="num">Питање ${i+1} од ${Q.length}</span>', '<span class="num">Задатак ${i+1} од ${Q.length} · ${bod(q.pts)}</span>')
     s = rep(s, '<span class="k">${L[k]}</span><span>${esc(a.trim())}</span>', '<span class="k">${L[k]}</span>${a.trim()===L[k]?\'\':`<span>${esc(a.trim())}</span>`}')
     s = rep(s, "const n=picks.filter((p,k)=>p===Q[k].c).length,t=Q.length;",

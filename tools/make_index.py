@@ -7,10 +7,12 @@ import json, pathlib, re
 root = pathlib.Path(__file__).resolve().parent.parent
 GRADES = {
     '1': {'name': '1. разред', 'kind': 'Логичко мишљење', 'unit': 'питања'},
+    '2': {'name': '2. разред', 'kind': 'Математичко такмичење', 'unit': 'задатака'},
     '3': {'name': '3. разред', 'kind': 'Математичко такмичење', 'unit': 'задатака'},
+    '4': {'name': '4. разред', 'kind': 'Математичко такмичење', 'unit': 'задатака'},
 }
-SRC = ('<p class="src">Садржај тестова није мој. Тест за 1. разред је преузет са сајта '
-       '<a href="https://provereznanja.rs/">provereznanja.rs</a>, а задаци са такмичења „Мислиша“ за 3. разред '
+SRC = ('<p class="src">Садржај тестова није мој. Тест „Мислиша“ 2021 за 1. разред је преузет са сајта '
+       '<a href="https://provereznanja.rs/">provereznanja.rs</a>, а остали задаци са такмичења „Мислиша“ '
        'из збирке Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>). '
        'Сваки тест наводи свој извор. Овде је само другачији изглед.</p>')
 CRUMB_CSS = ('.crumbs{font-weight:700;font-size:15px;color:var(--soft);margin:0 60px 10px 0}\n'
@@ -48,14 +50,22 @@ def write(path, title, body, up):
     path.write_text(h + '<div class="wrap">\n' + body + '  ' + SRC + '\n  <p class="repbar" data-report-slot></p>\n</div>\n' + f'<script src="{up}report.js" defer></script>\n' + '</body>\n</html>\n', encoding='utf-8')
 
 
-# root
-body = '  <h1>Квизови</h1>\n  <p class="sub">Тестови за ученике. Изабери један и почни.</p>\n'
+# root: one card per grade, linking to the grade page
+body = '  <h1>Квизови</h1>\n  <p class="sub">Тестови за ученике. Изабери разред.</p>\n  <div class="list">\n'
 for g, G in GRADES.items():
     qs = quizzes(g)
     if not qs:
         continue
-    body += f'  <h2 class="gr" id="mislisa-{g}"><a href="mislisa-{g}/">{G["name"]}</a></h2>\n  <div class="list">\n'
-    body += ''.join(card(g, y, n, f'mislisa-{g}/') for y, n in qs) + '  </div>\n'
+    ys = sorted(y for y, _ in qs)
+    span = ys[0] if len(ys) == 1 else f'{ys[0]}–{ys[-1]}'
+    cnt = len(qs)
+    word = 'тест' if cnt % 10 == 1 and cnt % 100 != 11 else ('теста' if cnt % 10 in (2, 3, 4) and cnt % 100 not in (12, 13, 14) else 'тестова')
+    body += (f'    <a class="t" href="mislisa-{g}/">\n'
+             f'      <span class="ic">{g}.</span>\n'
+             f'      <span><h2>„Мислиша“ · {G["name"]}</h2><p>{cnt} {word} · {span}</p></span>\n'
+             f'      <span class="go">→</span>\n'
+             f'    </a>\n')
+body += '  </div>\n'
 write(root / 'index.html', 'Квизови', body, '')
 
 # grade pages
