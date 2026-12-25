@@ -45,6 +45,7 @@ dialog.rep button:disabled{opacity:.6;cursor:default}`;
       <option value="image">Проблем на слици</option>
       <option value="answers">Проблем у одговорима</option>
       <option value="solution">Нетачно решење</option>
+      <option value="other">Остале грешке</option>
     </select>
     <label for="repdesc">Опиши проблем *</label>
     <p class="privacy" id="repprivacy"><strong>Текст пријаве ће видети само аутор сајта.</strong> Не уписуј име, школу, адресу, број телефона ни друге личне податке.</p>

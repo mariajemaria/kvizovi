@@ -44,7 +44,7 @@ export default {
     const url = u.origin + u.pathname;
     if (!url.startsWith(env.SITE_PREFIX) || !/^[A-Za-z0-9\/_.-]*$/.test(u.pathname)) return json({ error: 'url' }, 400, cors);
 
-    const CATS = { text: 'Проблем у тексту', image: 'Проблем на слици', answers: 'Проблем у одговорима', solution: 'Нетачно решење' };
+    const CATS = { text: 'Проблем у тексту', image: 'Проблем на слици', answers: 'Проблем у одговорима', solution: 'Нетачно решење', other: 'Остале грешке' };
     const category = CATS[b.category];
     if (!category) return json({ error: 'category' }, 400, cors);
     // Quiz name comes from the page address (grade + year), not from the client.
