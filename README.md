@@ -31,4 +31,30 @@ Dugme „Пријави грешку“ šalje prijavu Cloudflare Workeru (`repo
 
 Odgovori se čuvaju samo u browseru (`localStorage`), po kvizu, pod ključem `kvizovi:mislisa-<razred>/<godina>` (`{n, picks, ok}`). Sve je u `progress.js`: kviz upisuje i briše („Почни испочетка“, „Уради тест поново“), a spiskovi popunjavaju kartice sa `data-quiz` / `data-quizzes` (to upisuje `make_index.py`). Ako se promeni broj zadataka u kvizu, sačuvani odgovori tog kviza se odbacuju.
 
-Testovi: `node --test tools/*.test.js`
+
+## Testovi
+
+Potrebni su Node (18 ili noviji) i Google Chrome instaliran na računaru. Testovi koriste taj Chrome (`/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`; druga putanja preko promenljive `CHROME`) i ništa ne preuzimaju. `package.json` je tu samo zbog testova: sajt nema build.
+
+```
+npm install
+npm test             # unit testovi (tools/*.test.js) + testovi u browseru, oko minut
+npm run test:full    # isto + duge provere svih zadataka, još oko minut i po
+npm run test:e2e     # samo testovi u browseru
+node tools/e2e/run.js report layout   # samo neke grupe; --headed prikazuje prozor
+```
+
+Testovi sami pokreću mali server (`tools/e2e/server.js`) koji sajt služi na `http://127.0.0.1:<port>/kvizovi/`, kao GitHub Pages, i gase ga na kraju. Ispis je po grupama; na kraju je jedan red sa zbirom, a ako bilo šta ne prođe, komanda se završava greškom.
+
+Šta se proverava (`tools/e2e/suites/`):
+
+- **safety**: da se prijava greške nikad ne šalje (vidi ispod). Ide prva; ako ne prođe, ostalo se ne pokreće.
+- **quiz**: izbor pločice (radio), „Провери“ isključeno uz „Прво изабери одговор“, poruke „Није тачно. Тачан одговор је …“ / „Браво, тачно!“, oznake ✓/✗, dugme za sledeći zadatak, fokus, „Иди на задатак“, rad samo tastaturom, izbor pločice ništa ne pomera.
+- **progress**: čuvanje `{n, picks, ok, pts, max}`, nastavak i poruka „Настављаш где си стао…“, brisanje uz potvrdu, ekran rezultata i povratak sa zadatka na rezultat, pogrešan `#broj`, pokvaren ili zastareo zapis, blokiran `localStorage`, dva taba.
+- **lists**: red sa stanjem na karticama („Настави“, „✓ Завршен“, „Започето … · завршено …“), prelamanje na 320/360/390/768px, prvi red kartice, osvežavanje posle „nazad“.
+- **report**: forma za prijavu (otvaranje, provera polja, poruke i fokus posle slanja i greške).
+- **layout**: kratki odgovori sa slovom pored, pet u redu / jedna kolona, slova u 1. razredu, brojač „★ N / 25“ na telefonu, manji font za pitanja duža od 7 redova, zvezdice na ekranu rezultata.
+- **a11y**: axe-core (WCAG 2.2 AA i best practice) u svim glavnim stanjima, u obe teme, plus `lang`, `main`, naslovi i imena dijaloga.
+- **full** (samo `npm run test:full`): svi zadaci sa kratkim odgovorima na pet širina, pravilo za duga pitanja na mnogo zadataka, svaki zadatak svakog kviza (i slike).
+
+**Prijava greške se u testovima nikad ne šalje.** Worker za prijave je pravi i otvara issue na GitHubu, zato `tools/e2e/net.js` u svakom browser kontekstu presreće sve zahteve ka adresama koje nisu lokalne: Worker dobija lažni odgovor (204 / 200 / 429 / 500, kako test traži), a sve ostalo se odbija. Svaki zahtev koji ne prođe kroz presretanje se broji i obara ceo test, a Chrome je pokrenut tako da ne može da pronađe nijednu adresu osim lokalne. Novi testovi otvaraju stranice samo preko `t.page()` / `t.context()`, koji to uvek uključuju.
