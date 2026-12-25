@@ -2,6 +2,7 @@
 Upotreba: python3 tools/make_quiz.py <razred> <godina> [<godina> ...]   npr. python3 tools/make_quiz.py 3 2022 2023
 Svaki folder mora vec da ima data.json (i img/ ako ima slika)."""
 import json, sys, pathlib
+from quiz_info import quiz_info
 root = pathlib.Path(__file__).resolve().parent.parent
 base = (root / 'tools' / 'quiz_template.html').read_text(encoding='utf-8')
 
@@ -19,7 +20,11 @@ for year in sys.argv[2:]:
     s = rep(s, '<title>Мислиша за прваке</title>', f'<title>Мислиша {year}, {grade}. разред</title>')
     s = rep(s, '<a href="../">1. разред</a><span>›</span>2021</nav>', f'<a href="../">{grade}. разред</a><span>›</span>{year}</nav>')
     s = rep(s, '<h1>„Мислиша“ за прваке</h1>', f'<h1>„Мислиша“ {year}</h1>')
-    s = rep(s, '<p class="sub">Тест логичког мишљења · 12 питања</p>', f'<p class="sub">Математичко такмичење · {grade}. разред · {n} задатака · {total} бодова</p>')
+    summary, note = quiz_info(grade, year, n)
+    subtitle = f'<p class="sub">{summary} · {total} бодова</p>'
+    if note:
+        subtitle += f'\n      <p class="sub">{note}</p>'
+    s = rep(s, '<p class="sub">Тест логичког мишљења · 12 питања</p>', subtitle)
     s = rep(s, s[s.index('<p class="note">'):s.index('</p>', s.index('<p class="note">'))+4],
         '<p class="note">Задаци и слике нису моји: преузети су из збирке задатака са такмичења „Мислиша“ '
         'Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>). '

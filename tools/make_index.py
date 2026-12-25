@@ -3,6 +3,7 @@ iz foldera mislisa-N/<godina>/data.json. Pokreni posle dodavanja nove godine:
     python3 tools/make_index.py
 """
 import json, pathlib, re
+from quiz_info import quiz_info
 
 root = pathlib.Path(__file__).resolve().parent.parent
 GRADES = {g: {'name': f'{g}. разред'} for g in '1234'}
@@ -31,10 +32,10 @@ def quizzes(g):
 
 
 def card(g, year, n, prefix):
-    G = GRADES[g]
+    summary, _ = quiz_info(g, year, n)
     return (f'    <a class="t" href="{prefix}{year}/">\n'
             f'      <span class="ic">{year[2:]}</span>\n'
-            f'      <span><h2>„Мислиша“ {year}</h2><p>Математичко такмичење · {G["name"]} · {n} задатака</p></span>\n'
+            f'      <span><h2>„Мислиша“ {year}</h2><p>{summary}</p></span>\n'
             f'      <span class="go">→</span>\n'
             f'    </a>\n')
 
