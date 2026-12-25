@@ -36,6 +36,25 @@ h1{font:800 clamp(32px,6vw,48px)/1.05 Rubik,system-ui,sans-serif;letter-spacing:
 dialog.zoom{padding:10px;border:3px solid var(--edge);border-radius:16px;background:#fff;max-width:96vw;max-height:96vh;cursor:zoom-out}
 dialog.zoom::backdrop{background:rgba(10,8,30,.75)}
 dialog.zoom img{display:block;max-width:calc(96vw - 26px);max-height:calc(96vh - 26px);width:auto;height:auto}
+.qnav{margin:24px 0 0;padding:12px 14px 14px;background:var(--bg);border:2px dashed var(--soft);border-radius:16px}
+.qnav h2{font:800 14px/1.2 Rubik,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);margin:0 0 10px}
+.qnav ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.nv{position:relative;width:44px;height:44px;display:grid;place-items:center;font:800 17px Rubik,sans-serif;color:var(--ink);background:var(--paper);border:2.5px solid var(--edge);border-radius:12px;box-shadow:3px 3px 0 var(--edge);cursor:pointer;padding:0;transition:transform .1s,box-shadow .1s}
+.nv:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--edge)}
+.nv:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+.nv:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.nv.cur:not(:disabled){background:var(--blue);color:var(--on)}
+.nv:disabled{cursor:not-allowed;box-shadow:none;transform:translate(3px,3px);border-style:dashed}
+.nv.ok{background:var(--greenbg);border-color:var(--green);color:var(--green)}
+.nv.bad{background:var(--redbg);border-color:var(--red);color:var(--red)}
+.nv i{position:absolute;top:-8px;right:-8px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:800 12px/1 Rubik,sans-serif;font-style:normal;color:var(--on);border:2px solid var(--paper)}
+.nv.ok i{background:var(--green)}.nv.bad i{background:var(--red)}
+.nv.cur:disabled{outline:3px solid var(--blue);outline-offset:4px}
+.qnav .lg{display:flex;flex-wrap:wrap;gap:4px 16px;margin:12px 0 0;font-size:14px;font-weight:700;color:var(--soft)}
+.qnav .lg span{display:inline-flex;align-items:center;gap:6px}
+.qnav .lg b{width:16px;height:16px;border-radius:5px;border:2px solid var(--edge);background:var(--paper)}
+.qnav .lg .c{background:var(--blue)}
+.qnav .lg .d{border-style:dashed;border-color:var(--soft);background:linear-gradient(135deg,var(--green) 50%,var(--red) 50%)}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-top:20px}
 .opt{font:700 19px/1.25 Nunito,sans-serif;color:var(--ink);background:var(--paper);border:2.5px solid var(--edge);border-radius:14px;padding:14px 16px;min-height:58px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;box-shadow:3px 3px 0 var(--edge);transition:transform .1s,box-shadow .1s}
 .opt:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--edge)}
@@ -121,7 +140,7 @@ const card=document.getElementById('card'),track=document.getElementById('track'
 const L='ABCDE';
 const bod=p=>p+' '+(p<5?'бода':'бодова');
 const star=(c)=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="${c}" stroke="${c==='#ffb400'?'var(--edge)':'var(--starline)'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
-let Q=[],i=0,picks=[],view='q';
+let Q=[],i=0,picks=[],view='q',popAt=-1;
 const zd=document.createElement('dialog');zd.className='zoom';zd.innerHTML='<img alt="Увећана слика">';zd.onclick=()=>zd.close();document.body.appendChild(zd);
 window.reportCtx=()=>{const t=document.querySelector('h1').textContent;return view==='q'&&Q[i]?{quiz:t,n:i+1,question:Q[i].q}:{quiz:t}};
 const accepted=q=>Array.isArray(q.c)?q.c:[q.c];
@@ -148,37 +167,57 @@ function reviewAnswer(q,pick){
   return `${chosen}<br><b class="y">${title}: ${others.join('<br>')}</b>`;
 }
 function drawTrack(){
-  track.innerHTML=Q.map((q,k)=>{const p=picks[k];const c=p==null?'var(--paper)':(isOk(q,p)?'#ffb400':'color-mix(in srgb,var(--paper) 60%,var(--soft))');return `<i class="${k===picks.length-1&&isOk(q,p)?'pop':''}">${star(c)}</i>`}).join('');
+  track.innerHTML=Q.map((q,k)=>{const p=picks[k];const c=p==null?'var(--paper)':(isOk(q,p)?'#ffb400':'color-mix(in srgb,var(--paper) 60%,var(--soft))');return `<i class="${k===popAt&&isOk(q,p)?'pop':''}">${star(c)}</i>`}).join('');
+}
+const done=()=>Q.reduce((s,q,k)=>s+(picks[k]!=null?1:0),0);
+const nextOpen=()=>{for(let d=1;d<=Q.length;d++){const k=(i+d)%Q.length;if(picks[k]==null)return k}return -1};
+function navHtml(){
+  return `<nav class="qnav" aria-label="Задаци"><h2>Иди на задатак</h2><ol>${Q.map((q,k)=>{const p=picks[k],a=p!=null,ok=a&&isOk(q,p);
+    const st=a?(ok?'урађен, тачно':'урађен, нетачно'):'није урађен';
+    return `<li><button type="button" class="nv${k===i?' cur':''}${a?(ok?' ok':' bad'):''}" data-k="${k}"${a?' disabled':''}${k===i?' aria-current="step"':''} aria-label="Задатак ${k+1}, ${st}" title="Задатак ${k+1}: ${st}">${k+1}${a?`<i aria-hidden="true">${ok?'✓':'✗'}</i>`:''}</button></li>`}).join('')}</ol>
+    <p class="lg" aria-hidden="true"><span><b></b>није урађен</span><span><b class="c"></b>овај задатак</span><span><b class="d"></b>урађен (не може поново)</span></p></nav>`;
+}
+function drawNav(){
+  const old=card.querySelector('.qnav');if(!old)return;
+  old.outerHTML=navHtml();
+  card.querySelectorAll('.nv:not(:disabled)').forEach(b=>b.onclick=()=>{i=+b.dataset.k;show()});
 }
 const fromHash=()=>{const n=+location.hash.slice(1);return Number.isInteger(n)&&n>=1&&n<=Q.length?n-1:0};
 function show(){
   view='q';
   history.replaceState(null,'','#'+(i+1));
   const q=Q[i];
-  card.innerHTML=`<div class="bar" aria-hidden="true"><b style="width:${i/Q.length*100}%"></b></div>
+  card.innerHTML=`<div class="bar" aria-hidden="true"><b style="width:${done()/Q.length*100}%"></b></div>
   <span class="num">Задатак ${i+1} од ${Q.length} · ${bod(q.pts)}</span><br>
   <p class="q">${esc(q.q)}</p>
   ${q.img?`<button type="button" class="pic" aria-label="Увећај слику"><img src="${q.img}" alt="Слика уз задатак ${i+1}"></button>`:''}
   <div class="opts${q.a.every((a,k)=>a.trim()===L[k])?' letters':''}">${q.a.map((a,k)=>`<button class="opt" id="o${k}" data-k="${k}"><span class="k">${L[k]}</span>${a.trim()===L[k]?'':`<span>${esc(a.trim())}</span>`}</button>`).join('')}</div>
   <div class="foot" id="foot"><span class="msg" id="msg" aria-live="polite"></span><span id="nx"></span></div>
-  <div id="rp"></div>`;
+  <div id="rp"></div>
+  ${navHtml()}`;
   card.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.k));
   const pc=card.querySelector('.pic');if(pc)pc.onclick=()=>{zd.querySelector('img').src=q.img;zd.showModal()};
-  requestAnimationFrame(()=>{const b=card.querySelector('.bar b');if(b)b.style.width=((i)/Q.length*100)+'%'});
+  drawNav();
+  if(picks[i]!=null)answered(false);
 }
 function pick(k){
-  const q=Q[i];picks[i]=k;
+  picks[i]=k;popAt=i;
+  answered(true);
+  drawTrack();
+}
+function answered(fresh){
+  const q=Q[i],k=picks[i];
   card.querySelectorAll('.opt').forEach(b=>{const n=+b.dataset.k;b.disabled=true;if(isOk(q,n))b.classList.add('ok');else if(n===k)b.classList.add('bad');else b.classList.add('dim')});
   const m=document.getElementById('msg');
   m.textContent=feedback(q,k);
   m.className=isOk(q,k)?'msg ok':'msg bad';
-  card.querySelector('.bar b').style.width=((i+1)/Q.length*100)+'%';
-  const last=i===Q.length-1;
-  document.getElementById('nx').innerHTML=`<button class="btn" id="next">${last?'Види резултат':'Следећи задатак →'}</button>`;
+  card.querySelector('.bar b').style.width=(done()/Q.length*100)+'%';
+  const nx=nextOpen();
+  document.getElementById('nx').innerHTML=`<button class="btn" id="next">${nx<0?'Види резултат':nx<i?`Врати се на задатак ${nx+1} →`:nx>i+1?`Следећи задатак (${nx+1}) →`:'Следећи задатак →'}</button>`;
   document.getElementById('foot').classList.add('on');
   if(window.openReport){document.getElementById('rp').innerHTML=`<button type="button" class="replink">${FLAG}Мислиш да је ово грешка? Пријави</button>`;card.querySelector('.replink').onclick=()=>window.openReport()}
-  const nb=document.getElementById('next');nb.onclick=()=>{if(last)result();else{i++;show()}};nb.focus({preventScroll:true});
-  drawTrack();
+  const nb=document.getElementById('next');nb.onclick=()=>{if(nx<0)result();else{i=nx;show()}};if(fresh)nb.focus({preventScroll:true});
+  drawNav();
 }
 function result(){
   view='res';
@@ -194,7 +233,7 @@ function result(){
   </div>`;
   const qt=document.querySelector('h1').textContent;
   card.querySelectorAll('.rf').forEach(b=>{const k=+b.dataset.k;b.onclick=()=>window.openReport({quiz:qt,n:k+1,question:Q[k].q})});
-  document.getElementById('again').onclick=()=>{i=0;picks=[];drawTrack();show();window.scrollTo({top:0})};
+  document.getElementById('again').onclick=()=>{i=0;picks=[];popAt=-1;drawTrack();show();window.scrollTo({top:0})};
 }
 window.addEventListener('hashchange',()=>{if(!Q.length)return;const k=fromHash();if(view!=='q'||k!==i){i=k;show();window.scrollTo({top:0})}});
 fetch('data.json').then(r=>r.json()).then(d=>{Q=d;i=fromHash();drawTrack();show()}).catch(()=>{card.innerHTML='<p class="q">Задаци нису могли да се учитају. Освежи страницу.</p>'});
