@@ -49,6 +49,11 @@ NOTES_CSS = ('.notes h2{font:800 26px/1.2 Rubik,system-ui,sans-serif;margin:30px
              '.notes ul{margin:0;padding-left:22px}\n.notes li{margin:6px 0}\n'
              '.notes .gen{background:var(--paper);border:3px solid var(--edge);border-radius:18px;box-shadow:4px 4px 0 var(--edge);padding:14px 18px 14px 38px}\n'
              '.src a.nl{font-weight:800}\n')
+SPOILER_CSS = ('.notes details{margin:4px 0 0}\n'
+               '.notes summary{cursor:pointer;font-weight:800;color:var(--soft);width:fit-content}\n'
+               '.notes summary:hover{color:var(--ink)}\n'
+               '.notes summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:6px}\n'
+               '.notes details p{margin:4px 0 0}\n')
 
 
 def write(path, title, body, up, notes_link=True):
@@ -56,6 +61,8 @@ def write(path, title, body, up, notes_link=True):
     h = re.sub(r'<title>.*?</title>', f'<title>{title}</title>', h, count=1)
     if '.notes h2{' not in h:
         h = h.replace('</style>', NOTES_CSS + '</style>', 1)
+    if '.notes details{' not in h:
+        h = h.replace('</style>', SPOILER_CSS + '</style>', 1)
     link = f'\n  <p class="src"><a class="nl" href="{up}napomene/">Напомене о задацима</a>: шта је и зашто урађено другачије него у збирци.</p>' if notes_link else ''
     path.write_text(h + '<div class="wrap">\n' + body + '  ' + SRC + link + '\n  <p class="repbar" data-report-slot></p>\n</div>\n' + f'<script src="{up}report.js" defer></script>\n' + '</body>\n</html>\n', encoding='utf-8')
 
@@ -109,7 +116,9 @@ for g, keys in by_grade.items():
         assert (root / f'mislisa-{g}' / y / 'data.json').exists(), key
         body += f'  <h3 id="g{g}-{y}"><a href="../mislisa-{g}/{y}/">„Мислиша“ {y}</a></h3>\n  <ul>\n'
         for e in NOTES['kvizovi'][key]:
-            body += f'    <li>{task_link(g, y, e.get("n"))}{html.escape(e["t"])}</li>\n'
+            spoiler = (f'<details><summary>Образложење (открива решење)</summary><p>{html.escape(e["s"])}</p></details>'
+                       if e.get('s') else '')
+            body += f'    <li>{task_link(g, y, e.get("n"))}{html.escape(e["t"])}{spoiler}</li>\n'
         body += '  </ul>\n'
 body += '  </div>\n'
 (root / 'napomene').mkdir(exist_ok=True)
