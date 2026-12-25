@@ -109,8 +109,10 @@ async function tabTo(page, pred, what, max = 30) {
 const box = (page, sel) => page.$eval(sel, (e) => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, height: r.height, pageTop: r.top + scrollY }; });
 const visible = (page, sel) => page.$eval(sel, (e) => { const s = getComputedStyle(e); const r = e.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 0 && r.height > 0; });
 
-// Text of an element split into the lines it is drawn on (spaces between words kept as single spaces).
-const textLines = (page, sel) => page.$eval(sel, (el) => {
+// Text of elements split into the lines they are drawn on (spaces between words kept as single spaces).
+// textLines(page, sel) -> lines of the first match; allTextLines(page, sel) -> [{ lines, tag }] for every match
+// (tag: text of a .tag badge inside, if any).
+const allTextLines = (page, sel) => page.$$eval(sel, (els) => els.map((el) => {
   const range = document.createRange();
   const lines = [];
   let last = null;
@@ -129,8 +131,14 @@ const textLines = (page, sel) => page.$eval(sel, (el) => {
       last = line;
     }
   }
-  return lines.sort((a, b) => a.mid - b.mid).map((l) => l.text.replace(/\s+/g, ' ').trim()).filter(Boolean);
-});
+  const tag = el.querySelector('.tag');
+  return { lines: lines.sort((a, b) => a.mid - b.mid).map((l) => l.text.replace(/\s+/g, ' ').trim()).filter(Boolean), tag: tag ? tag.textContent.trim() : '' };
+}));
+const textLines = async (page, sel) => {
+  const all = await allTextLines(page, sel);
+  if (!all.length) throw new Error('textLines: no element ' + sel);
+  return all[0].lines;
+};
 const words = (line) => line.split(/[\s\u00a0]+/).filter(Boolean);
 
 // ---- axe-core ----
@@ -142,5 +150,5 @@ async function axe(page) {
 
 module.exports = {
   ROOT, VIEWS, state, data, accepted, rightOf, wrongOf, lettersOf, quizzes, layoutOf, tasks, record, partial, full,
-  url, open, settle, answer, answerAndNext, taskNo, stored, active, tabTo, box, visible, textLines, words, axe,
+  url, open, settle, answer, answerAndNext, taskNo, stored, active, tabTo, box, visible, textLines, allTextLines, words, axe,
 };
