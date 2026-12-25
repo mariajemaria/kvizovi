@@ -102,6 +102,7 @@ dialog.zoom img{display:block;max-width:calc(96vw - 26px);max-height:calc(96vh -
 .review .y{color:var(--green)}.review .n{color:var(--red)}
 .note{font-size:14px;color:var(--soft);margin-top:20px;font-weight:700}
 .note a{color:var(--ink)}
+.q:focus,.res h2:focus{outline:none}
 .pop{animation:pop .35s ease}
 @keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.pop{animation:none}.bar b,.opt{transition:none}}
@@ -135,7 +136,7 @@ document.getElementById('theme').onclick=()=>{const r=document.documentElement,l
       <h1>„Мислиша“ 2024</h1>
       <p class="sub">Математичко такмичење · 4. разред · 25 задатака · 100 бодова</p>
     </div>
-    <div class="stars" id="track" aria-label="Освојене звездице"></div>
+    <div class="stars" id="track" role="img" aria-label="Освојене звездице"></div>
   </header>
   <main class="card" id="card"><p class="q">Учитавам задатке…</p></main>
   <p class="repbar" data-report-slot></p>
@@ -175,6 +176,8 @@ function reviewAnswer(q,pick){
   return `${chosen}<br><b class="y">${title}: ${others.join('<br>')}</b>`;
 }
 function drawTrack(){
+  const won=Q.reduce((s,q,k)=>s+(picks[k]!=null&&isOk(q,picks[k])?1:0),0);
+  track.setAttribute('aria-label',`Освојене звездице: ${won} од ${Q.length}`);
   track.innerHTML=Q.map((q,k)=>{const p=picks[k];const c=p==null?'var(--paper)':(isOk(q,p)?'#ffb400':'color-mix(in srgb,var(--paper) 60%,var(--soft))');return `<i class="${k===popAt&&isOk(q,p)?'pop':''}">${star(c)}</i>`}).join('');
 }
 const done=()=>Q.reduce((s,q,k)=>s+(picks[k]!=null?1:0),0);
@@ -189,8 +192,11 @@ function drawNav(){
   const old=card.querySelector('.qnav');if(!old)return;
   old.outerHTML=navHtml();
   card.querySelector('.qnav').ontoggle=e=>{navOpen=e.target.open};
-  card.querySelectorAll('.nv:not(:disabled)').forEach(b=>b.onclick=()=>{i=+b.dataset.k;show()});
+  card.querySelectorAll('.nv:not(:disabled)').forEach(b=>b.onclick=()=>go(+b.dataset.k));
 }
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function reveal(sel){if(card.getBoundingClientRect().top<0)card.scrollIntoView({block:'start',behavior:reduceMotion?'auto':'smooth'});const h=card.querySelector(sel);if(h)h.focus({preventScroll:true})}
+function go(k){i=k;show();reveal('.q')}
 const fromHash=()=>{const n=+location.hash.slice(1);return Number.isInteger(n)&&n>=1&&n<=Q.length?n-1:0};
 function show(){
   view='q';
@@ -198,7 +204,7 @@ function show(){
   const q=Q[i];
   card.innerHTML=`<div class="bar" aria-hidden="true"><b style="width:${done()/Q.length*100}%"></b></div>
   <span class="num">Задатак ${i+1} од ${Q.length} · ${bod(q.pts)}</span><br>
-  <p class="q">${esc(q.q)}</p>
+  <p class="q" tabindex="-1">${esc(q.q)}</p>
   ${q.img?`<button type="button" class="pic" aria-label="Увећај слику"><img src="${q.img}" alt="Слика уз задатак ${i+1}"></button>`:''}
   <div class="opts${q.a.every((a,k)=>a.trim()===L[k])?' letters':''}">${q.a.map((a,k)=>`<button class="opt" id="o${k}" data-k="${k}"><span class="k">${L[k]}</span>${a.trim()===L[k]?'':`<span>${esc(a.trim())}</span>`}</button>`).join('')}</div>
   <div class="foot" id="foot"><span class="msg" id="msg" aria-live="polite"></span><span id="nx"></span></div>
@@ -225,7 +231,7 @@ function answered(fresh){
   document.getElementById('nx').innerHTML=`<button class="btn" id="next">${nx<0?'Види резултат':nx<i?`Врати се на задатак ${nx+1} →`:nx>i+1?`Следећи задатак (${nx+1}) →`:'Следећи задатак →'}</button>`;
   document.getElementById('foot').classList.add('on');
   if(window.openReport){document.getElementById('rp').innerHTML=`<button type="button" class="replink">${FLAG}Мислиш да је ово грешка? Пријави</button>`;card.querySelector('.replink').onclick=()=>window.openReport()}
-  const nb=document.getElementById('next');nb.onclick=()=>{if(nx<0)result();else{i=nx;show()}};if(fresh)nb.focus({preventScroll:true});
+  const nb=document.getElementById('next');nb.onclick=()=>{if(nx<0)result();else go(nx)};if(fresh)nb.focus({preventScroll:true});
   drawNav();
 }
 function result(){
@@ -234,15 +240,16 @@ function result(){
   const n=picks.filter((p,k)=>isOk(Q[k],p)).length,t=Q.length,P=Q.reduce((s,q,k)=>s+(isOk(q,picks[k])?q.pts:0),0),T=Q.reduce((s,q)=>s+q.pts,0);
   const h=P===T?'Савршено! Прави си Мислиша!':P>=T*.75?'Одлично мислиш!':P>=T*.5?'Добро је, може и боље!':'Покушај поново, успећеш!';
   card.innerHTML=`<div class="res">
-    <h2>${h}</h2>
+    <h2 tabindex="-1">${h}</h2>
     <div class="big">${P}<small> / ${T}</small></div><p class="sub">бодова · тачно ${n} од ${t} задатака</p>
-    <div class="stars">${Q.map((q,k)=>`<i>${star(isOk(q,picks[k])?'#ffb400':'color-mix(in srgb,var(--paper) 60%,var(--soft))')}</i>`).join('')}</div>
+    <div class="stars" role="img" aria-label="Освојене звездице: ${n} од ${t}">${Q.map((q,k)=>`<i>${star(isOk(q,picks[k])?'#ffb400':'color-mix(in srgb,var(--paper) 60%,var(--soft))')}</i>`).join('')}</div>
     <button class="btn" id="again">Уради тест поново</button>
     <div class="review">${Q.map((q,k)=>{const ok=isOk(q,picks[k]);return `<div>${window.openReport?`<button type="button" class="rf" data-k="${k}" aria-label="Пријави грешку у задатку ${k+1}" title="Пријави грешку у задатку ${k+1}">${FLAG}</button>`:''}<b class="${ok?'y':'n'}">${k+1}. ${ok?'✓':'✗'}</b> ${esc(q.q)}<br>${reviewAnswer(q,picks[k])}</div>`}).join('')}</div>
   </div>`;
   const qt=document.querySelector('h1').textContent;
   card.querySelectorAll('.rf').forEach(b=>{const k=+b.dataset.k;b.onclick=()=>window.openReport({quiz:qt,n:k+1,question:Q[k].q})});
-  document.getElementById('again').onclick=()=>{i=0;picks=[];popAt=-1;drawTrack();show();window.scrollTo({top:0})};
+  document.getElementById('again').onclick=()=>{i=0;picks=[];popAt=-1;drawTrack();show();window.scrollTo({top:0});card.querySelector('.q').focus({preventScroll:true})};
+  reveal('h2');
 }
 window.addEventListener('hashchange',()=>{if(!Q.length)return;const k=fromHash();if(view!=='q'||k!==i){i=k;show();window.scrollTo({top:0})}});
 fetch('data.json').then(r=>r.json()).then(d=>{Q=d;i=fromHash();drawTrack();show()}).catch(()=>{card.innerHTML='<p class="q">Задаци нису могли да се учитају. Освежи страницу.</p>'});

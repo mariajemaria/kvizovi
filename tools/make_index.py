@@ -38,7 +38,7 @@ def card(g, year, n, prefix):
     summary, _ = quiz_info(g, year, n)
     return (f'    <a class="t" href="{prefix}{year}/">\n'
             f'      <span class="ic">{year[2:]}</span>\n'
-            f'      <span><h2>„Мислиша“ {year}</h2><p>{summary}</p></span>\n'
+            f'      <div><h2>„Мислиша“ {year}</h2><p>{summary}</p></div>\n'
             f'      <span class="go">→</span>\n'
             f'    </a>\n')
 
@@ -72,7 +72,7 @@ for g, G in GRADES.items():
     word = 'тест' if cnt % 10 == 1 and cnt % 100 != 11 else ('теста' if cnt % 10 in (2, 3, 4) and cnt % 100 not in (12, 13, 14) else 'тестова')
     body += (f'    <a class="t" href="mislisa-{g}/">\n'
              f'      <span class="ic">{g}.</span>\n'
-             f'      <span><h2>„Мислиша“ · {G["name"]}</h2><p>{cnt} {word} · {span}</p></span>\n'
+             f'      <div><h2>„Мислиша“ · {G["name"]}</h2><p>{cnt} {word} · {span}</p></div>\n'
              f'      <span class="go">→</span>\n'
              f'    </a>\n')
 body += '  </div>\n'
