@@ -20,13 +20,20 @@ export default {
     if (req.method !== 'POST') return json({ error: 'method' }, 405, cors);
     if (origin !== env.ALLOWED_ORIGIN) return json({ error: 'origin' }, 403, cors);
 
+    // Origin can be faked outside a browser, so the limits are the real spam guard:
+    // per IP, and a site-wide cap so many IPs together can't flood the issue tracker.
     if (env.LIMITER) {
       const { success } = await env.LIMITER.limit({ key: req.headers.get('CF-Connecting-IP') || 'unknown' });
+      if (!success) return json({ error: 'rate' }, 429, cors);
+    }
+    if (env.LIMITER_ALL) {
+      const { success } = await env.LIMITER_ALL.limit({ key: 'all' });
       if (!success) return json({ error: 'rate' }, 429, cors);
     }
 
     let b;
     try { b = await req.json(); } catch { return json({ error: 'json' }, 400, cors); }
+    if (!b || typeof b !== 'object' || Array.isArray(b)) return json({ error: 'json' }, 400, cors);
     if (b.website) return json({ ok: true }, 200, cors); // honeypot: bots fill hidden fields
 
     const description = clip(b.description, 2000);
@@ -40,7 +47,9 @@ export default {
     const CATS = { text: 'Проблем у тексту', image: 'Проблем на слици', answers: 'Проблем у одговорима', solution: 'Нетачно решење' };
     const category = CATS[b.category];
     if (!category) return json({ error: 'category' }, 400, cors);
-    const quiz = clip(b.quiz, 100);
+    // Quiz name comes from the page address (grade + year), not from the client.
+    const m = u.pathname.match(/\/mislisa-([1-4])\/(\d{4})\/?$/);
+    const quiz = m ? `„Мислиша“ ${m[2]}, ${m[1]}. разред` : '';
     const n = Number.isInteger(b.n) && b.n > 0 && b.n < 100 ? b.n : null;
     const question = clip(b.question, 1500);
 

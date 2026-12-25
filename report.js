@@ -47,7 +47,7 @@ dialog.rep button:disabled{opacity:.6;cursor:default}`;
       <option value="solution">Нетачно решење</option>
     </select>
     <label for="repdesc">Опиши проблем *</label>
-    <p class="privacy" id="repprivacy"><strong>Пријава ће бити јавна на GitHub-у.</strong> Не уписуј име, школу, адресу, број телефона ни друге личне податке.</p>
+    <p class="privacy" id="repprivacy"><strong>Текст пријаве ће видети само аутор сајта.</strong> Не уписуј име, школу, адресу, број телефона ни друге личне податке.</p>
     <textarea id="repdesc" aria-describedby="repprivacy" required minlength="5" maxlength="2000" placeholder="Детаљно и јасно објасни шта је тачно погрешно (нпр. која реч, који број или који одговор и зашто)."></textarea>
     <div class="hp" aria-hidden="true"><input id="repweb" tabindex="-1" autocomplete="off"></div>
     <p class="out" id="repout" aria-live="polite"></p>
@@ -76,7 +76,7 @@ dialog.rep button:disabled{opacity:.6;cursor:default}`;
     try {
       const r = await fetch(ENDPOINT, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: location.href, quiz: ctx.quiz || document.title, n: ctx.n || null, question: ctx.question || '', category, description, website: $('repweb').value }),
+        body: JSON.stringify({ url: location.origin + location.pathname, quiz: ctx.quiz || document.title, n: ctx.n || null, question: ctx.question || '', category, description, website: $('repweb').value }),
       });
       if (r.status === 429) throw new Error('rate');
       if (!r.ok) throw new Error('http');
