@@ -6,10 +6,11 @@ import html, json, pathlib, re
 from quiz_info import quiz_info
 
 root = pathlib.Path(__file__).resolve().parent.parent
-GRADES = {g: {'name': f'{g}.&nbsp;разред'} for g in '1234'}
+GRADES = {g: {'name': f'{g}.&nbsp;разред'} for g in '12345678'}
 NOTES = json.loads((root / 'tools' / 'napomene.json').read_text(encoding='utf-8'))
 SRC = ('<p class="src">Садржај тестова није мој. Задаци су са такмичења „Мислиша“ '
-       'из збирке Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>). '
+       'Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>): '
+       'за 1–4. разред из збирке Друштва, а за 5–8. разред из тестова објављених на <a href="https://zadaci.net/mislisa-takmicenje-zadaci/">zadaci.net</a>, уз званичне табеле тачних одговора. '
        'Циљ овог сајта је да деци олакша решавање задатака, како не би морала да их читају из старих скенираних PDF докумената. '
        'Сајт је некомерцијалан: аутор од њега ништа не зарађује (нема реклама ни наплате) и не полаже никаква права на задатке, решења и слике. '
        'Ако носилац права жели да се нешто измени или уклони, довољно је да се јави преко дугмета „Пријави грешку“.</p>')

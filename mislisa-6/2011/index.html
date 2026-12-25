@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Мислиша 2011, 6.&nbsp;разред</title>
+<link href="../../fonts/fonts.css" rel="stylesheet">
+<script>try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
+<style>
+/* VOICE occasion: children's quiz, cheerful but uncluttered
+   IDEA a page from a squared school workbook, one task per sheet, with a gold star for each correct answer
+   PICTURE the question card itself, image right under the question, answers as big tappable tiles
+   COLOUR sunny yellow ground, deep ink navy, tomato red, leaf green for correct, sky blue accent
+   TYPE Rubik 800 display + Nunito text (both Cyrillic)
+   LAYOUT laptop: header row (title + star track), card centred max 760px; phone: same stack, full-width card */
+:root{color-scheme:dark;--bg:#1b1840;--paper:#26235a;--grid:#302d6b;--ink:#f3f1ff;--soft:#b9b6e8;--on:#0e0c2a;--red:#ff7a6e;--green:#4fd18a;--greenbg:#173d2c;--redbg:#4a2028;--blue:#7ea2ff;--edge:#0e0c2a;--starline:#7c78c0;--ctl:#7c78c0}
+:root[data-theme=light]{--bg:#ffd23f;--paper:#ffffff;--grid:#e3ecff;--ink:#1d1b4c;--soft:#4d4b85;--on:#fff;--red:#c8342a;--green:#18804a;--greenbg:#e2f7ea;--redbg:#fde6e3;--blue:#2a62f0;--edge:#1d1b4c;--starline:#1d1b4c;--ctl:#1d1b4c}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding-block:clamp(20px,4vw,44px) 48px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px;margin-bottom:18px}
+h1{font:800 clamp(32px,6vw,48px)/1.05 Rubik,system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+.sub{margin:4px 0 0;font-weight:700;color:var(--soft)}
+.stars{display:flex;gap:4px;flex-wrap:wrap}
+.stars i{width:22px;height:22px;display:block}
+.stars svg{width:100%;height:100%}
+/* traka sa zvezdicama na papiru (zlatna se ne vidi na zutoj podlozi) */
+#track{flex-wrap:nowrap;background:var(--paper);border:2.5px solid var(--edge);border-radius:12px;padding:6px 10px;box-shadow:3px 3px 0 var(--edge);width:fit-content;max-width:100%}
+#track[hidden]{display:none}
+/* 25 zvezdica na telefonu su sitne (~11px): tada brojac „★ 12 / 25“ umesto zvezdica */
+#track .cnt{display:none;align-items:center;gap:6px;font:800 18px/1 Rubik,system-ui,sans-serif;color:var(--ink)}
+#track .cnt svg{width:22px;height:22px}
+@media(max-width:600px){#track.many i{display:none}#track.many .cnt{display:inline-flex}}
+#track i{flex:0 1 22px;width:auto;height:auto;aspect-ratio:1}
+.card{position:relative;background:var(--paper);border:3px solid var(--edge);border-radius:22px;box-shadow:6px 6px 0 var(--edge);padding:clamp(18px,4vw,34px);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}
+.bar{height:12px;border:2px solid var(--edge);border-radius:99px;background:var(--paper);overflow:hidden;margin-bottom:18px}
+/* mali pocetni deo i na novom kvizu, da prazna traka ne lici na polje za unos */
+.bar b{display:block;height:100%;background:var(--blue);width:0;min-width:10px;transition:width .35s}
+.num{display:inline-flex;align-items:center;justify-content:center;font:800 16px Rubik,sans-serif;background:var(--red);color:var(--on);border:2px solid var(--edge);border-radius:12px;padding:4px 12px;margin-bottom:12px;transform:rotate(-2deg)}
+.q{font:700 clamp(21px,3.4vw,27px)/1.3 Rubik,system-ui,sans-serif;white-space:pre-line;margin:0 0 16px;background:var(--paper);display:inline;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.pic{width:100%;margin:18px 0 6px;background:#fff;border:2px solid var(--edge);border-radius:16px;padding:14px;display:flex;justify-content:center;cursor:zoom-in;font:inherit}
+.pic:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.pic img{max-height:min(440px,60vh);width:auto;max-width:100%;image-rendering:auto}
+dialog.zoom{padding:10px;border:3px solid var(--edge);border-radius:20px;box-shadow:6px 6px 0 var(--edge);background:#fff;max-width:96vw;max-height:96vh;cursor:zoom-out}
+dialog.zoom::backdrop{background:rgba(10,8,30,.75)}
+dialog.zoom img{display:block;max-width:calc(96vw - 26px);max-height:calc(96vh - 80px);width:auto;height:auto}
+dialog.zoom .zx{display:grid;place-items:center;width:46px;height:46px;margin:0 0 8px auto;padding:0;border-radius:50%;border:2.5px solid var(--ctl);background:var(--paper);color:var(--ink);box-shadow:3px 3px 0 var(--edge);cursor:pointer}
+dialog.zoom .zx svg{width:22px;height:22px}
+dialog.zoom .zx:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+dialog.zoom .zx:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+/* dno kartice: „Иди на задатак“ i prijava u jednom redu; otvoren navigator zauzima ceo red */
+.cardfoot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 16px;margin-top:16px;padding-top:8px;border-top:2px dashed color-mix(in srgb,var(--soft) 35%,transparent)}
+.qnav{margin:0}
+.qnav[open]{flex-basis:100%}
+#rp{flex:1 1 0;display:flex;justify-content:flex-end}
+.qnav summary{display:inline-flex;align-items:center;gap:6px;list-style:none;cursor:pointer;font:700 14px Nunito,sans-serif;color:var(--soft);min-height:44px;padding:10px 4px;border-radius:6px;transition:color .15s}
+.qnav summary span{text-decoration:underline dotted;text-underline-offset:4px}
+.qnav summary::-webkit-details-marker{display:none}
+.qnav summary::after{content:'▾';font-size:12px;transition:transform .15s}
+.qnav[open] summary::after{transform:rotate(180deg)}
+.qnav summary:hover,.qnav[open] summary{color:var(--ink)}
+.qnav summary:hover span{text-decoration-style:solid}
+.qnav summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.qnav .box{margin-top:8px;padding:12px 14px 14px;background:var(--bg);border:2px dashed var(--soft);border-radius:16px}
+.qnav ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.nv{position:relative;width:44px;height:44px;display:grid;place-items:center;font:800 17px Rubik,sans-serif;color:var(--ink);background:var(--paper);border:2.5px solid var(--ctl);border-radius:12px;box-shadow:3px 3px 0 var(--edge);cursor:pointer;padding:0;transition:transform .1s,box-shadow .1s}
+.nv:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--edge)}
+.nv:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+.nv:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.nv.cur:not(:disabled){background:var(--blue);color:var(--on)}
+.nv:disabled{cursor:not-allowed;box-shadow:none;transform:translate(3px,3px);border-style:dashed}
+.nv.ok{background:var(--greenbg);border-color:var(--green);color:var(--green)}
+.nv.bad{background:var(--redbg);border-color:var(--red);color:var(--red)}
+.nv i{position:absolute;top:-8px;right:-8px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:800 12px/1 Rubik,sans-serif;font-style:normal;color:var(--on);border:2px solid var(--paper)}
+.nv.ok i{background:var(--green)}.nv.bad i{background:var(--red)}
+.nv.cur:disabled{outline:3px solid var(--blue);outline-offset:4px}
+.qnav .lg{display:flex;flex-wrap:wrap;gap:4px 16px;margin:12px 0 0;font-size:14px;font-weight:700;color:var(--soft)}
+.qnav .lg span{display:inline-flex;align-items:center;gap:6px}
+.qnav .lg b{width:16px;height:16px;border-radius:5px;border:2px solid var(--ctl);background:var(--paper)}
+.qnav .lg .c{background:var(--blue)}
+.qnav .lg .d{border-style:dashed;border-color:var(--soft);background:linear-gradient(135deg,var(--green) 50%,var(--red) 50%)}
+/* tekstualni odgovori u jednoj koloni (bez rasporeda 3 + 2 sa rupom); kratki i slova u jednom redu (make_quiz.py) */
+.opts{display:grid;grid-template-columns:1fr;gap:12px;margin-top:20px}
+.opt{position:relative;font:700 19px/1.25 Nunito,sans-serif;color:var(--ink);background:var(--paper);border:2.5px solid var(--ctl);border-radius:14px;padding:14px 16px;min-height:58px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;box-shadow:3px 3px 0 var(--edge);transition:transform .1s,box-shadow .1s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+/* nevidljiv radio preko cele plocice: citac ekrana na dodir oznacava i aktivira celu plocicu */
+.opt input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;pointer-events:none}
+.opts:not(.locked) .opt:hover:not(.sel){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--edge)}
+.opts:not(.locked) .opt:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+.opt:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:3px}
+@supports not selector(:has(*)){.opt:focus-within{outline:3px solid var(--blue);outline-offset:3px}}
+.opts.letters{grid-template-columns:repeat(5,minmax(0,1fr))}
+.opts.letters .opt{justify-content:center;padding:10px 4px}
+.opts.letters .k{width:40px;height:40px;font-size:18px}
+@media(min-width:760px){.opts.short{grid-template-columns:repeat(5,minmax(0,1fr))}.opts.short .opt{justify-content:center;padding:12px 8px;gap:10px}}
+@media(max-width:360px){.opts.letters{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.opt .k{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--ctl);display:grid;place-items:center;font:800 14px Rubik,sans-serif}
+/* izbor: obrub iste debljine + unutrasnji plavi prsten, da nista ispod ne skoci */
+.opt.sel{background:color-mix(in srgb,var(--blue) 18%,var(--paper));border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue),1px 1px 0 var(--blue);transform:translate(2px,2px)}
+.opt.sel .k{background:var(--blue);border-color:var(--blue);color:var(--on)}
+.opts.locked .opt{cursor:default}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#check:disabled{background:var(--paper);color:var(--soft);border-style:dashed;border-color:var(--soft);box-shadow:none;cursor:not-allowed;transform:none}
+.opt.ok{background:var(--greenbg);border-color:var(--green);box-shadow:3px 3px 0 var(--green)}
+.opt.ok .k{background:var(--green);border-color:var(--green);color:var(--on)}
+.opt.bad{background:var(--redbg);border-color:var(--red);box-shadow:3px 3px 0 var(--red)}
+.opt.bad .k{background:var(--red);border-color:var(--red);color:var(--on)}
+.opt.dim{color:var(--soft);border-style:dashed;border-color:color-mix(in srgb,var(--soft) 55%,var(--paper));box-shadow:none}
+.opt.dim .k{border-color:currentColor}
+.opt .mk{position:absolute;top:-11px;right:-11px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 15px/1 Rubik,sans-serif;color:var(--on);border:2.5px solid var(--paper)}
+.opt.ok .mk{background:var(--green)}.opt.bad .mk{background:var(--red)}
+.resume{margin:0 0 16px;padding:10px 16px;border:2.5px solid var(--edge);border-radius:14px;background:color-mix(in srgb,var(--blue) 14%,var(--paper));box-shadow:3px 3px 0 var(--edge);font-weight:700}
+.resume .linkbtn{font-weight:700;color:var(--soft)}
+.resume[hidden]{display:none}
+.linkbtn{font:inherit;font-weight:800;color:var(--ink);background:none;border:0;padding:6px 0;min-height:44px;cursor:pointer;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.linkbtn:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:6px}
+dialog.cf{border:3px solid var(--edge);border-radius:20px;box-shadow:6px 6px 0 var(--edge);background:var(--paper);color:var(--ink);padding:22px;width:min(440px,calc(100vw - 32px));font:17px/1.5 Nunito,system-ui,sans-serif}
+dialog.cf::backdrop{background:rgba(10,8,30,.6)}
+dialog.cf h2{font:800 24px/1.2 Rubik,sans-serif;margin:0 0 8px}
+dialog.cf p{margin:0}
+dialog.cf .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:18px}
+/* dugmad u dijalogu iste sirine; ako ne staju u red, jedno ispod drugog */
+dialog .row .btn{flex:1 1 140px;padding-inline:12px;white-space:nowrap;min-width:max-content}
+/* svetla tema: svetla zavesa (tamna preko zute daje maslinastu/smedju) */
+:root[data-theme=light] dialog::backdrop{background:rgba(255,255,255,.6)}
+.btn.danger{background:var(--red)}
+.btn:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+a.btn{display:inline-block;text-decoration:none;text-align:center}
+.res .acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.res .acts .btn{flex:1 1 220px;max-width:300px}
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.foot.on{margin-top:22px;min-height:52px}
+#foot,#check{scroll-margin:16px}
+.msg:empty{display:none}
+.hint{font:700 15px/1.3 Nunito,system-ui,sans-serif;color:var(--soft)}
+.hint.off{visibility:hidden}
+#nx{margin-left:auto}
+@media(max-width:560px){#nx{flex:1 1 100%}#nx .btn{width:100%}}
+.replink{font:700 15px/1.3 Nunito,system-ui,sans-serif;color:var(--soft);background:none;border:0;padding:8px 2px;min-height:44px;text-align:right;cursor:pointer;display:block;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+/* zastavica ide uz prvi red teksta i kad se tekst prelomi */
+.replink svg{vertical-align:-3px;margin-right:6px}
+.replink:hover{color:var(--ink)}
+.replink:focus-visible,.review .rf:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:8px}
+.review .rf{position:absolute;top:4px;right:4px;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;border-radius:10px;color:var(--soft);cursor:pointer;padding:0}
+.review .rf[hidden]{display:none}
+.review .rf:hover{color:var(--ink);background:var(--grid)}
+.msg{white-space:pre-line;font:800 20px Rubik,sans-serif}
+.msg.ok{color:var(--green)}.msg.bad{color:var(--red)}
+.btn{font:800 18px Rubik,sans-serif;color:var(--on);background:var(--blue);border:2.5px solid var(--edge);border-radius:14px;padding:12px 22px;min-height:50px;cursor:pointer;box-shadow:3px 3px 0 var(--edge)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+.btn:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.btn.ghost{background:var(--paper);color:var(--ink);border-color:var(--ctl)}
+.res{text-align:center}
+.big{font:800 clamp(64px,14vw,110px)/1 Rubik,sans-serif;margin:8px 0}
+.big small{font-size:.4em;color:var(--soft)}
+.res h2{font:800 clamp(26px,4vw,34px)/1.15 Rubik,sans-serif;margin:6px 0 10px}
+.res .stars{justify-content:center;margin:14px 0 20px}
+.res .stars i{width:34px;height:34px}
+.review{text-align:left;margin-top:24px;display:grid;gap:8px}
+.review div{position:relative;white-space:pre-line;background:var(--paper);border:2px solid var(--edge);border-radius:12px;padding:10px 56px 10px 14px;font-size:15px}
+.review b{font-family:Rubik,sans-serif}
+.review .y{color:var(--green)}.review .n{color:var(--red)}
+.review .ra{color:inherit;text-decoration:none;text-decoration-color:color-mix(in srgb,var(--soft) 55%,transparent);text-decoration-thickness:1.5px;text-underline-offset:3px}
+.review .ra:hover,.review .ra:focus-visible{text-decoration-line:underline}
+.review .ra::after{content:'';position:absolute;inset:0;border-radius:10px}
+.review .rf{z-index:1}
+.review div{transition:transform .1s,box-shadow .1s}
+.review div:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--edge)}
+.review .ra:focus-visible{outline:none}
+.review div:has(.ra:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+@supports not selector(:has(*)){.review .ra:focus-visible{outline:3px solid var(--blue);outline-offset:2px}}
+.note{font-size:14px;color:var(--soft);margin-top:20px;font-weight:700}
+.note a{color:var(--ink)}
+.q.long{font-size:clamp(19px,2.6vw,22px);font-weight:600;line-height:1.38}
+h1,.res h2{text-wrap:balance}
+.q:focus,.res h2:focus{outline:none}
+.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.bar b,.opt,.review div{transition:none}}
+:root[data-theme=light]{color-scheme:light}
+.theme{position:absolute;z-index:5;top:calc(14px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));width:46px;height:46px;border-radius:50%;border:2.5px solid var(--ctl);background:var(--paper);color:var(--ink);box-shadow:3px 3px 0 var(--edge);cursor:pointer;display:grid;place-items:center;padding:0}
+.theme:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+.theme:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.theme svg{width:22px;height:22px}
+.theme .sun{display:none}
+:root[data-theme=light] .theme .sun{display:block}
+:root[data-theme=light] .theme .moon{display:none}
+h1{margin-right:56px}
+.crumbs{font-weight:700;font-size:15px;color:var(--soft);margin:0 60px 10px 0}
+.crumbs a{color:var(--ink);text-decoration-thickness:2px;text-underline-offset:3px}
+.crumbs span{margin:0 6px}
+/* telefon: nizi zaglavlje, da kartica i dugmad budu sto vise u ekranu */
+@media(max-width:600px){header{gap:10px;margin-bottom:14px}.crumbs{margin-bottom:6px}.sub{margin-top:2px;font-size:15px;line-height:1.35}#track{gap:2px}}
+</style>
+</head>
+<body>
+<button class="theme" id="theme" type="button" aria-label="Светла тема" aria-pressed="false" title="Светла / тамна тема">
+  <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+  <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+</button>
+<script>
+{const b=document.getElementById('theme'),r=document.documentElement,sync=()=>b.setAttribute('aria-pressed',r.dataset.theme==='light');sync();b.onclick=()=>{const l=r.dataset.theme!=='light';if(l)r.dataset.theme='light';else delete r.dataset.theme;try{localStorage.setItem('theme',l?'light':'dark')}catch(e){}sync()}}
+</script>
+
+<div class="wrap">
+  <main>
+  <header>
+    <div>
+      <nav class="crumbs" aria-label="Путања"><a href="../../">Квизови</a><span aria-hidden="true">›</span><a href="../">6.&nbsp;разред</a><span aria-hidden="true">›</span>2011</nav>
+      <h1>„Мислиша“ 2011</h1>
+      <p class="sub">Математичко такмичење · 6.&nbsp;разред · 25&nbsp;задатака · 100&nbsp;бодова</p>
+    </div>
+    <div class="stars" id="track" role="img" aria-label="Освојене звездице"></div>
+  </header>
+  <p class="resume" id="resume" hidden><span id="resumetxt"></span> <button type="button" class="linkbtn" id="reset">Обриши одговоре и почни поново</button></p>
+  <div class="card" id="card" data-report-inline><p class="q">Учитавам задатке…</p></div>
+  <p class="repbar" data-report-slot></p>
+  </main>
+  <footer><p class="note">Задаци и слике нису моји: преузети су из теста објављеног на <a href="https://zadaci.net/mislisa-takmicenje-zadaci/">zadaci.net</a>, са такмичења „Мислиша“ Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>). Тачни одговори су из њихових званичних табела. Циљ овог сајта је да деци олакша решавање задатака, како не би морала да их читају из старих скенираних PDF докумената. Сајт је некомерцијалан и аутор не полаже права на садржај. <a href="../../napomene/">Напомене о задацима</a>.</p></footer>
+</div>
+
+<script src="../../progress.js"></script>
+<script>
+{
+const card=document.getElementById('card'),track=document.getElementById('track');
+const L='ABCDE';
+const bod=p=>p+'\u00a0'+(p<5?'бода':'бодова');
+// s: 'ok' zlatna, 'bad' netacno (crvena ivica i ✗), '' bez odgovora (samo obris)
+const star=(s)=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="${s==='ok'?'#ffb400':s==='bad'?'var(--redbg)':'none'}" stroke="${s==='ok'?'var(--edge)':s==='bad'?'var(--red)':'var(--starline)'}" stroke-width="${s==='bad'?2:1.6}" stroke-linejoin="round"/>${s==='bad'?'<path d="M9.7 10.7l4.6 4.6M14.3 10.7l-4.6 4.6" stroke="var(--red)" stroke-width="2.4" stroke-linecap="round"/>':''}</svg>`;
+let Q=[],i=0,picks=[],view='q',popAt=-1,navOpen=false,sel=null;
+const TITLE=document.title;
+// Pitanje koje u normalnoj velicini zauzima vise od MAXL redova (na ovom ekranu) dobija manji, laksi font (.q.long).
+// Meri se broj redova, ne broj znakova: na desktopu ista recenica zauzima manje redova nego na telefonu.
+const MAXL=7;
+function fitQ(){
+  const h=view==='q'&&card.querySelector('h2.q');if(!h)return;
+  h.classList.remove('long');
+  if(h.getClientRects().length>MAXL)h.classList.add('long');
+}
+let fitT;window.addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(fitQ,150)});
+if(document.fonts)document.fonts.ready.then(fitQ);
+// Odgovori se cuvaju u localStorage (progress.js); PID je null van stranice kviza.
+const PID=window.Progress?Progress.quizId(location.pathname):null;
+const right=k=>picks[k]!=null&&isOk(Q[k],picks[k]);
+const store=()=>{if(PID)Progress.save(PID,{n:Q.length,picks,ok:Q.filter((q,k)=>right(k)).length,pts:Q.reduce((s,q,k)=>s+(right(k)?q.pts||1:0),0),max:Q.reduce((s,q)=>s+(q.pts||1),0)})};
+const first=()=>Math.max(0,Q.findIndex((q,k)=>picks[k]==null));
+// Potvrda pre brisanja: sigurno dugme je fokusirano, brisanje je crveno.
+const cf=document.createElement('dialog');cf.className='cf';cf.setAttribute('aria-labelledby','cfh');cf.setAttribute('aria-describedby','cfp');
+cf.innerHTML='<h2 id="cfh">Почни поново?</h2><p id="cfp"></p><div class="row"><button type="button" class="btn ghost" id="cfno">Не, настави</button><button type="button" class="btn danger" id="cfyes">Да, обриши</button></div>';
+document.body.appendChild(cf);
+// Uvecana slika: klik bilo gde zatvara; dugme „Затвори“ dobija fokus (tastatura, citac ekrana).
+const zd=document.createElement('dialog');zd.className='zoom';zd.innerHTML='<button type="button" class="zx" aria-label="Затвори"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><img alt="">';zd.onclick=()=>zd.close();document.body.appendChild(zd);
+window.reportCtx=()=>{const t=document.querySelector('h1').textContent;return view==='q'&&Q[i]?{quiz:t,n:i+1,question:Q[i].q}:{quiz:t}};
+const accepted=q=>Array.isArray(q.c)?q.c:[q.c];
+const isOk=(q,k)=>accepted(q).includes(k);
+const FLAG='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function feedback(q,k){
+  const answers=accepted(q);
+  const ok=isOk(q,k);
+  const letters=answers.filter(n=>n!==k).map(n=>L[n]);
+  const list=letters.length>1?letters.slice(0,-1).join(', ')+' и '+letters[letters.length-1]:letters[0];
+  if(!ok)return 'Није тачно.\n'+(letters.length>1?'Тачни одговори су ':'Тачан одговор је ')+list+'.';
+  if(!letters.length)return 'Браво, тачно!';
+  return 'Браво, тачно!\n'+(letters.length===1?'Признаје се и одговор ':'Признају се и одговори ')+list+'.';
+}
+function reviewAnswer(q,pick){
+  const label=k=>q.a[k].trim()===L[k]?L[k]:L[k]+' ('+esc(q.a[k].trim())+')';
+  const answers=accepted(q);
+  const ok=isOk(q,pick);
+  const chosen=pick==null?'Без одговора':'Твој одговор: '+label(pick);
+  if(answers.length===1)return (ok?'':chosen+' · ')+`<b class="y">Тачно: ${label(answers[0])}</b>`;
+  const others=answers.filter(n=>n!==pick).map(label);
+  const title=ok?(others.length===1?'Такође је тачно':'Такође су тачни'):'Тачни одговори';
+  return `${chosen}<br><b class="y">${title}: ${others.join('<br>')}</b>`;
+}
+function drawTrack(){
+  const won=Q.reduce((s,q,k)=>s+(picks[k]!=null&&isOk(q,picks[k])?1:0),0);
+  track.setAttribute('aria-label',`Освојене звездице: ${won} од ${Q.length}`);
+  track.classList.toggle('many',Q.length>18);
+  track.innerHTML=Q.map((q,k)=>{const p=picks[k];const c=p==null?'':(isOk(q,p)?'ok':'bad');return `<i class="${c==='ok'&&k===popAt?'pop':c}">${star(c)}</i>`}).join('')
+    +`<span class="cnt${popAt>=0&&picks[popAt]!=null&&isOk(Q[popAt],picks[popAt])?' pop':''}">${star('ok')}<span>${won} / ${Q.length}</span></span>`;
+}
+const done=()=>Q.reduce((s,q,k)=>s+(picks[k]!=null?1:0),0);
+const nextOpen=()=>{for(let d=1;d<=Q.length;d++){const k=(i+d)%Q.length;if(picks[k]==null)return k}return -1};
+function navHtml(){
+  return `<details class="qnav"${navOpen?' open':''}><summary><span>Иди на задатак</span></summary><nav class="box" aria-label="Задаци"><ol>${Q.map((q,k)=>{const p=picks[k],a=p!=null,ok=a&&isOk(q,p);
+    const st=a?(ok?'урађен, тачно':'урађен, нетачно'):'није урађен';
+    return `<li><button type="button" class="nv${k===i?' cur':''}${a?(ok?' ok':' bad'):''}" data-k="${k}"${a?' disabled':''}${k===i?' aria-current="step"':''} aria-label="Задатак ${k+1}, ${st}">${k+1}${a?`<i aria-hidden="true">${ok?'✓':'✗'}</i>`:''}</button></li>`}).join('')}</ol>
+    <p class="lg" aria-hidden="true"><span><b></b>није урађен</span><span><b class="c"></b>овај задатак</span><span><b class="d"></b>урађен (не може поново)</span></p></nav></details>`;
+}
+function drawNav(){
+  const old=card.querySelector('.qnav');if(!old)return;
+  old.outerHTML=navHtml();
+  card.querySelector('.qnav').ontoggle=e=>{navOpen=e.target.open};
+  card.querySelectorAll('.nv:not(:disabled)').forEach(b=>b.onclick=()=>go(+b.dataset.k));
+}
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function reveal(sel){if(card.getBoundingClientRect().top<0)card.scrollIntoView({block:'start',behavior:reduceMotion?'auto':'smooth'});const h=card.querySelector(sel);if(h)h.focus({preventScroll:true})}
+function go(k){i=k;show();reveal('.q')}
+// #broj u adresi -> indeks zadatka, ili -1 ako ga nema / nije ispravan
+const fromHash=()=>{const n=+location.hash.slice(1);return location.hash.length>1&&Number.isInteger(n)&&n>=1&&n<=Q.length?n-1:-1};
+function show(){
+  view='q';track.hidden=false;document.title=TITLE;
+  history.replaceState(null,'','#'+(i+1));
+  const q=Q[i];
+  card.innerHTML=`<div class="bar" aria-hidden="true"><b style="width:${done()/Q.length*100}%"></b></div>
+  <span class="num">Задатак ${i+1} од ${Q.length} · ${bod(q.pts)}</span><br>
+  <h2 class="q" id="qt" tabindex="-1">${esc(q.q)}</h2>
+  ${q.img?`<button type="button" class="pic" aria-label="Увећај слику"><img src="${q.img}" alt="Слика уз задатак ${i+1}"></button>`:''}
+  <div role="radiogroup" aria-labelledby="qt" class="opts${q.a.every((a,k)=>a.trim()===L[k])?' letters':q.a.every(a=>a.trim().length<=4)?' short':''}">${q.a.map((a,k)=>`<label class="opt" id="o${k}" data-k="${k}"><input type="radio" name="ans" value="${k}"><span class="k">${L[k]}</span>${a.trim()===L[k]?'':`<span>${esc(a.trim())}</span>`}</label>`).join('')}</div>
+  <div class="foot on" id="foot"><span class="msg" id="msg"></span><span class="hint" id="chkhint">Прво изабери одговор</span><span id="nx"><button type="button" class="btn" id="check" disabled aria-describedby="chkhint">Провери</button></span></div>
+  <div class="cardfoot">${navHtml()}<div id="rp"></div></div>`;
+  // Izbor se moze menjati; tek "Провери" upisuje odgovor (pick).
+  sel=null;
+  card.querySelectorAll('.opt input').forEach(r=>r.onchange=()=>choose(+r.value));
+  document.getElementById('check').onclick=()=>{if(sel!=null&&picks[i]==null)pick(sel)};
+  const pc=card.querySelector('.pic');if(pc)pc.onclick=()=>{const im=zd.querySelector('img');im.src=q.img;im.alt=`Слика уз задатак ${i+1}`;zd.setAttribute('aria-label',`Увећана слика уз задатак ${i+1}`);zd.showModal();zd.querySelector('.zx').focus()};
+  drawRep();
+  drawNav();
+  fitQ();
+  if(picks[i]!=null)answered(false);
+}
+// Prijava je samo u kartici (data-report-inline), i pre odgovora. report.js se ucitava sa defer,
+// pa moze stici posle prikaza: tada se ovde dodaje link i otkrivaju zastavice u rezultatu.
+function drawRep(){
+  if(window.openReport)card.querySelectorAll('.rf[hidden]').forEach(b=>b.hidden=false);
+  const rp=document.getElementById('rp');if(!rp||rp.firstChild||!window.openReport)return;
+  rp.innerHTML=`<button type="button" class="replink">${FLAG}Мислиш да је ово грешка? Пријави</button>`;rp.firstChild.onclick=()=>window.openReport();
+}
+document.addEventListener('DOMContentLoaded',drawRep);
+function choose(k,quiet){
+  sel=k;
+  card.querySelectorAll('.opt').forEach(b=>b.classList.toggle('sel',+b.dataset.k===k));
+  const c=document.getElementById('check');c.disabled=false;
+  // uputstvo „Прво изабери одговор“ se skriva bez pomeranja dugmeta
+  c.removeAttribute('aria-describedby');document.getElementById('chkhint').classList.add('off');
+  if(!quiet)c.scrollIntoView({block:'nearest',behavior:reduceMotion?'auto':'smooth'});
+}
+function pick(k){
+  picks[i]=k;popAt=i;
+  store();
+  document.getElementById('resume').hidden=true;
+  answered(true);
+  drawTrack();
+}
+// ✓ / ✗ u plocici, da stanje ne zavisi samo od boje; tekst za citac ekrana.
+const mark=(b,s,t)=>b.insertAdjacentHTML('beforeend',`<span class="mk" aria-hidden="true">${s}</span><span class="sr">, ${t}</span>`);
+function answered(fresh){
+  const q=Q[i],k=picks[i];
+  card.querySelector('.opts').classList.add('locked');
+  card.querySelectorAll('.opt').forEach(b=>{const n=+b.dataset.k,r=b.querySelector('input');r.checked=n===k;r.disabled=true;b.classList.remove('sel');if(isOk(q,n)){b.classList.add('ok');mark(b,'✓',n===k?'твој одговор, тачно':'тачан одговор')}else if(n===k){b.classList.add('bad');mark(b,'✗','твој одговор, није тачно')}else b.classList.add('dim')});
+  const m=document.getElementById('msg');
+  document.getElementById('chkhint').remove();
+  m.textContent=feedback(q,k);
+  m.className=isOk(q,k)?'msg ok':'msg bad';
+  card.querySelector('.bar b').style.width=(done()/Q.length*100)+'%';
+  const nx=nextOpen();
+  document.getElementById('nx').innerHTML=`<button class="btn" id="next" aria-describedby="msg">${nx<0?'Види резултат':(nx<i?`Врати се на задатак ${nx+1}`:nx>i+1?`Следећи задатак (${nx+1})`:'Следећи задатак')+' <span aria-hidden="true">→</span>'}</button>`;
+  document.getElementById('foot').classList.add('on');
+  // Poruka se cita uz fokus na #next (aria-describedby); aria-live bi prekinulo pomeranje fokusa.
+  const nb=document.getElementById('next');nb.onclick=()=>{if(nx<0)result();else go(nx)};if(fresh){nb.focus({preventScroll:true});document.getElementById('foot').scrollIntoView({block:'nearest',behavior:reduceMotion?'auto':'smooth'})}
+  drawNav();
+}
+function result(){
+  // zvezdice su vec u kartici; naslov kartice kaze da je ovo rezultat
+  view='res';track.hidden=true;document.title='Резултат · '+TITLE;
+  history.replaceState(null,'',location.pathname+location.search);
+  const n=picks.filter((p,k)=>isOk(Q[k],p)).length,t=Q.length,P=Q.reduce((s,q,k)=>s+(isOk(q,picks[k])?q.pts:0),0),T=Q.reduce((s,q)=>s+q.pts,0);
+  const h=P===T?'Савршено! Прави си Мислиша!':P>=T*.75?'Одлично мислиш!':P>=T*.5?'Добро је, може и боље!':'Покушај поново, успећеш!';
+  card.innerHTML=`<div class="res">
+    <h2 tabindex="-1">${h}</h2>
+    <div class="big">${P}<small> / ${T}</small></div><p class="sub">бодова · тачно ${n} од ${t} задатака</p>
+    <div class="stars" role="img" aria-label="Освојене звездице: ${n} од ${t}">${Q.map((q,k)=>`<i>${star(isOk(q,picks[k])?'ok':'bad')}</i>`).join('')}</div>
+    <div class="acts"><a class="btn" href="../">Назад на тестове</a><button class="btn ghost" type="button" id="again">Почни поново</button></div>
+    <div class="review">${Q.map((q,k)=>{const ok=isOk(q,picks[k]);return `<div><button type="button" class="rf" data-k="${k}" aria-label="Пријави грешку у задатку ${k+1}" title="Пријави грешку у задатку ${k+1}"${window.openReport?'':' hidden'}>${FLAG}</button><a class="ra" href="#${k+1}"><b class="${ok?'y':'n'}">${k+1}. <span aria-hidden="true">${ok?'✓':'✗'}</span><span class="sr">${ok?'тачно':'нетачно'}</span></b> ${esc(q.q)}</a><br>${reviewAnswer(q,picks[k])}</div>`}).join('')}</div>
+  </div>`;
+  const qt=document.querySelector('h1').textContent;
+  card.querySelectorAll('.rf').forEach(b=>{const k=+b.dataset.k;b.onclick=()=>window.openReport({quiz:qt,n:k+1,question:Q[k].q})});
+  document.getElementById('again').onclick=restart;
+  reveal('h2');
+}
+function restart(){
+  document.getElementById('cfp').textContent=`Обрисаћеш све одговоре (урађено: ${done()} од ${Q.length}). То не може да се врати.`;
+  cf.showModal();document.getElementById('cfno').focus();
+}
+document.getElementById('cfno').onclick=()=>cf.close();
+document.getElementById('cfyes').onclick=()=>{
+  cf.close();
+  if(PID)Progress.clear(PID);
+  document.getElementById('resume').hidden=true;
+  i=0;picks=[];popAt=-1;drawTrack();show();window.scrollTo({top:0});card.querySelector('.q').focus({preventScroll:true});
+};
+document.getElementById('reset').onclick=restart;
+// Drugi tab istog kviza ili povratak iz kesa: ponovo procitaj sacuvano, da se nista ne prepise starim stanjem.
+// Izabran a neproveren odgovor i fokus u kartici ostaju (ako zadatak u medjuvremenu nije uradjen).
+const spot=a=>!a||!card.contains(a)?null:a.id?'#'+a.id:a.matches('.opt input')?`.opt input[value="${a.value}"]`:a.matches('.nv')?`.nv[data-k="${a.dataset.k}"]`:a.matches('.qnav summary')?'.qnav summary':a.matches('.replink')?'.replink':'.q';
+function sync(){
+  if(!Q.length||!PID)return;
+  const was=view==='q'?i:-1,keep=sel,at=spot(document.activeElement);
+  picks=Progress.load(PID,Q.map(q=>q.a.length))||[];popAt=-1;drawTrack();
+  if(view==='res'&&done()===Q.length)return result();
+  if(view==='res')i=first();
+  show();
+  if(i===was&&keep!=null&&picks[i]==null){card.querySelector(`.opt input[value="${keep}"]`).checked=true;choose(keep,true)}
+  if(at){const t=card.querySelector(at);(t&&!t.disabled?t:card.querySelector('.q')).focus({preventScroll:true})}
+}
+window.addEventListener('storage',e=>{if(PID&&(e.key===null||e.key===Progress.key(PID)))sync()});
+window.addEventListener('pageshow',e=>{if(e.persisted)sync()});
+// #broj (stavka u pregledu rezultata, rucno upisan): taj zadatak, fokus na pitanje kao u go().
+// Bez #broja (npr. „nazad“ sa zadatka otvorenog iz pregleda): kao pri ucitavanju, rezultat ako je sve uradjeno.
+window.addEventListener('hashchange',()=>{if(!Q.length)return;let k=fromHash();
+  if(k<0){if(done()===Q.length){if(view!=='res')result();return}k=first()}
+  if(view==='q'&&k===i)return;
+  i=k;show();window.scrollTo({top:0});card.querySelector('.q').focus({preventScroll:true})});
+fetch('data.json').then(r=>r.json()).then(d=>{Q=d;
+  picks=(PID&&Progress.load(PID,Q.map(q=>q.a.length)))||[];
+  if(done())store();
+  drawTrack();
+  // #broj otvara taj zadatak; inace prvi neuradjen, a ako je sve uradjeno, rezultat.
+  const h=fromHash();
+  if(h>=0){i=h;show()}
+  else if(done()===Q.length)result();
+  else{i=first();show()}
+  if(done()&&done()<Q.length){document.getElementById('resumetxt').textContent=`Настављаш где си стао: урађено ${done()} од ${Q.length}. Одговори се памте само на овом уређају.`;document.getElementById('resume').hidden=false}
+}).catch(()=>{card.innerHTML='<p class="q">Задаци нису могли да се учитају. Освежи страницу.</p>'});
+}
+</script>
+<script src="../../report.js" defer></script>
+</body>
+</html>

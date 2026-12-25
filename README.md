@@ -4,9 +4,9 @@ Interaktivne verzije testova za učenike: https://mariajemaria.github.io/kvizovi
 
 ## Izvor sadržaja
 
-**Sadržaj ovih testova nije moj.** Zadaci, odgovori i slike preuzeti su iz zbirke zadataka sa takmičenja „Mislisha“ Matematičkog društva „Arhimedes“ iz Beograda ([arhimedes.rs](https://www.arhimedes.rs/)), za 1–4. razred. U ovom repou je samo drugačiji izgled testova.
+**Sadržaj ovih testova nije moj.** Zadaci, odgovori i slike su sa takmičenja „Mislisha“ Matematičkog društva „Arhimedes“ iz Beograda ([arhimedes.rs](https://www.arhimedes.rs/)): za 1–4. razred iz zbirke zadataka Društva, a za 5–8. razred (2008–2017) iz testova objavljenih na [zadaci.net](https://zadaci.net/mislisa-takmicenje-zadaci/). U ovom repou je samo drugačiji izgled testova.
 
-Tačni odgovori su iz zvaničnih tabela u zbirkama (gde tabele nema, iz rešenja u zbirci).
+Tačni odgovori su iz zvaničnih tabela u zbirkama (gde tabele nema, iz rešenja u zbirci), a za 5–8. razred iz zvaničnih tabela tačnih odgovora koje je Društvo objavilo za svaku godinu na arhimedes.rs.
 
 Sajt je nekomercijalan: autor od njega ništa ne zarađuje (nema reklama ni naplate) i ne polaže nikakva prava na zadatke, rešenja i slike, koja pripadaju Matematičkom društvu „Arhimedes“. Ako nosilac prava želi da se nešto izmeni ili ukloni, dovoljno je da se javi (dugme „Пријави грешку“ na sajtu ili issue u ovom repou) i to će biti urađeno.
 

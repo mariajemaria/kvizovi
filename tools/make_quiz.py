@@ -13,6 +13,8 @@ def rep(s, old, new):
 
 grade = sys.argv[1]
 LET = 'АБВГД' if grade == '1' else 'ABCDE'
+# 5-8. razred: testovi sa zadaci.net (nema zbirke kao za 1-4)
+SRC_58 = 'из теста објављеног на <a href="https://zadaci.net/mislisa-takmicenje-zadaci/">zadaci.net</a>, '
 for year in sys.argv[2:]:
     d = root / f'mislisa-{grade}' / year
     data = json.loads((d / 'data.json').read_text(encoding='utf-8'))
@@ -27,9 +29,9 @@ for year in sys.argv[2:]:
         subtitle += f'\n      <p class="sub">{note}</p>'
     s = rep(s, '<p class="sub">Тест логичког мишљења · 12 питања</p>', subtitle)
     s = rep(s, s[s.index('<p class="note">'):s.index('</p>', s.index('<p class="note">'))+4],
-        '<p class="note">Задаци и слике нису моји: преузети су из збирке задатака са такмичења „Мислиша“ '
+        '<p class="note">Задаци и слике нису моји: преузети су ' + (SRC_58 if int(grade) >= 5 else 'из збирке задатака ') + 'са такмичења „Мислиша“ '
         'Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>). '
-        'Тачни одговори су из њихових званичних табела и решења. Циљ овог сајта је да деци олакша решавање задатака, како не би морала да их читају из старих скенираних PDF докумената. '
+        'Тачни одговори су из њихових званичних табела' + ('' if int(grade) >= 5 else ' и решења') + '. Циљ овог сајта је да деци олакша решавање задатака, како не би морала да их читају из старих скенираних PDF докумената. '
         'Сајт је некомерцијалан и аутор не полаже права на садржај. '
         + (f'<a href="../../napomene/#g{grade}-{year}">Напомене уз овај тест</a>.</p>' if f'{grade}/{year}' in NOTES
            else '<a href="../../napomene/">Напомене о задацима</a>.</p>'))

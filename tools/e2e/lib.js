@@ -20,7 +20,7 @@ const lettersOf = (id) => (id.startsWith('mislisa-1/') ? 'АБВГД' : 'ABCDE')
 // Every quiz in the repo: [{ id: 'mislisa-1/2022', grade: '1', year: '2022', n: 14 }]
 function quizzes() {
   const out = [];
-  for (const g of ['1', '2', '3', '4']) {
+  for (const g of ['1', '2', '3', '4', '5', '6', '7', '8']) {
     const dir = path.join(ROOT, `mislisa-${g}`);
     if (!fs.existsSync(dir)) continue;
     for (const y of fs.readdirSync(dir).sort()) {

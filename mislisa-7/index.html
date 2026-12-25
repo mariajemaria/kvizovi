@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Мислиша · 7.&nbsp;разред</title>
+<link href="../fonts/fonts.css" rel="stylesheet">
+<script>try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
+<style>
+:root{color-scheme:dark;--bg:#1b1840;--paper:#26235a;--grid:#302d6b;--ink:#f3f1ff;--soft:#b9b6e8;--on:#0e0c2a;--red:#ff7a6e;--blue:#7ea2ff;--edge:#0e0c2a;--ctl:#7c78c0}
+:root[data-theme=light]{--bg:#ffd23f;--paper:#ffffff;--grid:#e3ecff;--ink:#1d1b4c;--soft:#4d4b85;--on:#fff;--red:#c8342a;--blue:#2a62f0;--edge:#1d1b4c;--ctl:#1d1b4c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(24px,5vw,56px) max(5vw,16px) 48px}
+h1{font:800 clamp(36px,7vw,56px)/1.05 Rubik,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.sub{margin:0 0 28px;font-weight:700;color:var(--soft)}
+.list{display:grid;gap:16px}
+a.t{display:flex;align-items:center;gap:18px;text-decoration:none;color:var(--ink);background:var(--paper);border:3px solid var(--edge);border-radius:20px;box-shadow:5px 5px 0 var(--edge);padding:20px 22px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;transition:transform .1s,box-shadow .1s}
+a.t:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--edge)}
+a.t:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+.ic{flex:none;width:56px;height:56px;border-radius:14px;background:var(--red);border:2.5px solid var(--edge);display:grid;place-items:center;color:var(--on);font:800 26px Rubik,sans-serif;transform:rotate(-4deg)}
+.t h2{font:800 22px/1.2 Rubik,sans-serif;margin:0}
+.t p{margin:2px 0 0;color:var(--soft);font-weight:700;font-size:15px}
+.gr{font:800 24px/1.2 Rubik,sans-serif;margin:30px 0 14px}
+.gr:first-of-type{margin-top:8px}
+.src{margin-top:28px;font-size:14px;color:var(--soft);font-weight:700}
+.src a{color:var(--ink)}
+.go{margin-left:auto;font:800 26px Rubik,sans-serif;color:var(--blue)}
+:root[data-theme=light]{color-scheme:light}
+.theme{position:absolute;z-index:5;top:calc(14px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));width:46px;height:46px;border-radius:50%;border:2.5px solid var(--ctl);background:var(--paper);color:var(--ink);box-shadow:3px 3px 0 var(--edge);cursor:pointer;display:grid;place-items:center;padding:0}
+.theme:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+.theme:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.theme svg{width:22px;height:22px}
+.theme .sun{display:none}
+:root[data-theme=light] .theme .sun{display:block}
+:root[data-theme=light] .theme .moon{display:none}
+h1{margin-right:56px}
+.crumbs{font-weight:700;font-size:15px;color:var(--soft);margin:0 60px 10px 0}
+.crumbs a{color:var(--ink);text-decoration-thickness:2px;text-underline-offset:3px}
+.crumbs span{margin:0 6px}
+.gr a{color:inherit;text-decoration:none}
+.gr a:hover{text-decoration:underline}
+.notes h2{font:800 26px/1.2 Rubik,system-ui,sans-serif;margin:30px 0 8px}
+.notes h3{font:800 19px/1.3 Rubik,system-ui,sans-serif;margin:20px 0 6px}
+.notes h3 a,.notes li a{color:var(--ink);text-decoration-thickness:2px;text-underline-offset:3px}
+.notes ul{margin:0;padding-left:22px}
+.notes li{margin:6px 0}
+.notes .gen{background:var(--paper);border:3px solid var(--edge);border-radius:18px;box-shadow:4px 4px 0 var(--edge);padding:14px 18px 14px 38px}
+.src a.nl{font-weight:800}
+.notes details{margin:4px 0 0}
+.notes summary{cursor:pointer;font-weight:800;color:var(--soft);width:fit-content}
+.notes summary:hover{color:var(--ink)}
+.notes summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:6px}
+.notes details p{margin:4px 0 0}
+.nw{white-space:nowrap}
+h1,.t h2{text-wrap:balance}
+</style>
+</head>
+<body>
+<button class="theme" id="theme" type="button" aria-label="Светла тема" aria-pressed="false" title="Светла / тамна тема">
+  <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+  <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+</button>
+<script>
+{const b=document.getElementById('theme'),r=document.documentElement,sync=()=>b.setAttribute('aria-pressed',r.dataset.theme==='light');sync();b.onclick=()=>{const l=r.dataset.theme!=='light';if(l)r.dataset.theme='light';else delete r.dataset.theme;try{localStorage.setItem('theme',l?'light':'dark')}catch(e){}sync()}}
+</script>
+<main class="wrap">
+  <nav class="crumbs" aria-label="Путања"><a href="../">Квизови</a><span aria-hidden="true">›</span>7.&nbsp;разред</nav>
+  <h1>„Мислиша“&nbsp;· 7.&nbsp;разред</h1>
+  <p class="sub">Изабери годину.</p>
+  <div class="list">
+    <a class="t" href="2017/" data-quiz="mislisa-7/2017" data-n="25">
+      <span class="ic" aria-hidden="true">17</span>
+      <div><h2>„Мислиша“&nbsp;2017</h2><p>Математичко такмичење · 25&nbsp;задатака</p></div>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+    <a class="t" href="2016/" data-quiz="mislisa-7/2016" data-n="25">
+      <span class="ic" aria-hidden="true">16</span>
+      <div><h2>„Мислиша“&nbsp;2016</h2><p>Математичко такмичење · 25&nbsp;задатака</p></div>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+    <a class="t" href="2015/" data-quiz="mislisa-7/2015" data-n="25">
+      <span class="ic" aria-hidden="true">15</span>
+      <div><h2>„Мислиша“&nbsp;2015</h2><p>Математичко такмичење · 25&nbsp;задатака</p></div>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+    <a class="t" href="2014/" data-quiz="mislisa-7/2014" data-n="25">
+      <span class="ic" aria-hidden="true">14</span>
+      <div><h2>„Мислиша“&nbsp;2014</h2><p>Математичко такмичење · 25&nbsp;задатака</p></div>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+    <a class="t" href="2013/" data-quiz="mislisa-7/2013" data-n="25">
+      <span class="ic" aria-hidden="true">13</span>
+      <div><h2>„Мислиша“&nbsp;2013</h2><p>Математичко такмичење · 25&nbsp;задатака</p></div>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+    <a class="t" href="2012/" data-quiz="mislisa-7/2012" data-n="25">
+      <span class="ic" aria-hidden="true">12</span>
+      <div><h2>„Мислиша“&nbsp;2012</h2><p>Математичко такмичење · 25&nbsp;задатака</p></div>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+    <a class="t" href="2011/" data-quiz="mislisa-7/2011" data-n="25">
+      <span class="ic" aria-hidden="true">11</span>
+      <div><h2>„Мислиша“&nbsp;2011</h2><p>Математичко такмичење · 25&nbsp;задатака</p></div>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+    <a class="t" href="2010/" data-quiz="mislisa-7/2010" data-n="25">
+      <span class="ic" aria-hidden="true">10</span>
+      <div><h2>„Мислиша“&nbsp;2010</h2><p>Математичко такмичење · 25&nbsp;задатака</p></div>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+    <a class="t" href="2009/" data-quiz="mislisa-7/2009" data-n="25">
+      <span class="ic" aria-hidden="true">09</span>
+      <div><h2>„Мислиша“&nbsp;2009</h2><p>Математичко такмичење · 25&nbsp;задатака</p></div>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+  </div>
+  <p class="src">Садржај тестова није мој. Задаци су са такмичења „Мислиша“ Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>): за 1–4. разред из збирке Друштва, а за 5–8. разред из тестова објављених на <a href="https://zadaci.net/mislisa-takmicenje-zadaci/">zadaci.net</a>, уз званичне табеле тачних одговора. Циљ овог сајта је да деци олакша решавање задатака, како не би морала да их читају из старих скенираних PDF докумената. Сајт је некомерцијалан: аутор од њега ништа не зарађује (нема реклама ни наплате) и не полаже никаква права на задатке, решења и слике. Ако носилац права жели да се нешто измени или уклони, довољно је да се јави преко дугмета „Пријави грешку“.</p>
+  <p class="src"><a class="nl" href="../napomene/">Напомене о задацима</a>: шта је и зашто урађено другачије него у збирци.</p>
+  <p class="repbar" data-report-slot></p>
+</main>
+<script src="../progress.js" defer></script>
+<script src="../report.js" defer></script>
+</body>
+</html>
