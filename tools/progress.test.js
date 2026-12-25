@@ -89,14 +89,14 @@ test('summary is null when nothing is answered', () => {
   assert.strictEqual(P.summary(ID, 3), null);
 });
 
-test('quizLine for a started quiz shows how many tasks are done', () => {
-  assert.deepStrictEqual(P.quizLine({ done: 5, ok: 2, pts: 9, max: 55 }, 14), { done: false, tag: 'Настави', text: 'урађено 5 од 14 задатака' });
-  assert.strictEqual(P.quizLine({ done: 5, ok: 2, pts: 9, max: 55 }, 21).text, 'урађено 5 од 21 задатка');
+test('quizLine for a started quiz shows how many tasks are done (number phrase kept on one line)', () => {
+  assert.deepStrictEqual(P.quizLine({ done: 5, ok: 2, pts: 9, max: 55 }, 14), { done: false, tag: 'Настави', text: 'урађено <span class="nw">5 од 14 задатака</span>' });
+  assert.strictEqual(P.quizLine({ done: 5, ok: 2, pts: 9, max: 55 }, 21).text, 'урађено <span class="nw">5 од 21 задатка</span>');
 });
 
 test('quizLine for a finished quiz shows points like the result screen', () => {
-  assert.deepStrictEqual(P.quizLine({ done: 14, ok: 9, pts: 32, max: 55 }, 14), { done: true, tag: 'Завршен', text: '32 од 55 бодова' });
-  assert.strictEqual(P.quizLine({ done: 14, ok: 9, pts: 32, max: 52 }, 14).text, '32 од 52 бода');
+  assert.deepStrictEqual(P.quizLine({ done: 14, ok: 9, pts: 32, max: 55 }, 14), { done: true, tag: 'Завршен', text: '<span class="nw">32 од 55 бодова</span>' });
+  assert.strictEqual(P.quizLine({ done: 14, ok: 9, pts: 32, max: 52 }, 14).text, '<span class="nw">32 од 52 бода</span>');
 });
 
 test('gradeLine counts started and finished quizzes', () => {
@@ -104,15 +104,15 @@ test('gradeLine counts started and finished quizzes', () => {
   const items = [2024, 2023, 2022, 2021, 2020, 2019].map((y) => ({ id: 'mislisa-1/' + y, n: 3 }));
   P.save('mislisa-1/2024', rec([0, 1, 2], 2));
   P.save('mislisa-1/2022', rec([1], 1));
-  assert.strictEqual(P.gradeLine(items), 'Започето 2 од 6 тестова · завршено 1');
+  assert.strictEqual(P.gradeLine(items), 'Започето <span class="nw">2 од 6 тестова</span> · завршено 1');
 });
 
 test('gradeLine leaves out finished when none is finished', () => {
   reset();
   P.save('mislisa-1/2024', rec([0], 1));
-  assert.strictEqual(P.gradeLine([{ id: 'mislisa-1/2024', n: 3 }]), 'Започето 1 од 1 теста');
+  assert.strictEqual(P.gradeLine([{ id: 'mislisa-1/2024', n: 3 }]), 'Започето <span class="nw">1 од 1 теста</span>');
   const three = [2024, 2023, 2022].map((y) => ({ id: 'mislisa-1/' + y, n: 3 }));
-  assert.strictEqual(P.gradeLine(three), 'Започето 1 од 3 теста');
+  assert.strictEqual(P.gradeLine(three), 'Започето <span class="nw">1 од 3 теста</span>');
 });
 
 test('gradeLine is empty when nothing is started', () => {
@@ -148,7 +148,7 @@ test('fill marks a started quiz card with Настави', () => {
   assert.strictEqual(started.div.children.length, 1);
   const p = started.div.children[0];
   assert.strictEqual(p.className, 'prog');
-  assert.strictEqual(p.innerHTML, '<span class="tag">Настави</span> урађено 3 од 14 задатака');
+  assert.strictEqual(p.innerHTML, '<span class="tag">Настави</span> урађено <span class="nw">3 од 14 задатака</span>');
   assert.strictEqual(fresh.div.children.length, 0);
 });
 
@@ -157,7 +157,7 @@ test('fill marks a finished quiz card with Завршен and points', () => {
   P.save('mislisa-1/2022', rec([0, 1, 2], 2, 3, 7, 12));
   const card = fakeCard({ quiz: 'mislisa-1/2022', n: '3' });
   P.fill(fakeRoot([card]));
-  assert.strictEqual(card.div.children[0].innerHTML, '<span class="tag done"><span aria-hidden="true">✓ </span>Завршен</span> 7 од 12 бодова');
+  assert.strictEqual(card.div.children[0].innerHTML, '<span class="tag done"><span aria-hidden="true">✓ </span>Завршен</span> <span class="nw">7 од 12 бодова</span>');
 });
 
 test('fill adds the grade line to a grade card', () => {
@@ -166,7 +166,7 @@ test('fill adds the grade line to a grade card', () => {
   const grade = fakeCard({ quizzes: 'mislisa-1/2022:14 mislisa-1/2021:15' });
   const empty = fakeCard({ quizzes: 'mislisa-2/2022:15' });
   P.fill(fakeRoot([grade, empty]));
-  assert.strictEqual(grade.div.children[0].innerHTML, 'Започето 1 од 2 теста');
+  assert.strictEqual(grade.div.children[0].innerHTML, 'Започето <span class="nw">1 од 2 теста</span>');
   assert.strictEqual(empty.div.children.length, 0);
 });
 

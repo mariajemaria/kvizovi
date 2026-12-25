@@ -39,7 +39,7 @@ def card(g, year, n, prefix):
     summary, _ = quiz_info(g, year, n, with_grade=False)
     return (f'    <a class="t" href="{prefix}{year}/" data-quiz="mislisa-{g}/{year}" data-n="{n}">\n'
             f'      <span class="ic" aria-hidden="true">{year[2:]}</span>\n'
-            f'      <div><h2>„Мислиша“ {year}</h2><p>{summary}</p></div>\n'
+            f'      <div><h2>„Мислиша“&nbsp;{year}</h2><p>{summary}</p></div>\n'
             f'      <span class="go" aria-hidden="true">→</span>\n'
             f'    </a>\n')
 
@@ -50,6 +50,8 @@ NOTES_CSS = ('.notes h2{font:800 26px/1.2 Rubik,system-ui,sans-serif;margin:30px
              '.notes ul{margin:0;padding-left:22px}\n.notes li{margin:6px 0}\n'
              '.notes .gen{background:var(--paper);border:3px solid var(--edge);border-radius:18px;box-shadow:4px 4px 0 var(--edge);padding:14px 18px 14px 38px}\n'
              '.src a.nl{font-weight:800}\n')
+# prelamanje: godina ne ostaje sama u redu, raspon godina u jednom komadu, naslovi uravnotezeni
+WRAP_CSS = '.nw{white-space:nowrap}\nh1,.t h2{text-wrap:balance}\n'
 SPOILER_CSS = ('.notes details{margin:4px 0 0}\n'
                '.notes summary{cursor:pointer;font-weight:800;color:var(--soft);width:fit-content}\n'
                '.notes summary:hover{color:var(--ink)}\n'
@@ -64,6 +66,8 @@ def write(path, title, body, up, notes_link=True):
         h = h.replace('</style>', NOTES_CSS + '</style>', 1)
     if '.notes details{' not in h:
         h = h.replace('</style>', SPOILER_CSS + '</style>', 1)
+    if '.nw{' not in h:
+        h = h.replace('</style>', WRAP_CSS + '</style>', 1)
     link = f'\n  <p class="src"><a class="nl" href="{up}napomene/">Напомене о задацима</a>: шта је и зашто урађено другачије него у збирци.</p>' if notes_link else ''
     path.write_text(h + '<main class="wrap">\n' + body + '  ' + SRC + link + '\n  <p class="repbar" data-report-slot></p>\n</main>\n' + f'<script src="{up}progress.js" defer></script>\n<script src="{up}report.js" defer></script>\n' + '</body>\n</html>\n', encoding='utf-8')
 
@@ -81,7 +85,7 @@ for g, G in GRADES.items():
     ids = ' '.join(f'mislisa-{g}/{y}:{n}' for y, n in qs)
     body += (f'    <a class="t" href="mislisa-{g}/" data-quizzes="{ids}">\n'
              f'      <span class="ic" aria-hidden="true">{g}.</span>\n'
-             f'      <div><h2>„Мислиша“&nbsp;· {G["name"]}</h2><p>{cnt}&nbsp;{word} · {span}</p></div>\n'
+             f'      <div><h2>„Мислиша“&nbsp;· {G["name"]}</h2><p>{cnt}&nbsp;{word} · <span class="nw">{span}</span></p></div>\n'
              f'      <span class="go" aria-hidden="true">→</span>\n'
              f'    </a>\n')
 body += '  </div>\n'
