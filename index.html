@@ -21,6 +21,8 @@ a.t:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
 .ic{flex:none;width:56px;height:56px;border-radius:14px;background:var(--red);border:2.5px solid var(--edge);display:grid;place-items:center;color:#fff;font:800 26px Rubik,sans-serif;transform:rotate(-4deg)}
 .t h2{font:800 22px/1.2 Rubik,sans-serif;margin:0}
 .t p{margin:2px 0 0;color:var(--soft);font-weight:700;font-size:15px}
+.gr{font:800 24px/1.2 Rubik,sans-serif;margin:30px 0 14px}
+.gr:first-of-type{margin-top:8px}
 .src{margin-top:28px;font-size:14px;color:var(--soft);font-weight:700}
 .src a{color:var(--ink)}
 .go{margin-left:auto;font:800 26px Rubik,sans-serif;color:var(--blue)}
@@ -46,23 +48,27 @@ document.getElementById('theme').onclick=()=>{const r=document.documentElement,l
 <div class="wrap">
   <h1>Квизови</h1>
   <p class="sub">Тестови за ученике. Изабери један и почни.</p>
+  <h2 class="gr" id="mislisa-1">1. разред</h2>
   <div class="list">
-    <a class="t" href="mislisa/">
+    <a class="t" href="mislisa-1/2021/">
       <span class="ic">?</span>
       <span><h2>„Мислиша“ за прваке</h2><p>Логичко мишљење · 1. разред · 12 питања</p></span>
       <span class="go">→</span>
     </a>
-    <a class="t" href="mislisa-3-2024/">
+  </div>
+  <h2 class="gr" id="mislisa-3">3. разред</h2>
+  <div class="list">
+    <a class="t" href="mislisa-3/2024/">
       <span class="ic">24</span>
       <span><h2>„Мислиша“ 2024</h2><p>Математичко такмичење · 3. разред · 25 задатака</p></span>
       <span class="go">→</span>
     </a>
-    <a class="t" href="mislisa-3-2023/">
+    <a class="t" href="mislisa-3/2023/">
       <span class="ic">23</span>
       <span><h2>„Мислиша“ 2023</h2><p>Математичко такмичење · 3. разред · 25 задатака</p></span>
       <span class="go">→</span>
     </a>
-    <a class="t" href="mislisa-3-2022/">
+    <a class="t" href="mislisa-3/2022/">
       <span class="ic">22</span>
       <span><h2>„Мислиша“ 2022</h2><p>Математичко такмичење · 3. разред · 25 задатака</p></span>
       <span class="go">→</span>

@@ -1,16 +1,16 @@
-"""Pravi stranicu kviza mislisa-3-<godina>/index.html od sablona mislisa/index.html.
+"""Pravi stranicu kviza mislisa-3/<godina>/index.html od sablona mislisa-1/2021/index.html.
 Upotreba: python3 tools/make_mislisa3.py 2022 2023 2024
 Svaki folder mora vec da ima data.json (i img/ ako ima slika)."""
 import json, sys, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
-base = (root / 'mislisa' / 'index.html').read_text(encoding='utf-8')
+base = (root / 'mislisa-1' / '2021' / 'index.html').read_text(encoding='utf-8')
 
 def rep(s, old, new):
     assert old in s, old[:60]
     return s.replace(old, new, 1)
 
 for year in sys.argv[1:]:
-    d = root / f'mislisa-3-{year}'
+    d = root / 'mislisa-3' / year
     n = len(json.loads((d / 'data.json').read_text(encoding='utf-8')))
     s = base
     s = rep(s, '<title>Мислиша за прваке</title>', f'<title>Мислиша {year}, 3. разред</title>')
@@ -33,4 +33,4 @@ for year in sys.argv[1:]:
     s = rep(s, '<div class="opts">${q.a.map(', '<div class="opts${q.a.every((a,k)=>a.trim()===L[k])?\' letters\':\'\'}">${q.a.map(')
     s = rep(s, '.opt .k{', '.opts.letters{grid-template-columns:repeat(5,minmax(0,1fr))}\n.opts.letters .opt{justify-content:center;padding:10px 4px}\n.opts.letters .k{width:40px;height:40px;font-size:18px}\n.opt .k{')
     (d / 'index.html').write_text(s, encoding='utf-8')
-    print('ok', d.name, n)
+    print('ok', d.relative_to(root), n)
