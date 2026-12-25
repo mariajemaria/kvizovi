@@ -1,0 +1,14 @@
+{
+  "name": "kvizovi",
+  "private": true,
+  "description": "Static quiz site; this file only holds the test tools (no build).",
+  "scripts": {
+    "test": "node --test tools/*.test.js && node tools/e2e/run.js",
+    "test:e2e": "node tools/e2e/run.js",
+    "test:full": "node tools/e2e/run.js --full"
+  },
+  "devDependencies": {
+    "axe-core": "4.10.2",
+    "playwright-core": "1.49.1"
+  }
+}
