@@ -60,9 +60,41 @@
     return started ? `★ ${ok} тачно од ${total} · започето ${started} од ${items.length} ${testa(items.length)}` : '';
   };
 
-  const fill = () => {};
+  // Red napretka u kartici: zvezdica je ukras (citac ekrana cita samo tekst).
+  const setLine = (card, line) => {
+    const div = card.querySelector('div');
+    const old = card.querySelector('.prog');
+    if (old) div.removeChild(old);
+    if (!line) return;
+    const p = document.createElement('p');
+    p.className = 'prog';
+    p.innerHTML = '<span aria-hidden="true">★</span>' + line.slice(1);
+    div.appendChild(p);
+  };
+
+  // Kartice kviza: data-quiz="mislisa-1/2022" data-n="14".
+  // Kartice razreda: data-quizzes="mislisa-1/2024:15 mislisa-1/2023:15 ...".
+  const fill = (root) => {
+    root.querySelectorAll('[data-quiz]').forEach((card) => {
+      const n = +card.dataset.n, s = summary(card.dataset.quiz, n);
+      setLine(card, s ? quizLine(s, n) : '');
+    });
+    root.querySelectorAll('[data-quizzes]').forEach((card) => {
+      const items = card.dataset.quizzes.trim().split(/\s+/).map((x) => { const [id, n] = x.split(':'); return { id, n: +n }; });
+      setLine(card, gradeLine(items));
+    });
+  };
 
   const Progress = { quizId, load, save, clear, summary, quizLine, gradeLine, fill };
-  if (typeof window !== 'undefined') window.Progress = Progress;
   if (typeof module !== 'undefined') module.exports = Progress;
+  if (typeof window === 'undefined') return;
+  window.Progress = Progress;
+
+  const st = document.createElement('style');
+  st.textContent = '.t p.prog{color:var(--ink)}.t p.prog span{color:#ffb400;-webkit-text-stroke:1px var(--edge)}';
+  document.head.appendChild(st);
+  const run = () => fill(document);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  // Povratak dugmetom „nazad“ iz kviza vraca stranicu iz kesa: osvezi redove.
+  window.addEventListener('pageshow', (e) => { if (e.persisted) run(); });
 })();

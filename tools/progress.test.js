@@ -106,3 +106,46 @@ test('blocked storage does not break anything', () => {
   assert.strictEqual(P.gradeLine([{ id: ID, n: 3 }]), '');
   broken = false;
 });
+
+// Mali lazni DOM za fill: kartica (<a> sa data atributima) sa jednim <div> unutra.
+const fakeCard = (dataset) => {
+  const div = { children: [], appendChild(c) { this.children.push(c); c.parent = this; return c; }, removeChild(c) { this.children = this.children.filter((x) => x !== c); } };
+  return { dataset, div, querySelector: (sel) => (sel === 'div' ? div : sel === '.prog' ? div.children.find((c) => c.className === 'prog') || null : null) };
+};
+const fakeRoot = (cards) => ({ querySelectorAll: (sel) => cards.filter((c) => (sel === '[data-quiz]' ? 'quiz' in c.dataset : sel === '[data-quizzes]' ? 'quizzes' in c.dataset : false)) });
+globalThis.document = { createElement: (tag) => ({ tag, className: '', innerHTML: '' }) };
+
+test('fill adds a progress line to a started quiz card only', () => {
+  reset();
+  P.save('mislisa-1/2022', 14, [0, 1, null, 2], 2);
+  const started = fakeCard({ quiz: 'mislisa-1/2022', n: '14' });
+  const fresh = fakeCard({ quiz: 'mislisa-1/2021', n: '15' });
+  P.fill(fakeRoot([started, fresh]));
+  assert.strictEqual(started.div.children.length, 1);
+  assert.strictEqual(started.div.children[0].className, 'prog');
+  assert.match(started.div.children[0].innerHTML, /2 тачно · урађено 3\/14/);
+  assert.match(started.div.children[0].innerHTML, /aria-hidden="true"/);
+  assert.strictEqual(fresh.div.children.length, 0);
+});
+
+test('fill adds the grade total to a grade card', () => {
+  reset();
+  P.save('mislisa-1/2022', 14, [0, 1], 1);
+  const grade = fakeCard({ quizzes: 'mislisa-1/2022:14 mislisa-1/2021:15' });
+  const empty = fakeCard({ quizzes: 'mislisa-2/2022:15' });
+  P.fill(fakeRoot([grade, empty]));
+  assert.match(grade.div.children[0].innerHTML, /1 тачно од 29 · започето 1 од 2 теста/);
+  assert.strictEqual(empty.div.children.length, 0);
+});
+
+test('fill run again replaces the old line and removes it after a reset', () => {
+  reset();
+  P.save('mislisa-1/2022', 14, [0], 1);
+  const card = fakeCard({ quiz: 'mislisa-1/2022', n: '14' });
+  const root = fakeRoot([card]);
+  P.fill(root); P.fill(root);
+  assert.strictEqual(card.div.children.length, 1);
+  P.clear('mislisa-1/2022');
+  P.fill(root);
+  assert.strictEqual(card.div.children.length, 0);
+});

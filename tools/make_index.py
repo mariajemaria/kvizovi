@@ -36,7 +36,7 @@ def quizzes(g):
 
 def card(g, year, n, prefix):
     summary, _ = quiz_info(g, year, n)
-    return (f'    <a class="t" href="{prefix}{year}/">\n'
+    return (f'    <a class="t" href="{prefix}{year}/" data-quiz="mislisa-{g}/{year}" data-n="{n}">\n'
             f'      <span class="ic">{year[2:]}</span>\n'
             f'      <div><h2>„Мислиша“ {year}</h2><p>{summary}</p></div>\n'
             f'      <span class="go">→</span>\n'
@@ -64,7 +64,7 @@ def write(path, title, body, up, notes_link=True):
     if '.notes details{' not in h:
         h = h.replace('</style>', SPOILER_CSS + '</style>', 1)
     link = f'\n  <p class="src"><a class="nl" href="{up}napomene/">Напомене о задацима</a>: шта је и зашто урађено другачије него у збирци.</p>' if notes_link else ''
-    path.write_text(h + '<div class="wrap">\n' + body + '  ' + SRC + link + '\n  <p class="repbar" data-report-slot></p>\n</div>\n' + f'<script src="{up}report.js" defer></script>\n' + '</body>\n</html>\n', encoding='utf-8')
+    path.write_text(h + '<div class="wrap">\n' + body + '  ' + SRC + link + '\n  <p class="repbar" data-report-slot></p>\n</div>\n' + f'<script src="{up}progress.js" defer></script>\n<script src="{up}report.js" defer></script>\n' + '</body>\n</html>\n', encoding='utf-8')
 
 
 # root: one card per grade, linking to the grade page
@@ -77,7 +77,8 @@ for g, G in GRADES.items():
     span = ys[0] if len(ys) == 1 else f'{ys[0]}–{ys[-1]}'
     cnt = len(qs)
     word = 'тест' if cnt % 10 == 1 and cnt % 100 != 11 else ('теста' if cnt % 10 in (2, 3, 4) and cnt % 100 not in (12, 13, 14) else 'тестова')
-    body += (f'    <a class="t" href="mislisa-{g}/">\n'
+    ids = ' '.join(f'mislisa-{g}/{y}:{n}' for y, n in qs)
+    body += (f'    <a class="t" href="mislisa-{g}/" data-quizzes="{ids}">\n'
              f'      <span class="ic">{g}.</span>\n'
              f'      <div><h2>„Мислиша“ · {G["name"]}</h2><p>{cnt} {word} · {span}</p></div>\n'
              f'      <span class="go">→</span>\n'

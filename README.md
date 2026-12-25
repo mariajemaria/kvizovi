@@ -26,3 +26,9 @@ Sve odluke gde sajt odstupa od zbirke (izostavljeni zadaci, više tačnih odgovo
 ## Prijava grešaka
 
 Dugme „Пријави грешку“ šalje prijavu Cloudflare Workeru (`report-worker/`), koji otvara issue sa oznakom `prijava`. Adresa Workera se upisuje u `ENDPOINT` u `report.js`.
+
+## Napredak
+
+Odgovori se čuvaju samo u browseru (`localStorage`), po kvizu, pod ključem `kvizovi:mislisa-<razred>/<godina>` (`{n, picks, ok}`). Sve je u `progress.js`: kviz upisuje i briše („Почни испочетка“, „Уради тест поново“), a spiskovi popunjavaju kartice sa `data-quiz` / `data-quizzes` (to upisuje `make_index.py`). Ako se promeni broj zadataka u kvizu, sačuvani odgovori tog kviza se odbacuju.
+
+Testovi: `node --test tools/*.test.js`
