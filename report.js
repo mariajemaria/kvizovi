@@ -13,7 +13,8 @@ dialog.rep{border:3px solid var(--edge);border-radius:20px;box-shadow:6px 6px 0 
 dialog.rep::backdrop{background:rgba(10,8,30,.6)}
 dialog.rep h2{font:800 24px/1.2 Rubik,sans-serif;margin:0 0 10px}
 dialog.rep .ctx{font-size:14px;color:var(--soft);font-weight:700;margin:0 0 12px;max-height:5.5em;overflow:auto}
-dialog.rep label{display:block;font-weight:800;margin-bottom:6px}
+dialog.rep label{display:block;font-weight:800;margin:12px 0 6px}
+dialog.rep select{width:100%;font:700 16px Nunito,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--edge);border-radius:12px;padding:10px;min-height:44px}
 dialog.rep textarea{width:100%;min-height:120px;font:16px/1.4 Nunito,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--edge);border-radius:12px;padding:10px;resize:vertical}
 dialog.rep .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 dialog.rep .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:14px}
@@ -29,8 +30,15 @@ dialog.rep button:disabled{opacity:.6;cursor:default}`;
   dlg.innerHTML = `<form method="dialog" novalidate>
     <h2>Пријави грешку</h2>
     <p class="ctx" id="repctx"></p>
+    <label for="repcat">Врста проблема *</label>
+    <select id="repcat" required>
+      <option value="" selected disabled>Изабери…</option>
+      <option value="text">Проблем у тексту</option>
+      <option value="image">Проблем на слици</option>
+      <option value="answers">Проблем у одговорима</option>
+    </select>
     <label for="repdesc">Опиши проблем *</label>
-    <textarea id="repdesc" required minlength="5" maxlength="2000" placeholder="Нпр. тачан одговор није добар, слика се не види, грешка у тексту…"></textarea>
+    <textarea id="repdesc" required minlength="5" maxlength="2000" placeholder="Детаљно и јасно објасни шта је тачно погрешно (нпр. која реч, који број или који одговор и зашто)."></textarea>
     <div class="hp" aria-hidden="true"><input id="repweb" tabindex="-1" autocomplete="off"></div>
     <p class="out" id="repout" aria-live="polite"></p>
     <div class="row"><button type="button" class="cancel" id="repcancel">Одустани</button><button type="submit" class="send" id="repsend">Пошаљи</button></div>
@@ -42,21 +50,23 @@ dialog.rep button:disabled{opacity:.6;cursor:default}`;
   const open = () => {
     ctx = (window.reportCtx && window.reportCtx()) || { quiz: document.title };
     $('repctx').textContent = ctx.n ? `${ctx.quiz} · задатак ${ctx.n}: ${ctx.question || ''}` : (ctx.quiz || document.title);
-    $('repdesc').value = ''; $('repout').textContent = ''; $('repout').className = 'out';
+    $('repdesc').value = ''; $('repcat').value = ''; $('repout').textContent = ''; $('repout').className = 'out';
     $('repsend').disabled = false; $('repsend').hidden = false; $('repcancel').textContent = 'Одустани';
-    dlg.showModal(); $('repdesc').focus();
+    dlg.showModal(); $('repcat').focus();
   };
   $('repcancel').onclick = () => dlg.close();
   dlg.querySelector('form').onsubmit = async (e) => {
     e.preventDefault();
     const description = $('repdesc').value.trim();
+    const category = $('repcat').value;
     const out = $('repout');
+    if (!category) { out.textContent = 'Изабери врсту проблема.'; out.className = 'out bad'; $('repcat').focus(); return; }
     if (description.length < 5) { out.textContent = 'Опиши проблем (бар неколико речи).'; out.className = 'out bad'; $('repdesc').focus(); return; }
     $('repsend').disabled = true; out.textContent = 'Шаљем…'; out.className = 'out';
     try {
       const r = await fetch(ENDPOINT, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: location.href, quiz: ctx.quiz || document.title, n: ctx.n || null, question: ctx.question || '', description, website: $('repweb').value }),
+        body: JSON.stringify({ url: location.href, quiz: ctx.quiz || document.title, n: ctx.n || null, question: ctx.question || '', category, description, website: $('repweb').value }),
       });
       if (r.status === 429) throw new Error('rate');
       if (!r.ok) throw new Error('http');

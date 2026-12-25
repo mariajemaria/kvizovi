@@ -1,7 +1,7 @@
 """Pravi stranicu kviza mislisa-<razred>/<godina>/index.html od sablona mislisa-1/2021/index.html.
 Upotreba: python3 tools/make_quiz.py <razred> <godina> [<godina> ...]   npr. python3 tools/make_quiz.py 3 2022 2023
 Svaki folder mora vec da ima data.json (i img/ ako ima slika)."""
-import json, sys, pathlib
+import json, sys, pathlib, re
 root = pathlib.Path(__file__).resolve().parent.parent
 base = (root / 'mislisa-1' / '2021' / 'index.html').read_text(encoding='utf-8')
 
@@ -36,5 +36,10 @@ for year in sys.argv[2:]:
     s = rep(s, 'Тачно: ${esc(q.a[q.c].trim())}', 'Тачно: ${L[q.c]}${q.a[q.c].trim()===L[q.c]?\'\':\' (\'+esc(q.a[q.c].trim())+\')\'}')
     s = rep(s, '<div class="opts">${q.a.map(', '<div class="opts${q.a.every((a,k)=>a.trim()===L[k])?\' letters\':\'\'}">${q.a.map(')
     s = rep(s, '.opt .k{', '.opts.letters{grid-template-columns:repeat(5,minmax(0,1fr))}\n.opts.letters .opt{justify-content:center;padding:10px 4px}\n.opts.letters .k{width:40px;height:40px;font-size:18px}\n.opt .k{')
+    # Support several accepted answers: "c" may be a list of indices.
+    s = re.sub(r'\b(picks\[k\]|[pnk])===(q|Q\[k\])\.c\b', r'isOk(\2,\1)', s)
+    s = s.replace('L[q.c]', 'L[cc(q)]').replace('q.a[q.c]', 'q.a[cc(q)]')
+    assert '===q.c' not in s and '[q.c]' not in s, 'unconverted q.c'
+    s = rep(s, "const esc=", "const isOk=(q,k)=>Array.isArray(q.c)?q.c.includes(k):k===q.c,cc=q=>Array.isArray(q.c)?q.c[0]:q.c;\nconst esc=")
     (d / 'index.html').write_text(s, encoding='utf-8')
     print('ok', d.relative_to(root), n)

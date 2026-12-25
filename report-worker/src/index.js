@@ -37,13 +37,17 @@ export default {
     const url = u.origin + u.pathname;
     if (!url.startsWith(env.SITE_PREFIX) || !/^[A-Za-z0-9\/_.-]*$/.test(u.pathname)) return json({ error: 'url' }, 400, cors);
 
+    const CATS = { text: 'Проблем у тексту', image: 'Проблем на слици', answers: 'Проблем у одговорима' };
+    const category = CATS[b.category];
+    if (!category) return json({ error: 'category' }, 400, cors);
     const quiz = clip(b.quiz, 100);
     const n = Number.isInteger(b.n) && b.n > 0 && b.n < 100 ? b.n : null;
     const question = clip(b.question, 1500);
 
-    const title = `Пријава: ${quiz || 'сајт'}${n ? ` · задатак ${n}` : ''}`.slice(0, 120);
+    const title = `${category}: ${quiz || 'сајт'}${n ? ` · задатак ${n}` : ''}`.slice(0, 120);
     const body = [
       `**Страница:** ${url}`,
+      `**Врста проблема:** ${category}`,
       quiz && `**Квиз:** ${safe(quiz)}`,
       n && `**Задатак:** ${n}`,
       question && `**Текст задатка:**\n> ${safe(question).replace(/\n/g, '\n> ')}`,
