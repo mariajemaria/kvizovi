@@ -28,6 +28,10 @@ h1{font:800 clamp(32px,6vw,48px)/1.05 Rubik,system-ui,sans-serif;letter-spacing:
 /* traka sa zvezdicama na papiru (zlatna se ne vidi na zutoj podlozi) */
 #track{flex-wrap:nowrap;background:var(--paper);border:2.5px solid var(--edge);border-radius:12px;padding:6px 10px;box-shadow:3px 3px 0 var(--edge);width:fit-content;max-width:100%}
 #track[hidden]{display:none}
+/* 25 zvezdica na telefonu su sitne (~11px): tada brojac „★ 12 / 25“ umesto zvezdica */
+#track .cnt{display:none;align-items:center;gap:6px;font:800 18px/1 Rubik,system-ui,sans-serif;color:var(--ink)}
+#track .cnt svg{width:22px;height:22px}
+@media(max-width:600px){#track.many i{display:none}#track.many .cnt{display:inline-flex}}
 #track i{flex:0 1 22px;width:auto;height:auto;aspect-ratio:1}
 .card{position:relative;background:var(--paper);border:3px solid var(--edge);border-radius:22px;box-shadow:6px 6px 0 var(--edge);padding:clamp(18px,4vw,34px);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}
 .bar{height:12px;border:2px solid var(--edge);border-radius:99px;background:var(--paper);overflow:hidden;margin-bottom:18px}
@@ -258,7 +262,9 @@ function reviewAnswer(q,pick){
 function drawTrack(){
   const won=Q.reduce((s,q,k)=>s+(picks[k]!=null&&isOk(q,picks[k])?1:0),0);
   track.setAttribute('aria-label',`Освојене звездице: ${won} од ${Q.length}`);
-  track.innerHTML=Q.map((q,k)=>{const p=picks[k];const c=p==null?'':(isOk(q,p)?'ok':'bad');return `<i class="${c==='ok'&&k===popAt?'pop':c}">${star(c)}</i>`}).join('');
+  track.classList.toggle('many',Q.length>18);
+  track.innerHTML=Q.map((q,k)=>{const p=picks[k];const c=p==null?'':(isOk(q,p)?'ok':'bad');return `<i class="${c==='ok'&&k===popAt?'pop':c}">${star(c)}</i>`}).join('')
+    +`<span class="cnt${popAt>=0&&picks[popAt]!=null&&isOk(Q[popAt],picks[popAt])?' pop':''}">${star('ok')}<span>${won} / ${Q.length}</span></span>`;
 }
 const done=()=>Q.reduce((s,q,k)=>s+(picks[k]!=null?1:0),0);
 const nextOpen=()=>{for(let d=1;d<=Q.length;d++){const k=(i+d)%Q.length;if(picks[k]==null)return k}return -1};
