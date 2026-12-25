@@ -35,7 +35,7 @@ h1{font:800 clamp(32px,6vw,48px)/1.05 Rubik,system-ui,sans-serif;letter-spacing:
 .pic{width:100%;margin:18px 0 6px;background:#fff;border:2px solid var(--edge);border-radius:16px;padding:14px;display:flex;justify-content:center;cursor:zoom-in;font:inherit}
 .pic:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .pic img{max-height:min(440px,60vh);width:auto;max-width:100%;image-rendering:auto}
-dialog.zoom{padding:10px;border:3px solid var(--edge);border-radius:16px;background:#fff;max-width:96vw;max-height:96vh;cursor:zoom-out}
+dialog.zoom{padding:10px;border:3px solid var(--edge);border-radius:20px;box-shadow:6px 6px 0 var(--edge);background:#fff;max-width:96vw;max-height:96vh;cursor:zoom-out}
 dialog.zoom::backdrop{background:rgba(10,8,30,.75)}
 dialog.zoom img{display:block;max-width:calc(96vw - 26px);max-height:calc(96vh - 80px);width:auto;height:auto}
 dialog.zoom .zx{display:grid;place-items:center;width:46px;height:46px;margin:0 0 8px auto;padding:0;border-radius:50%;border:2.5px solid var(--ctl);background:var(--paper);color:var(--ink);box-shadow:3px 3px 0 var(--edge);cursor:pointer}
@@ -103,6 +103,10 @@ dialog.cf::backdrop{background:rgba(10,8,30,.6)}
 dialog.cf h2{font:800 24px/1.2 Rubik,sans-serif;margin:0 0 8px}
 dialog.cf p{margin:0}
 dialog.cf .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:18px}
+/* dugmad u dijalogu iste sirine; ako ne staju u red, jedno ispod drugog */
+dialog .row .btn{flex:1 1 140px;padding-inline:12px;white-space:nowrap;min-width:max-content}
+/* svetla tema: svetla zavesa (tamna preko zute daje maslinastu/smedju) */
+:root[data-theme=light] dialog::backdrop{background:rgba(255,255,255,.6)}
 .btn.danger{background:var(--red)}
 .btn:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 a.btn{display:inline-block;text-decoration:none}
