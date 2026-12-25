@@ -35,6 +35,11 @@ a.t:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
 :root[data-theme=light] .theme .sun{display:block}
 :root[data-theme=light] .theme .moon{display:none}
 h1{margin-right:56px}
+.crumbs{font-weight:700;font-size:15px;color:var(--soft);margin:0 60px 10px 0}
+.crumbs a{color:var(--ink);text-decoration-thickness:2px;text-underline-offset:3px}
+.crumbs span{margin:0 6px}
+.gr a{color:inherit;text-decoration:none}
+.gr a:hover{text-decoration:underline}
 </style>
 </head>
 <body>
@@ -48,15 +53,15 @@ document.getElementById('theme').onclick=()=>{const r=document.documentElement,l
 <div class="wrap">
   <h1>Квизови</h1>
   <p class="sub">Тестови за ученике. Изабери један и почни.</p>
-  <h2 class="gr" id="mislisa-1">1. разред</h2>
+  <h2 class="gr" id="mislisa-1"><a href="mislisa-1/">1. разред</a></h2>
   <div class="list">
     <a class="t" href="mislisa-1/2021/">
-      <span class="ic">?</span>
-      <span><h2>„Мислиша“ за прваке</h2><p>Логичко мишљење · 1. разред · 12 питања</p></span>
+      <span class="ic">21</span>
+      <span><h2>„Мислиша“ 2021</h2><p>Логичко мишљење · 1. разред · 12 питања</p></span>
       <span class="go">→</span>
     </a>
   </div>
-  <h2 class="gr" id="mislisa-3">3. разред</h2>
+  <h2 class="gr" id="mislisa-3"><a href="mislisa-3/">3. разред</a></h2>
   <div class="list">
     <a class="t" href="mislisa-3/2024/">
       <span class="ic">24</span>
@@ -74,7 +79,7 @@ document.getElementById('theme').onclick=()=>{const r=document.documentElement,l
       <span class="go">→</span>
     </a>
   </div>
-  <p class="src">Садржај тестова није мој. Тест за прваке је преузет са сајта <a href="https://provereznanja.rs/">provereznanja.rs</a>, а задаци са такмичења „Мислиша“ за 3. разред из збирке Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>). Сваки тест наводи свој извор. Овде је само другачији изглед.</p>
+  <p class="src">Садржај тестова није мој. Тест за 1. разред је преузет са сајта <a href="https://provereznanja.rs/">provereznanja.rs</a>, а задаци са такмичења „Мислиша“ за 3. разред из збирке Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>). Сваки тест наводи свој извор. Овде је само другачији изглед.</p>
 </div>
 </body>
 </html>

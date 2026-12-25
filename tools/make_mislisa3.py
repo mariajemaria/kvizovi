@@ -14,6 +14,7 @@ for year in sys.argv[1:]:
     n = len(json.loads((d / 'data.json').read_text(encoding='utf-8')))
     s = base
     s = rep(s, '<title>Мислиша за прваке</title>', f'<title>Мислиша {year}, 3. разред</title>')
+    s = rep(s, '<a href="../">1. разред</a><span>›</span>2021</nav>', f'<a href="../">3. разред</a><span>›</span>{year}</nav>')
     s = rep(s, '<h1>„Мислиша“ за прваке</h1>', f'<h1>„Мислиша“ {year}</h1>')
     s = rep(s, '<p class="sub">Тест логичког мишљења · 12 питања</p>', f'<p class="sub">Математичко такмичење · 3. разред · {n} задатака · 100 бодова</p>')
     s = rep(s, s[s.index('<p class="note">'):s.index('</p>', s.index('<p class="note">'))+4],

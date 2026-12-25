@@ -77,6 +77,9 @@ h1{font:800 clamp(32px,6vw,48px)/1.05 Rubik,system-ui,sans-serif;letter-spacing:
 :root[data-theme=light] .theme .sun{display:block}
 :root[data-theme=light] .theme .moon{display:none}
 h1{margin-right:56px}
+.crumbs{font-weight:700;font-size:15px;color:var(--soft);margin:0 60px 10px 0}
+.crumbs a{color:var(--ink);text-decoration-thickness:2px;text-underline-offset:3px}
+.crumbs span{margin:0 6px}
 </style>
 </head>
 <body>
@@ -91,6 +94,7 @@ document.getElementById('theme').onclick=()=>{const r=document.documentElement,l
 <div class="wrap">
   <header>
     <div>
+      <nav class="crumbs" aria-label="Путања"><a href="../../">Квизови</a><span>›</span><a href="../">3. разред</a><span>›</span>2022</nav>
       <h1>„Мислиша“ 2022</h1>
       <p class="sub">Математичко такмичење · 3. разред · 25 задатака · 100 бодова</p>
     </div>
