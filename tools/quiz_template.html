@@ -254,6 +254,7 @@ function feedback(q,k){
   const ok=isOk(q,k);
   const letters=answers.filter(n=>n!==k).map(n=>L[n]);
   const list=letters.length>1?letters.slice(0,-1).join(', ')+' и '+letters[letters.length-1]:letters[0];
+  if(answers.length===L.length)return 'Признаје се сваки одговор.\nМеђу понуђеним одговорима нема тачног (види напомене уз тест).';
   if(!ok)return 'Није тачно.\n'+(letters.length>1?'Тачни одговори су ':'Тачан одговор је ')+list+'.';
   if(!letters.length)return 'Браво, тачно!';
   return 'Браво, тачно!\n'+(letters.length===1?'Признаје се и одговор ':'Признају се и одговори ')+list+'.';
@@ -264,6 +265,7 @@ function reviewAnswer(q,pick){
   const ok=isOk(q,pick);
   const chosen=pick==null?'Без одговора':'Твој одговор: '+label(pick);
   if(answers.length===1)return (ok?'':chosen+' · ')+`<b class="y">Тачно: ${label(answers[0])}</b>`;
+  if(answers.length===L.length)return `${chosen}<br><b class="y">Признаје се сваки одговор</b>`;
   const others=answers.filter(n=>n!==pick).map(label);
   const title=ok?(others.length===1?'Такође је тачно':'Такође су тачни'):'Тачни одговори';
   return `${chosen}<br><b class="y">${title}: ${others.join('<br>')}</b>`;
