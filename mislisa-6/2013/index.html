@@ -100,6 +100,8 @@ dialog.zoom .zx:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .opt.sel .k{background:var(--blue);border-color:var(--blue);color:var(--on)}
 .opts.locked .opt{cursor:default}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* eksponenti i indeksi (x², A₁): fontom sajta, dovoljno krupni za decu */
+sup,sub{font-size:.72em;line-height:0}sup{vertical-align:.5em}sub{vertical-align:-.2em}
 #check:disabled{background:var(--paper);color:var(--soft);border-style:dashed;border-color:var(--soft);box-shadow:none;cursor:not-allowed;transform:none}
 .opt.ok{background:var(--greenbg);border-color:var(--green);box-shadow:3px 3px 0 var(--green)}
 .opt.ok .k{background:var(--green);border-color:var(--green);color:var(--on)}
@@ -216,7 +218,7 @@ h1{margin-right:56px}
   <div class="card" id="card" data-report-inline><p class="q">Учитавам задатке…</p></div>
   <p class="repbar" data-report-slot></p>
   </main>
-  <footer><p class="note">Задаци и слике нису моји: преузети су из теста објављеног на <a href="https://zadaci.net/mislisa-takmicenje-zadaci/">zadaci.net</a>, са такмичења „Мислиша“ Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>). Тачни одговори су из њихових званичних табела. Циљ овог сајта је да деци олакша решавање задатака, како не би морала да их читају из старих скенираних PDF докумената. Сајт је некомерцијалан и аутор не полаже права на садржај. <a href="../../napomene/">Напомене о задацима</a>.</p></footer>
+  <footer><p class="note">Задаци и слике нису моји: преузети су из теста објављеног на <a href="https://zadaci.net/mislisa-takmicenje-zadaci/">zadaci.net</a>, са такмичења „Мислиша“ Математичког друштва „Архимедес“ из Београда (<a href="https://www.arhimedes.rs/">arhimedes.rs</a>). Тачни одговори су из њихових званичних табела. Циљ овог сајта је да деци олакша решавање задатака, како не би морала да их читају из старих скенираних PDF докумената. Сајт је некомерцијалан и аутор не полаже права на садржај. <a href="../../napomene/#g6-2013">Напомене уз овај тест</a>.</p></footer>
 </div>
 
 <script src="../../progress.js"></script>
@@ -255,6 +257,9 @@ const accepted=q=>Array.isArray(q.c)?q.c:[q.c];
 const isOk=(q,k)=>accepted(q).includes(k);
 const FLAG='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Unicode eksponenti/indeksi -> <sup>/<sub> (fontovi sajta nemaju sve te znakove); citac ekrana cuje „10 на 2016“, kod jedinica (cm²) bez „на“
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿ',PLAIN='0123456789+−=()n',SUB='₀₁₂₃₄₅₆₇₈₉';
+const fmt=s=>esc(s).replace(/([A-Za-z]*)([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿ]+)/g,(m,pre,e)=>pre+'<sup>'+(/^[cdmk]?m$/.test(pre)?'':'<span class="sr"> на </span>')+[...e].map(c=>PLAIN[SUP.indexOf(c)]).join('')+'</sup>').replace(/[₀-₉]+/g,m=>'<sub>'+[...m].map(c=>SUB.indexOf(c)).join('')+'</sub>');
 function feedback(q,k){
   const answers=accepted(q);
   const ok=isOk(q,k);
@@ -266,7 +271,7 @@ function feedback(q,k){
   return 'Браво, тачно!\n'+(letters.length===1?'Признаје се и одговор ':'Признају се и одговори ')+list+'.';
 }
 function reviewAnswer(q,pick){
-  const label=k=>q.a[k].trim()===L[k]?L[k]:L[k]+' ('+esc(q.a[k].trim())+')';
+  const label=k=>q.a[k].trim()===L[k]?L[k]:L[k]+' ('+fmt(q.a[k].trim())+')';
   const answers=accepted(q);
   const ok=isOk(q,pick);
   const chosen=pick==null?'Без одговора':'Твој одговор: '+label(pick);
@@ -308,9 +313,9 @@ function show(){
   const q=Q[i];
   card.innerHTML=`<div class="bar" aria-hidden="true"><b style="width:${done()/Q.length*100}%"></b></div>
   <span class="num">Задатак ${i+1} од ${Q.length} · ${bod(q.pts)}</span><br>
-  <h2 class="q" id="qt" tabindex="-1">${esc(q.q)}</h2>
+  <h2 class="q" id="qt" tabindex="-1">${fmt(q.q)}</h2>
   ${q.img?`<button type="button" class="pic" aria-label="Увећај слику"><img src="${q.img}" alt="Слика уз задатак ${i+1}"></button>`:''}
-  <div role="radiogroup" aria-labelledby="qt" class="opts${q.a.every((a,k)=>a.trim()===L[k])?' letters':q.a.every(a=>a.trim().length<=4)?' short':''}">${q.a.map((a,k)=>`<label class="opt" id="o${k}" data-k="${k}"><input type="radio" name="ans" value="${k}"><span class="k">${L[k]}</span>${a.trim()===L[k]?'':`<span>${esc(a.trim())}</span>`}</label>`).join('')}</div>
+  <div role="radiogroup" aria-labelledby="qt" class="opts${q.a.every((a,k)=>a.trim()===L[k])?' letters':q.a.every(a=>a.trim().length<=4)?' short':''}">${q.a.map((a,k)=>`<label class="opt" id="o${k}" data-k="${k}"><input type="radio" name="ans" value="${k}"><span class="k">${L[k]}</span>${a.trim()===L[k]?'':`<span>${fmt(a.trim())}</span>`}</label>`).join('')}</div>
   <div class="foot on" id="foot"><span class="msg" id="msg"></span><span class="hint" id="chkhint">Прво изабери одговор</span><span id="nx"><button type="button" class="btn" id="check" disabled aria-describedby="chkhint">Провери</button></span></div>
   <div class="cardfoot">${navHtml()}<div id="rp"></div></div>`;
   // Izbor se moze menjati; tek "Провери" upisuje odgovor (pick).
@@ -375,7 +380,7 @@ function result(){
     <div class="big">${P}<small> / ${T}</small></div><p class="sub">бодова · тачно ${n} од ${t} задатака</p>
     <div class="stars" role="img" aria-label="Освојене звездице: ${n} од ${t}">${Q.map((q,k)=>`<i>${star(isOk(q,picks[k])?'ok':'bad')}</i>`).join('')}</div>
     <div class="acts"><a class="btn" href="../">Назад на тестове</a><button class="btn ghost" type="button" id="again">Почни поново</button></div>
-    <div class="review">${Q.map((q,k)=>{const ok=isOk(q,picks[k]);return `<div><button type="button" class="rf" data-k="${k}" aria-label="Пријави грешку у задатку ${k+1}" title="Пријави грешку у задатку ${k+1}"${window.openReport?'':' hidden'}>${FLAG}</button><a class="ra" href="#${k+1}"><b class="${ok?'y':'n'}">${k+1}. <span aria-hidden="true">${ok?'✓':'✗'}</span><span class="sr">${ok?'тачно':'нетачно'}</span></b> ${esc(q.q)}</a><br>${reviewAnswer(q,picks[k])}</div>`}).join('')}</div>
+    <div class="review">${Q.map((q,k)=>{const ok=isOk(q,picks[k]);return `<div><button type="button" class="rf" data-k="${k}" aria-label="Пријави грешку у задатку ${k+1}" title="Пријави грешку у задатку ${k+1}"${window.openReport?'':' hidden'}>${FLAG}</button><a class="ra" href="#${k+1}"><b class="${ok?'y':'n'}">${k+1}. <span aria-hidden="true">${ok?'✓':'✗'}</span><span class="sr">${ok?'тачно':'нетачно'}</span></b> ${fmt(q.q)}</a><br>${reviewAnswer(q,picks[k])}</div>`}).join('')}</div>
   </div>`;
   const qt=document.querySelector('h1').textContent;
   card.querySelectorAll('.rf').forEach(b=>{const k=+b.dataset.k;b.onclick=()=>window.openReport({quiz:qt,n:k+1,question:Q[k].q})});
