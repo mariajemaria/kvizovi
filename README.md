@@ -19,7 +19,7 @@ python3 tools/make_quiz.py <razred> <godina> [<godina> ...]
 python3 tools/make_index.py
 ```
 
-Zapis u `data.json`: `{"q": tekst, "img": "img/qN.jpg" ili null, "a": [5 odgovora], "c": indeks tačnog (ili lista, ako se priznaje više), "pts": 3/4/5}`.
+Zapis u `data.json`: `{"q": tekst, "img": "img/qN.jpg" ili null, "a": [5 odgovora], "c": indeks tačnog (ili lista, ako se priznaje više), "pts": 3/4/5}`. Neobavezno `"alt"`: opis slike za čitač ekrana, kad slika nosi podatke kojih nema u tekstu (brojevi, oznake); bez njega piše „Слика уз задатак N“.
 
 - **Formule (5–8. razred):** sve u jednom redu. Eksponenti i indeksi se pišu Unicode znakovima (x², 2¹⁰, A₁), a stranica ih prikazuje kao pravi eksponent/indeks u fontu sajta; čitač ekrana „10²⁰¹⁶“ čita kao „10 на 2016“. Razlomci su `a/b` sa zagradama gde treba, koren `√(a+b)`. Izraz koji ne može jasno u jedan red (veliki razlomak na razlomak, račun „ispod crte“) ide na sliku. Dug izraz bez razmaka se prelama tek kad ne staje, pa razmak oko `/` daje lepše mesto za prelom.
 - **Odgovori koji su samo slovo:** ako su odgovori oznake na slici (`"A"`, `"B"`…, svako svoje slovo), pločica pokazuje samo slovo. Ako su slova sadržaj odgovora (npr. „J, H, C, G, E“ sa kartica), prikazuju se uz oznaku.

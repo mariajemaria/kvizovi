@@ -42,9 +42,11 @@ h1{font:800 clamp(32px,6vw,48px)/1.05 Rubik,system-ui,sans-serif;letter-spacing:
 .pic{width:100%;margin:18px 0 6px;background:#fff;border:2px solid var(--edge);border-radius:16px;padding:14px;display:flex;justify-content:center;cursor:zoom-in;font:inherit}
 .pic:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .pic img{max-height:min(440px,60vh);width:auto;max-width:100%;image-rendering:auto}
+@media(max-width:600px){.pic{padding:6px}}
 dialog.zoom{padding:10px;border:3px solid var(--edge);border-radius:20px;box-shadow:6px 6px 0 var(--edge);background:#fff;max-width:96vw;max-height:96vh;cursor:zoom-out}
 dialog.zoom::backdrop{background:rgba(10,8,30,.75)}
 dialog.zoom img{display:block;max-width:calc(96vw - 26px);max-height:calc(96vh - 80px);width:auto;height:auto}
+/* sirina se racuna u JS (zoomFit): slika se uvecava da popuni ekran, najvise 3 puta */
 dialog.zoom .zx{display:grid;place-items:center;width:46px;height:46px;margin:0 0 8px auto;padding:0;border-radius:50%;border:2.5px solid var(--ctl);background:var(--paper);color:var(--ink);box-shadow:3px 3px 0 var(--edge);cursor:pointer}
 dialog.zoom .zx svg{width:22px;height:22px}
 dialog.zoom .zx:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
@@ -98,6 +100,7 @@ dialog.zoom .zx:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 /* eksponenti i indeksi (x², A₁): fontom sajta, dovoljno krupni za decu */
 /* dug izraz bez razmaka se prelama tek kad ne staje (stranica nikad ne ide u stranu) */
 h2.q,.opt>span:last-child{overflow-wrap:anywhere}
+/* duzi tekst bez mesta za prelom se ipak lomi (anywhere), ali formule imaju <wbr> posle operatora */
 sup,sub{font-size:.72em;line-height:0}sup{vertical-align:.5em}sub{vertical-align:-.2em}
 #check:disabled{background:var(--paper);color:var(--soft);border-style:dashed;border-color:var(--soft);box-shadow:none;cursor:not-allowed;transform:none}
 .opt.ok{background:var(--greenbg);border-color:var(--green);box-shadow:3px 3px 0 var(--green)}
@@ -144,6 +147,7 @@ a.btn{display:inline-block;text-decoration:none;text-align:center}
 .review .rf[hidden]{display:none}
 .review .rf:hover{color:var(--ink);background:var(--grid)}
 .msg{white-space:pre-line;font:800 20px Rubik,sans-serif}
+.msg a{color:inherit;text-decoration-thickness:2px;text-underline-offset:3px}
 .msg.ok{color:var(--green)}.msg.bad{color:var(--red)}
 .btn{font:800 18px Rubik,sans-serif;color:var(--on);background:var(--blue);border:2.5px solid var(--edge);border-radius:14px;padding:12px 22px;min-height:50px;cursor:pointer;box-shadow:3px 3px 0 var(--edge)}
 .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
@@ -248,6 +252,8 @@ cf.innerHTML='<h2 id="cfh">Почни поново?</h2><p id="cfp"></p><div cla
 document.body.appendChild(cf);
 // Uvecana slika: klik bilo gde zatvara; dugme „Затвори“ dobija fokus (tastatura, citac ekrana).
 const zd=document.createElement('dialog');zd.className='zoom';zd.innerHTML='<button type="button" class="zx" aria-label="Затвори"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><img alt="">';zd.onclick=()=>zd.close();document.body.appendChild(zd);
+const zoomFit=()=>{const im=zd.querySelector('img');if(!im.naturalWidth)return;const w=innerWidth*.96-26,h=innerHeight*.96-80,k=Math.min(w/im.naturalWidth,h/im.naturalHeight,3);im.style.width=Math.max(1,Math.floor(im.naturalWidth*Math.max(k,0)))+'px'};
+zd.querySelector('img').onload=zoomFit;addEventListener('resize',()=>{if(zd.open)zoomFit()});
 window.reportCtx=()=>{const t=document.querySelector('h1').textContent;return view==='q'&&Q[i]?{quiz:t,n:i+1,question:Q[i].q}:{quiz:t}};
 const accepted=q=>Array.isArray(q.c)?q.c:[q.c];
 const isOk=(q,k)=>accepted(q).includes(k);
@@ -255,9 +261,18 @@ const isOk=(q,k)=>accepted(q).includes(k);
 const bare=(q,k)=>q.a[k].trim()===L[k]&&!q.a.some((x,j)=>/^[A-ZА-Я]$/.test(x.trim())&&x.trim()!==L[j]);
 const FLAG='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-// Unicode eksponenti/indeksi -> <sup>/<sub> (fontovi sajta nemaju sve te znakove); citac ekrana cuje „10 на 2016“, kod jedinica (cm²) bez „на“
+// Unicode eksponenti/indeksi -> <sup>/<sub> (fontovi sajta nemaju sve te znakove); citac ekrana cuje „10 на 2016“.
+// Jedinica (cm², dm³, a m² samo posle broja: „40 m²“) se cita bez „на“; promenljiva m (m² + 6mp) sa „на“.
+// Posle eksponenta pred „/“ citac ekrana pravi pauzu (2³/5 nije 2 na 3/5).
 const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿ',PLAIN='0123456789+−=()n',SUB='₀₁₂₃₄₅₆₇₈₉';
-const fmt=s=>esc(s).replace(/([A-Za-z]*)([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿ]+)/g,(m,pre,e)=>pre+'<sup>'+(/^[cdmk]?m$/.test(pre)?'':'<span class="sr"> на </span>')+[...e].map(c=>PLAIN[SUP.indexOf(c)]).join('')+'</sup>').replace(/[₀-₉]+/g,m=>'<sub>'+[...m].map(c=>SUB.indexOf(c)).join('')+'</sub>');
+// Dug izraz bez razmaka (2·2+0·0−(2+0+1+7)?) moze da se prelomi samo posle operatora van zagrada, ne usred zagrade.
+const OPS='+−·=×:',BEFORE=/[0-9A-Za-z)\]⁰-⁹¹²³ⁿ₀-₉]/;
+const brk=s=>{let d=0,o='';for(let j=0;j<s.length;j++){const c=s[j];o+=c;if(c==='('||c==='[')d++;else if(c===')'||c===']')d=Math.max(0,d-1);else if(!d&&OPS.includes(c)&&j&&BEFORE.test(s[j-1])&&s[j+1]&&s[j+1]!==' ')o+='<wbr>'}return o};
+const fmt=s=>brk(esc(s)).replace(/([A-Za-z]*)([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿ]+)/g,(m,pre,e,off,str)=>{
+    const unit=/^[cdk]m$|^mm$/.test(pre)||pre==='m'&&/\d[ \u00a0]$/.test(str.slice(0,off));
+    return pre+'<sup>'+(unit?'':'<span class="sr"> на </span>')+[...e].map(c=>PLAIN[SUP.indexOf(c)]).join('')+'</sup>'+(str[off+m.length]==='/'?'<span class="sr">,</span>':'')})
+  .replace(/[₀-₉]+/g,m=>'<sub>'+[...m].map(c=>SUB.indexOf(c)).join('')+'</sub>')
+  .replace(/(\d) (?=(?:[cdkm]?m|kg|min|h)(?![A-Za-z]))/g,'$1&nbsp;');
 function feedback(q,k){
   const answers=accepted(q);
   const ok=isOk(q,k);
@@ -312,7 +327,7 @@ function show(){
   card.innerHTML=`<div class="bar" aria-hidden="true"><b style="width:${done()/Q.length*100}%"></b></div>
   <span class="num">Питање ${i+1} од ${Q.length}</span><br>
   <h2 class="q" id="qt" tabindex="-1">${fmt(q.q)}</h2>
-  ${q.img?`<button type="button" class="pic" aria-label="Увећај слику"><img src="${q.img}" alt="Слика уз задатак ${i+1}"></button>`:''}
+  ${q.img?`<button type="button" class="pic" aria-label="Увећај слику"><img src="${q.img}" alt="${q.alt?esc(q.alt):`Слика уз задатак ${i+1}`}"></button>`:''}
   <div role="radiogroup" aria-labelledby="qt" class="opts">${q.a.map((a,k)=>`<label class="opt" id="o${k}" data-k="${k}"><input type="radio" name="ans" value="${k}"><span class="k">${L[k]}</span><span>${fmt(a.trim())}</span></label>`).join('')}</div>
   <div class="foot on" id="foot"><span class="msg" id="msg"></span><span class="hint" id="chkhint">Прво изабери одговор</span><span id="nx"><button type="button" class="btn" id="check" disabled aria-describedby="chkhint">Провери</button></span></div>
   <div class="cardfoot">${navHtml()}<div id="rp"></div></div>`;
@@ -320,7 +335,7 @@ function show(){
   sel=null;
   card.querySelectorAll('.opt input').forEach(r=>r.onchange=()=>choose(+r.value));
   document.getElementById('check').onclick=()=>{if(sel!=null&&picks[i]==null)pick(sel)};
-  const pc=card.querySelector('.pic');if(pc)pc.onclick=()=>{const im=zd.querySelector('img');im.src=q.img;im.alt=`Слика уз задатак ${i+1}`;zd.setAttribute('aria-label',`Увећана слика уз задатак ${i+1}`);zd.showModal();zd.querySelector('.zx').focus()};
+  const pc=card.querySelector('.pic');if(pc)pc.onclick=()=>{const im=zd.querySelector('img');im.style.width='';im.src=q.img;if(im.complete)zoomFit();im.alt=q.alt?`Увећано: ${q.alt}`:`Слика уз задатак ${i+1}`;zd.setAttribute('aria-label',`Увећана слика уз задатак ${i+1}`);zd.showModal();zd.querySelector('.zx').focus()};
   drawRep();
   drawNav();
   fitQ();
@@ -358,6 +373,8 @@ function answered(fresh){
   const m=document.getElementById('msg');
   document.getElementById('chkhint').remove();
   m.textContent=feedback(q,k);
+  const na=document.querySelector('.note a[href*="napomene/"]');
+  if(na&&m.textContent.includes('(види напомене уз тест)')){const [a,b]=m.textContent.split('види напомене уз тест');m.textContent=a;const l=document.createElement('a');l.href=na.getAttribute('href');l.textContent='види напомене уз тест';m.append(l,b)}
   m.className=isOk(q,k)?'msg ok':'msg bad';
   card.querySelector('.bar b').style.width=(done()/Q.length*100)+'%';
   const nx=nextOpen();

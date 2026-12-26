@@ -85,7 +85,7 @@ module.exports = {
       await lib.open(page, `${G1}/`, '.res');
       assert.equal(await page.title(), 'Резултат · ' + quizTitle);
       const P = rec.pts, T = rec.max;
-      const heading = P === T ? 'Савршено! Прави си Мислиша!' : P >= T * 0.75 ? 'Одлично мислиш!' : P >= T * 0.5 ? 'Браво, лепо си размишљао/ла!' : 'Браво што си пробао/ла све задатке! Ови су баш за мозгање.';
+      const heading = P === T ? 'Савршено! Прави си Мислиша!' : P >= T * 0.75 ? 'Одлично мислиш!' : P >= T * 0.5 ? 'Браво, лепо размишљаш!' : 'Браво за труд! Ови задаци су баш за мозгање.';
       assert.equal(await page.textContent('.res h2'), heading);
       assert.equal((await page.textContent('.res .big')).replace(/\s+/g, ' '), `${P} / ${T}`);
       assert.equal(await page.textContent('.res > p.sub'), `бодова · тачно ${rec.ok} од 14 задатака`);

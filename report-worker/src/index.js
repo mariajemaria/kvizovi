@@ -48,7 +48,7 @@ export default {
     const category = CATS[b.category];
     if (!category) return json({ error: 'category' }, 400, cors);
     // Quiz name comes from the page address (grade + year), not from the client.
-    const m = u.pathname.match(/\/mislisa-([1-4])\/(\d{4})\/?$/);
+    const m = u.pathname.match(/\/mislisa-([1-8])\/(\d{4})\/?$/);
     const quiz = m ? `„Мислиша“ ${m[2]}, ${m[1]}. разред` : '';
     const n = Number.isInteger(b.n) && b.n > 0 && b.n < 100 ? b.n : null;
     const question = clip(b.question, 1500);

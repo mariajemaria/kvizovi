@@ -41,7 +41,7 @@ for year in sys.argv[2:]:
     s = rep(s, "const n=picks.filter((p,k)=>isOk(Q[k],p)).length,t=Q.length;",
         "const n=picks.filter((p,k)=>isOk(Q[k],p)).length,t=Q.length,P=Q.reduce((s,q,k)=>s+(isOk(q,picks[k])?q.pts:0),0),T=Q.reduce((s,q)=>s+q.pts,0);")
     s = rep(s, "const h=n===t?'Савршено! Прави си Мислиша!':n>=9?'Одлично мислиш!':n>=6?'Добро је, може и боље!':'Покушај поново, успећеш!';",
-        "const h=P===T?'Савршено! Прави си Мислиша!':P>=T*.75?'Одлично мислиш!':P>=T*.5?'Браво, лепо си размишљао/ла!':'Браво што си пробао/ла све задатке! Ови су баш за мозгање.';")
+        "const h=P===T?'Савршено! Прави си Мислиша!':P>=T*.75?'Одлично мислиш!':P>=T*.5?'Браво, лепо размишљаш!':'Браво за труд! Ови задаци су баш за мозгање.';")
     s = rep(s, '<div class="big">${n}<small> / ${t}</small></div>', '<div class="big">${P}<small> / ${T}</small></div><p class="sub">бодова · тачно ${n} од ${t} задатака</p>')
     # letters: odgovori su samo slova -> pet u jednom redu (na <=360px tri).
     # short: svi odgovori do 4 znaka -> slovo pored odgovora (kao u zbirci, „А 12“); pet u redu od 760px, uze jedan ispod drugog jedan ispod drugog.
