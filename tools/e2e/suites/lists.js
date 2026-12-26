@@ -34,6 +34,28 @@ module.exports = {
       assert.equal(await page.$$eval('.prog', (p) => p.length), 0, 'no progress on the notes page');
     }],
 
+    ['my results page: percent of points over finished tests, per grade and per test; started tests say "Настави"; footer links', async (t) => {
+      const page = await t.page({ progress: PROGRESS });
+      await lib.open(page, '', '.list');
+      assert.equal(await page.getAttribute('.src.mine a', 'href'), 'napredak/');
+      await lib.open(page, 'mislisa-2/', '.list');
+      assert.equal(await page.getAttribute('.src.mine a', 'href'), '../napredak/');
+      await lib.open(page, 'napredak/', '.list');
+      assert.equal(await page.textContent('#tpct'), '72%');
+      assert.match(await page.textContent('#tsub'), /^завршено 1 од \d+ тестова · 43 од 60 бодова$/);
+      assert.equal(await page.textContent('[data-g="2"] .pct'), '72%');
+      assert.equal(await page.textContent('[data-g="2"] .gs'), 'завршено 1 од 17 тестова');
+      assert.equal(await page.textContent('[data-g="1"] .pct'), '—', 'only a started test: no percent');
+      assert.equal(await page.textContent('[data-id="mislisa-2/2014"] .v'), '72%43 од 60 бодова');
+      assert.equal(await page.textContent('[data-id="mislisa-2/2015"] .v'), 'Настави →');
+      assert.equal(await page.textContent('[data-id="mislisa-2/2013"] .v'), 'Уради →');
+      assert.equal(await page.getAttribute('[data-id="mislisa-2/2014"]', 'href'), '../mislisa-2/2014/');
+      assert.equal(await page.$$eval('.prog', (p) => p.length), 0, 'progress.js adds no status rows here');
+      const empty = await t.page();
+      await lib.open(empty, 'napredak/', '.list');
+      assert.equal(await empty.textContent('#tsub'), 'Још нема завршених тестова.');
+    }],
+
     ['the status row is a full-width row under the title; badge, title and arrow stay on one row', async (t) => {
       const problems = [];
       for (const w of WIDTHS) {

@@ -152,6 +152,9 @@ a.btn{display:inline-block;text-decoration:none;text-align:center}
 .review .rf[hidden]{display:none}
 .review .rf:hover{color:var(--ink);background:var(--grid)}
 .msg{white-space:pre-line;font:800 20px Rubik,sans-serif}
+.res .mine{margin:14px 0 0;font-weight:700;font-size:15px}
+.res .mine a{color:var(--soft);text-decoration-thickness:1.5px;text-underline-offset:3px}
+.res .mine a:hover{color:var(--ink)}
 .msg a{color:inherit;text-decoration-thickness:2px;text-underline-offset:3px}
 .msg.ok{color:var(--green)}.msg.bad{color:var(--red)}
 .btn{font:800 18px Rubik,sans-serif;color:var(--on);background:var(--blue);border:2.5px solid var(--edge);border-radius:14px;padding:12px 22px;min-height:50px;cursor:pointer;box-shadow:3px 3px 0 var(--edge)}
@@ -401,6 +404,7 @@ function result(){
     <div class="big">${P}<small> / ${T}</small></div><p class="sub">бодова · тачно ${n} од ${t} задатака</p>
     <div class="stars" role="img" aria-label="Освојене звездице: ${n} од ${t}">${Q.map((q,k)=>`<i>${star(isOk(q,picks[k])?'ok':'bad')}</i>`).join('')}</div>
     <div class="acts"><a class="btn" href="../">Назад на тестове</a><button class="btn ghost" type="button" id="again">Почни поново</button></div>
+    <p class="mine"><a href="../../napredak/">Сви моји резултати</a></p>
     <div class="review">${Q.map((q,k)=>{const ok=isOk(q,picks[k]);return `<div><button type="button" class="rf" data-k="${k}" aria-label="Пријави грешку у задатку ${k+1}" title="Пријави грешку у задатку ${k+1}"${window.openReport?'':' hidden'}>${FLAG}</button><a class="ra" href="#${k+1}"><b class="${ok?'y':'n'}">${k+1}. <span aria-hidden="true">${ok?'✓':'✗'}</span><span class="sr">${ok?'тачно':'нетачно'}</span></b> ${fmt(q.q)}</a><br>${reviewAnswer(q,picks[k])}</div>`}).join('')}</div>
   </div>`;
   const qt=document.querySelector('h1').textContent;

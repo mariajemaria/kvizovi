@@ -41,6 +41,8 @@ Dugme „Пријави грешку“ šalje prijavu Cloudflare Workeru (`repo
 Odgovori se čuvaju samo u browseru (`localStorage`), po kvizu, pod ključem `kvizovi:mislisa-<razred>/<godina>` (`{n, picks, ok, pts, max}`: broj zadataka, izabrani odgovori, broj tačnih, osvojeni i ukupni bodovi). Sve je u `progress.js`. Kviz upisuje posle svakog „Провери“, a briše preko linka „Обриши одговоре и почни поново“ (poruka „Настављаш где си стао“) ili dugmeta „Почни поново“ na ekranu rezultata, uz potvrdu u dijalogu. Spiskovi dodaju red sa stanjem (Настави / Завршен) na kartice sa `data-quiz` / `data-quizzes` (to upisuje `make_index.py`). Ako se promeni broj zadataka u kvizu, sačuvani odgovori tog kviza se odbacuju; spisak nikad ne briše zapis.
 
 
+Stranica `napredak/` („Моји резултати“, pravi je `make_index.py`) iz istih zapisa pokazuje procenat osvojenih bodova na završenim testovima: ukupno, po razredu i po testu. Do nje vode samo mali linkovi u podnožju spiskova i na ekranu rezultata.
+
 ## Testovi
 
 Potrebni su Node (18 ili noviji) i Google Chrome instaliran na računaru. Testovi koriste taj Chrome (`/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`; druga putanja preko promenljive `CHROME`) i ništa ne preuzimaju. `package.json` je tu samo zbog testova: sajt nema build.
