@@ -257,6 +257,8 @@ const zd=document.createElement('dialog');zd.className='zoom';zd.innerHTML='<but
 window.reportCtx=()=>{const t=document.querySelector('h1').textContent;return view==='q'&&Q[i]?{quiz:t,n:i+1,question:Q[i].q}:{quiz:t}};
 const accepted=q=>Array.isArray(q.c)?q.c:[q.c];
 const isOk=(q,k)=>accepted(q).includes(k);
+// odgovor koji je samo svoje slovo (opcije su oznake na slici) prikazuje se bez teksta; ali ne kad su odgovori slova kao sadrzaj (J, H, C, G, E)
+const bare=(q,k)=>q.a[k].trim()===L[k]&&!q.a.some((x,j)=>/^[A-ZА-Я]$/.test(x.trim())&&x.trim()!==L[j]);
 const FLAG='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Unicode eksponenti/indeksi -> <sup>/<sub> (fontovi sajta nemaju sve te znakove); citac ekrana cuje „10 на 2016“, kod jedinica (cm²) bez „на“
@@ -273,7 +275,7 @@ function feedback(q,k){
   return 'Браво, тачно!\n'+(letters.length===1?'Признаје се и одговор ':'Признају се и одговори ')+list+'.';
 }
 function reviewAnswer(q,pick){
-  const label=k=>q.a[k].trim()===L[k]?L[k]:L[k]+' ('+fmt(q.a[k].trim())+')';
+  const label=k=>bare(q,k)?L[k]:L[k]+' ('+fmt(q.a[k].trim())+')';
   const answers=accepted(q);
   const ok=isOk(q,pick);
   const chosen=pick==null?'Без одговора':'Твој одговор: '+label(pick);
@@ -317,7 +319,7 @@ function show(){
   <span class="num">Задатак ${i+1} од ${Q.length} · ${bod(q.pts)}</span><br>
   <h2 class="q" id="qt" tabindex="-1">${fmt(q.q)}</h2>
   ${q.img?`<button type="button" class="pic" aria-label="Увећај слику"><img src="${q.img}" alt="Слика уз задатак ${i+1}"></button>`:''}
-  <div role="radiogroup" aria-labelledby="qt" class="opts${q.a.every((a,k)=>a.trim()===L[k])?' letters':q.a.every(a=>a.trim().length<=4)?' short':''}">${q.a.map((a,k)=>`<label class="opt" id="o${k}" data-k="${k}"><input type="radio" name="ans" value="${k}"><span class="k">${L[k]}</span>${a.trim()===L[k]?'':`<span>${fmt(a.trim())}</span>`}</label>`).join('')}</div>
+  <div role="radiogroup" aria-labelledby="qt" class="opts${q.a.every((a,k)=>a.trim()===L[k])?' letters':q.a.every(a=>a.trim().length<=4)?' short':''}">${q.a.map((a,k)=>`<label class="opt" id="o${k}" data-k="${k}"><input type="radio" name="ans" value="${k}"><span class="k">${L[k]}</span>${bare(q,k)?'':`<span>${fmt(a.trim())}</span>`}</label>`).join('')}</div>
   <div class="foot on" id="foot"><span class="msg" id="msg"></span><span class="hint" id="chkhint">Прво изабери одговор</span><span id="nx"><button type="button" class="btn" id="check" disabled aria-describedby="chkhint">Провери</button></span></div>
   <div class="cardfoot">${navHtml()}<div id="rp"></div></div>`;
   // Izbor se moze menjati; tek "Провери" upisuje odgovor (pick).

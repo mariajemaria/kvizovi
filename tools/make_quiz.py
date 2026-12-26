@@ -37,7 +37,7 @@ for year in sys.argv[2:]:
            else '<a href="../../napomene/">Напомене о задацима</a>.</p>'))
     s = rep(s, "const L='АБВГД';", f"const L='{LET}';\nconst bod=p=>p+'\\u00a0'+(p<5?'бода':'бодова');")
     s = rep(s, '<span class="num">Питање ${i+1} од ${Q.length}</span>', '<span class="num">Задатак ${i+1} од ${Q.length} · ${bod(q.pts)}</span>')
-    s = rep(s, '<span class="k">${L[k]}</span><span>${fmt(a.trim())}</span>', '<span class="k">${L[k]}</span>${a.trim()===L[k]?\'\':`<span>${fmt(a.trim())}</span>`}')
+    s = rep(s, '<span class="k">${L[k]}</span><span>${fmt(a.trim())}</span>', '<span class="k">${L[k]}</span>${bare(q,k)?\'\':`<span>${fmt(a.trim())}</span>`}')
     s = rep(s, "const n=picks.filter((p,k)=>isOk(Q[k],p)).length,t=Q.length;",
         "const n=picks.filter((p,k)=>isOk(Q[k],p)).length,t=Q.length,P=Q.reduce((s,q,k)=>s+(isOk(q,picks[k])?q.pts:0),0),T=Q.reduce((s,q)=>s+q.pts,0);")
     s = rep(s, "const h=n===t?'Савршено! Прави си Мислиша!':n>=9?'Одлично мислиш!':n>=6?'Добро је, може и боље!':'Покушај поново, успећеш!';",
