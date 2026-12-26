@@ -17,6 +17,7 @@ test('quizId reads grade and year from the page address', () => {
   assert.strictEqual(P.quizId('/kvizovi/mislisa-1/2022/'), 'mislisa-1/2022');
   assert.strictEqual(P.quizId('/kvizovi/mislisa-1/2022/index.html'), 'mislisa-1/2022');
   assert.strictEqual(P.quizId('/mislisa-4/2008'), 'mislisa-4/2008');
+  assert.strictEqual(P.quizId('/kvizovi/mislisa-8/2013/'), 'mislisa-8/2013');
   assert.strictEqual(P.quizId('/kvizovi/'), null);
   assert.strictEqual(P.quizId('/kvizovi/napomene/'), null);
   assert.strictEqual(P.quizId('/kvizovi/mislisa-1/'), null);

@@ -20,6 +20,19 @@ module.exports = {
       assert.deepEqual(await lib.stored(page, G1), { n: 14, picks: [3, 0], ok: 1, pts: 3, max: 55 });
     }],
 
+    ['grades 5-8 save too: an answer survives a reload', async (t) => {
+      const G5 = 'mislisa-5/2013';
+      const page = await t.page();
+      await lib.open(page, `${G5}/`, '.opt');
+      await lib.answer(page, 0);
+      const rec = await lib.stored(page, G5);
+      assert.notEqual(rec, null, 'grade 5 answer is saved');
+      assert.deepEqual(rec.picks, [0]);
+      await lib.open(page, `${G5}/`, '.opt');
+      assert.equal(await page.isVisible('#resume'), true, 'resume note after reload');
+      assert.equal(await lib.taskNo(page), 2);
+    }],
+
     ['coming back restores answers and stars, opens the first open task and shows the resume note', async (t) => {
       const page = await t.page({ progress: { [G1]: lib.partial(G1, 5) } });
       await lib.open(page, `${G1}/`, '.opt');
@@ -72,7 +85,7 @@ module.exports = {
       await lib.open(page, `${G1}/`, '.res');
       assert.equal(await page.title(), 'Резултат · ' + quizTitle);
       const P = rec.pts, T = rec.max;
-      const heading = P === T ? 'Савршено! Прави си Мислиша!' : P >= T * 0.75 ? 'Одлично мислиш!' : P >= T * 0.5 ? 'Добро је, може и боље!' : 'Покушај поново, успећеш!';
+      const heading = P === T ? 'Савршено! Прави си Мислиша!' : P >= T * 0.75 ? 'Одлично мислиш!' : P >= T * 0.5 ? 'Браво, лепо си размишљао/ла!' : 'Браво што си пробао/ла све задатке! Ови су баш за мозгање.';
       assert.equal(await page.textContent('.res h2'), heading);
       assert.equal((await page.textContent('.res .big')).replace(/\s+/g, ' '), `${P} / ${T}`);
       assert.equal(await page.textContent('.res > p.sub'), `бодова · тачно ${rec.ok} од 14 задатака`);

@@ -378,7 +378,7 @@ function result(){
   view='res';track.hidden=true;document.title='Резултат · '+TITLE;
   history.replaceState(null,'',location.pathname+location.search);
   const n=picks.filter((p,k)=>isOk(Q[k],p)).length,t=Q.length,P=Q.reduce((s,q,k)=>s+(isOk(q,picks[k])?q.pts:0),0),T=Q.reduce((s,q)=>s+q.pts,0);
-  const h=P===T?'Савршено! Прави си Мислиша!':P>=T*.75?'Одлично мислиш!':P>=T*.5?'Добро је, може и боље!':'Покушај поново, успећеш!';
+  const h=P===T?'Савршено! Прави си Мислиша!':P>=T*.75?'Одлично мислиш!':P>=T*.5?'Браво, лепо си размишљао/ла!':'Браво што си пробао/ла све задатке! Ови су баш за мозгање.';
   card.innerHTML=`<div class="res">
     <h2 tabindex="-1">${h}</h2>
     <div class="big">${P}<small> / ${T}</small></div><p class="sub">бодова · тачно ${n} од ${t} задатака</p>

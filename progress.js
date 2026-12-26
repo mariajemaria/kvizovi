@@ -13,7 +13,7 @@
   const clear = (id) => { try { ls().removeItem(PREFIX + id); } catch (e) {} };
 
   const quizId = (pathname) => {
-    const m = String(pathname).match(/mislisa-([1-4])\/(\d{4})\/?(index\.html)?$/);
+    const m = String(pathname).match(/mislisa-([1-8])\/(\d{4})\/?(index\.html)?$/);
     return m ? `mislisa-${m[1]}/${m[2]}` : null;
   };
 
