@@ -70,6 +70,19 @@ module.exports = {
       assert.equal(await page.getAttribute('#track', 'aria-label'), 'Освојене звездице: 1 од 14');
     }],
 
+    ['grade 5, 2008 #12: only E (14) earns the four points', async (t) => {
+      const id = 'mislisa-5/2008';
+      for (let k = 0; k < 5; k++) {
+        const page = await t.page();
+        await lib.open(page, id + '/#12', '.opt');
+        await lib.answer(page, k);
+        assert.deepEqual(await page.$$eval('.opt.ok', tiles => tiles.map(el => el.dataset.k)), ['4']);
+        assert.match(await page.innerText('#o4'), /14/);
+        assert.equal((await lib.stored(page, id)).pts, k === 4 ? 4 : 0);
+        assert.equal((await msg(page)).text, k === 4 ? 'Браво, тачно!' : 'Није тачно.\nТачан одговор је E.');
+      }
+    }],
+
     ['several accepted answers: the feedback names all of them', async (t) => {
       const q = lib.data(MULTI)[11];
       const acc = lib.accepted(q);

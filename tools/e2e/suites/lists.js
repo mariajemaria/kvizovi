@@ -15,6 +15,35 @@ module.exports = {
   name: 'lists',
   about: 'status rows on cards, line breaks, card layout, refresh after Back',
   tests: [
+    ['my results refresh on Back and reset in another tab, including empty totals', async (t) => {
+      const c = await t.context({ progress: { [G1]: lib.partial(G1, 13) } });
+      await c.addInitScript(() => addEventListener('pageshow', e => { window.__restored = e.persisted; }));
+      const p = await c.newPage();
+      const row = `[data-id="${G1}"]`;
+      await lib.open(p, 'napredak/', '.pg');
+      await p.click('.pg summary');
+      await p.click(row);
+      await p.waitForSelector('#check');
+      await lib.answerAndNext(p, lib.rightOf(lib.data(G1)[13]));
+      const rec = await lib.stored(p, G1);
+      const pct = Math.round(rec.pts / rec.max * 100) + '%';
+      await p.goBack({ waitUntil: 'commit' });
+      await p.waitForFunction(() => window.__restored);
+      assert.equal(await p.textContent('#tpct'), pct);
+      assert.equal(await p.textContent('[data-g="1"] .pct'), pct);
+      assert.equal(await p.textContent(row + ' .v'), pct + rec.pts + ' од 55 бодова');
+      const other = await c.newPage();
+      await lib.open(other, G1 + '/', '#again');
+      await other.click('#again');
+      await other.click('#cfyes');
+      await p.waitForSelector(row + '.todo', { state: 'attached' });
+      assert.equal(await p.textContent(row + ' .v'), 'Уради →');
+      assert.equal(await p.textContent('[data-g="1"] .pct.none'), '—');
+      assert.equal(await p.textContent('#tpct'), '—');
+      assert.equal(await p.textContent('#tsub'), 'Још нема завршених тестова.');
+      await lib.answer(other, 3);
+      await p.waitForFunction(r => document.querySelector(r + ' .s').textContent === 'урађено 1 од 14', row);
+    }],
     ['status rows: "Настави" + done count, "✓ Завршен" + points, home "Започето … · завршено …"', async (t) => {
       const page = await t.page({ progress: PROGRESS });
       await lib.open(page, 'mislisa-1/', '.list');

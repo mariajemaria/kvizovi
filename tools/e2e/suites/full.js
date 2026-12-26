@@ -98,7 +98,7 @@ module.exports = {
         if (r.tiles !== x.q.a.length) problems.push(`${x.id}#${x.n}: ${r.tiles} tiles for ${x.q.a.length} answers`);
         if (!!x.q.img !== (r.pic !== null)) problems.push(`${x.id}#${x.n}: picture shown=${r.pic !== null}, in data=${!!x.q.img}`);
         if (r.pic === false) problems.push(`${x.id}#${x.n}: picture ${x.q.img} did not load`);
-        if (r.pic && r.alt !== (x.q.alt || `Слика уз задатак ${x.n}`)) problems.push(`${x.id}#${x.n}: picture alt "${r.alt}"`);
+        if (r.pic && (!x.q.alt?.trim() || r.alt !== x.q.alt)) problems.push(`${x.id}#${x.n}: picture alt "${r.alt}"`);
       }
       t.note(`${all.length} tasks in ${lib.quizzes().length} quizzes`);
       assert.ok(!problems.length, problems.slice(0, 30).join('\n'));

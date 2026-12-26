@@ -19,7 +19,7 @@ python3 tools/make_quiz.py <razred> <godina> [<godina> ...]
 python3 tools/make_index.py
 ```
 
-Zapis u `data.json`: `{"q": tekst, "img": "img/qN.jpg" ili null, "a": [5 odgovora], "c": indeks tačnog (ili lista, ako se priznaje više), "pts": 3/4/5}`. Neobavezno `"alt"`: opis slike za čitač ekrana, kad slika nosi podatke kojih nema u tekstu (brojevi, oznake); bez njega piše „Слика уз задатак N“.
+Zapis u `data.json`: `{"q": tekst, "img": "img/qN.jpg" ili null, "a": [5 odgovora], "c": indeks tačnog (ili lista, ako se priznaje više), "pts": 3/4/5}`. Uz svaku sliku upisuje se i `"alt"` na srpskom. Opis za čitač ekrana prenosi podatke potrebne za rešavanje, uključujući brojeve, položaje i oznake ponuđenih odgovora. Dostupan je na dugmetu za uvećanje i uz uvećanu sliku.
 
 - **Formule (5–8. razred):** sve u jednom redu. Eksponenti i indeksi se pišu Unicode znakovima (x², 2¹⁰, A₁), a stranica ih prikazuje kao pravi eksponent/indeks u fontu sajta; čitač ekrana „10²⁰¹⁶“ čita kao „10 на 2016“. Razlomci su `a/b` sa zagradama gde treba, koren `√(a+b)`. Izraz koji ne može jasno u jedan red (veliki razlomak na razlomak, račun „ispod crte“) ide na sliku. Dug izraz bez razmaka se prelama tek kad ne staje, pa razmak oko `/` daje lepše mesto za prelom.
 - **Odgovori koji su samo slovo:** ako su odgovori oznake na slici (`"A"`, `"B"`…, svako svoje slovo), pločica pokazuje samo slovo. Ako su slova sadržaj odgovora (npr. „J, H, C, G, E“ sa kartica), prikazuju se uz oznaku.
@@ -38,10 +38,10 @@ Dugme „Пријави грешку“ šalje prijavu Cloudflare Workeru (`repo
 
 ## Napredak
 
-Odgovori se čuvaju samo u browseru (`localStorage`), po kvizu, pod ključem `kvizovi:mislisa-<razred>/<godina>` (`{n, picks, ok, pts, max}`: broj zadataka, izabrani odgovori, broj tačnih, osvojeni i ukupni bodovi). Sve je u `progress.js`. Kviz upisuje posle svakog „Провери“, a briše preko linka „Обриши одговоре и почни поново“ (poruka „Настављаш где си стао“) ili dugmeta „Почни поново“ na ekranu rezultata, uz potvrdu u dijalogu. Spiskovi dodaju red sa stanjem (Настави / Завршен) na kartice sa `data-quiz` / `data-quizzes` (to upisuje `make_index.py`). Ako se promeni broj zadataka u kvizu, sačuvani odgovori tog kviza se odbacuju; spisak nikad ne briše zapis.
+Odgovori se čuvaju samo u browseru (`localStorage`), po kvizu, pod ključem `kvizovi:mislisa-<razred>/<godina>` (`{n, picks, ok, pts, max}`: broj zadataka, izabrani odgovori, broj tačnih, osvojeni i ukupni bodovi). Ako je čuvanje blokirano, odgovori ostaju u memoriji dok je stranica otvorena ili dok je pregledač čuva u kešu za povratak. Posle novog učitavanja se gube. Sve je u `progress.js`. Kviz upisuje posle svakog „Провери“, a briše preko linka „Обриши одговоре и почни поново“ (poruka „Настављаш где си стао“) ili dugmeta „Почни поново“ na ekranu rezultata, uz potvrdu u dijalogu. Spiskovi dodaju red sa stanjem (Настави / Завршен) na kartice sa `data-quiz` / `data-quizzes` (to upisuje `make_index.py`). Ako se promeni broj zadataka u kvizu, sačuvani odgovori tog kviza se odbacuju; spisak nikad ne briše zapis.
 
 
-Stranica `napredak/` („Моји резултати“, pravi je `make_index.py`) iz istih zapisa pokazuje procenat osvojenih bodova na završenim testovima: ukupno, po razredu i po testu. Do nje vode samo mali linkovi u podnožju spiskova i na ekranu rezultata.
+Stranica `napredak/` („Моји резултати“, pravi je `make_index.py`) iz istih zapisa pokazuje procenat osvojenih bodova na završenim testovima: ukupno, po razredu i po testu. Rezultati se osvežavaju i pri povratku iz keša i posle promene u drugom tabu. Do nje vode samo mali linkovi u podnožju spiskova i na ekranu rezultata.
 
 ## Testovi
 

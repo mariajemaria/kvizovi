@@ -11,6 +11,21 @@ module.exports = {
   name: 'progress',
   about: 'saving, resuming, reset, result screen, bad records, tabs',
   tests: [
+    ['blocked storage keeps answers on Back from notes while the page stays in memory', async (t) => {
+      const p = await t.page({ storage: 'blocked' });
+      await lib.open(p, G1 + '/', '#check');
+      await lib.answerAndNext(p, 3);
+      await p.evaluate(() => addEventListener('pageshow', e => { window.__restored = e.persisted; }));
+      await p.click('.note a[href*="napomene"]');
+      await p.waitForSelector('.notes');
+      await p.goBack({ waitUntil: 'commit' });
+      await p.waitForFunction(() => window.__restored);
+      assert.equal(await lib.taskNo(p), 2);
+      assert.equal((await starClasses(p))[0], 'ok');
+      await p.reload();
+      await p.waitForSelector('#check');
+      assert.equal((await starClasses(p))[0], '');
+    }],
     ['every checked answer is saved as {n, picks, ok, pts, max}', async (t) => {
       const page = await t.page();
       await lib.open(page, `${G1}/`, '.opt');

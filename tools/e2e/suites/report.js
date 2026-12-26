@@ -18,6 +18,33 @@ module.exports = {
   name: 'report',
   about: 'report-an-error dialog with the Worker mocked',
   tests: [
+    ['a late response cannot change a new report, its focus or its send button', async (t) => {
+      const c = await t.context();
+      const page = await c.newPage();
+      await lib.open(page, QUIZ + '/#1', '.replink');
+      let release;
+      c.worker.hold = new Promise(r => { release = r; });
+      await openForm(page);
+      await fillValid(page);
+      const first = page.waitForResponse(r => r.request().method() === 'POST');
+      await page.click('#repsend');
+      await page.keyboard.press('Escape');
+      await lib.answerAndNext(page, 0);
+      await openForm(page);
+      await fillValid(page);
+      await page.fill('#repdesc', 'Друга пријава');
+      assert.equal(await page.getAttribute('#repsend', 'aria-disabled'), null);
+      release();
+      await (await first).finished();
+      await lib.settle(page);
+      assert.equal((await out(page)).text, '');
+      assert.equal((await lib.active(page)).id, 'repdesc');
+      assert.equal(await page.isVisible('#repsend'), true);
+      await page.click('#repsend');
+      await page.waitForSelector('#repout.ok');
+      assert.deepEqual(posts(c).map(r => JSON.parse(r.body).n), [1, 2]);
+      assert.equal(JSON.parse(posts(c)[1].body).description, 'Друга пријава');
+    }],
     ['quiz page: the in-card link opens the form for this task, before and after answering; no footer button', async (t) => {
       const page = await t.page();
       await lib.open(page, `${QUIZ}/#3`, '#card .replink');

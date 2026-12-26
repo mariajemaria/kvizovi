@@ -3,14 +3,26 @@
 //   n: broj zadataka, picks: izabrani odgovor po zadatku (indeks ili null), ok: broj tacnih,
 //   pts / max: osvojeni / ukupni bodovi (isto kao na ekranu rezultata).
 // Kviz upisuje (save/clear), spiskovi citaju (fill popunjava kartice sa data-quiz / data-quizzes).
-// Bez localStorage (privatni prozor, blokiran storage) sve radi, samo se nista ne pamti.
+// Bez localStorage odgovori zive samo dok je dokument u memoriji, ukljucujuci povratak iz kesa.
 (() => {
   const PREFIX = 'kvizovi:';
   const ls = () => globalThis.localStorage;
   const key = (id) => PREFIX + id;
-  const get = (id) => { try { return ls().getItem(PREFIX + id); } catch (e) { return null; } };
-  const set = (id, v) => { try { ls().setItem(PREFIX + id, v); } catch (e) {} };
-  const clear = (id) => { try { ls().removeItem(PREFIX + id); } catch (e) {} };
+  const unsaved = new Map();
+  const get = (id) => {
+    if (unsaved.has(id)) return unsaved.get(id);
+    try { return ls().getItem(key(id)); } catch (e) { return undefined; }
+  };
+  const set = (id, v) => {
+    try {
+      if (v === null) ls().removeItem(key(id)); else ls().setItem(key(id), v);
+      unsaved.delete(id);
+    } catch (e) {
+      // Ako citanje i dalje radi (puna kvota), stari zapis ne sme pregaziti novi odgovor.
+      unsaved.set(id, v);
+    }
+  };
+  const clear = (id) => set(id, null);
 
   const quizId = (pathname) => {
     const m = String(pathname).match(/mislisa-([1-8])\/(\d{4})\/?(index\.html)?$/);
@@ -22,7 +34,7 @@
   // spisak mozda ima zastareo broj zadataka, pa nista ne brise.
   const read = (id, n, keep) => {
     const raw = get(id);
-    if (raw == null) return null;
+    if (raw == null) return raw;
     let r;
     try { r = JSON.parse(raw); } catch (e) { r = null; }
     const valid = r && typeof r === 'object' && r.n === n && Array.isArray(r.picks) && r.picks.length <= n &&
@@ -31,8 +43,9 @@
     return r;
   };
 
-  const load = (id, sizes) => {
+  const load = (id, sizes, onReadError = null) => {
     const r = read(id, sizes.length);
+    if (r === undefined) return onReadError;
     if (!r) return null;
     if (!r.picks.every((p, k) => p === null || p < sizes[k])) { clear(id); return null; }
     return r.picks;
@@ -115,4 +128,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
   // Povratak dugmetom „nazad“ iz kviza vraca stranicu iz kesa: osvezi redove.
   window.addEventListener('pageshow', (e) => { if (e.persisted) run(); });
+  window.addEventListener('storage', (e) => { if (e.key === null || e.key.startsWith(PREFIX)) run(); });
 })();

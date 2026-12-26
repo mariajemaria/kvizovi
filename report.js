@@ -65,7 +65,7 @@ dialog.rep button[aria-disabled=true]{opacity:.6;cursor:progress}`;
   </form>`;
   document.body.appendChild(dlg);
   const $ = (id) => dlg.querySelector('#' + id);
-  let ctx = {}, sending = false;
+  let ctx = {}, sending = false, session = 0;
   // Polje sa greskom: aria-invalid + poruka (#repout) u opisu; brise se cim dete ispravi unos.
   const DESC = { repcat: '', repdesc: 'repprivacy' };
   const invalid = (id, on) => {
@@ -78,6 +78,10 @@ dialog.rep button[aria-disabled=true]{opacity:.6;cursor:progress}`;
   $('repdesc').addEventListener('input', () => { if ($('repdesc').value.trim().length >= 5) invalid('repdesc', false); });
 
   const open = (given) => {
+    // Svako otvaranje ima svoj zahtev. Stari odgovor ne sme da menja novu prijavu.
+    session++;
+    sending = false;
+    $('repsend').removeAttribute('aria-disabled');
     ctx = (given && given.quiz && given) || (window.reportCtx && window.reportCtx()) || { quiz: document.title };
     $('repctx').textContent = ctx.n ? `${ctx.quiz} · задатак ${ctx.n}: ${ctx.question || ''}` : (ctx.quiz || document.title);
     $('repdesc').value = ''; $('repcat').value = ''; $('repout').textContent = ''; $('repout').className = 'out';
@@ -87,7 +91,8 @@ dialog.rep button[aria-disabled=true]{opacity:.6;cursor:progress}`;
   $('repcancel').onclick = () => dlg.close();
   dlg.querySelector('form').onsubmit = async (e) => {
     e.preventDefault();
-    if (sending) return;
+    if (sending || $('repsend').hidden) return;
+    const submitted = session;
     const description = $('repdesc').value.trim();
     const category = $('repcat').value;
     const out = $('repout');
@@ -100,15 +105,19 @@ dialog.rep button[aria-disabled=true]{opacity:.6;cursor:progress}`;
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: location.origin + location.pathname, quiz: ctx.quiz || document.title, n: ctx.n || null, question: ctx.question || '', category, description, website: $('repweb').value }),
       });
+      if (submitted !== session || !dlg.open) return;
       if (r.status === 429) throw new Error('rate');
       if (!r.ok) throw new Error('http');
       out.textContent = 'Хвала! Пријава је послата.'; out.className = 'out ok';
       $('repsend').hidden = true; $('repcancel').textContent = 'Затвори'; $('repcancel').focus();
     } catch (err) {
+      if (submitted !== session || !dlg.open) return;
       out.textContent = err.message === 'rate' ? 'Превише пријава заредом. Покушај поново за минут.' : 'Пријава није послата. Покушај поново мало касније.';
       out.className = 'out bad'; $('repsend').focus();
     } finally {
-      sending = false; $('repsend').removeAttribute('aria-disabled');
+      if (submitted === session) {
+        sending = false; $('repsend').removeAttribute('aria-disabled');
+      }
     }
   };
 

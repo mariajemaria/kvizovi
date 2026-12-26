@@ -66,6 +66,18 @@ module.exports = {
     axeTest('dark'),
     axeTest('light'),
 
+    ['the zoom button exposes the diagram description, including the values needed to solve the task', async (t) => {
+      const p = await t.page();
+      await lib.open(p, 'mislisa-6/2012/#8', '.pic');
+      const alt = await p.getAttribute('.pic img', 'alt');
+      assert.match(alt, /7, 9, 12, 25, 42, упитник, 3 и 5/);
+      const button = await p.accessibility.snapshot({ root: await p.$('.pic') });
+      assert.equal(button.name, 'Увећај слику');
+      assert.equal(button.description, alt);
+      await p.click('.pic');
+      assert.equal(await p.getAttribute('dialog.zoom img', 'alt'), 'Увећано: ' + alt);
+    }],
+
     ['every page: lang="sr", one main landmark, an h1; on quizzes the question is an h2 inside main', async (t) => {
       const page = await t.page();
       for (const [rel, sel] of [['', '.list'], ['mislisa-1/', '.list'], ['napomene/', '.notes'], [`${G1}/#1`, '.opt'], ['mislisa-4/2024/#4', '.opt']]) {

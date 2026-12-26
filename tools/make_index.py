@@ -148,7 +148,7 @@ PROG_CSS = ('.box{background:var(--paper);border:3px solid var(--edge);border-ra
             '.pg>summary{list-style:none;display:flex;align-items:center;gap:16px;padding:18px 20px;cursor:pointer;border-radius:17px}\n'
             '.pg>summary::-webkit-details-marker{display:none}\n.pg>summary:focus-visible{outline:3px solid var(--blue);outline-offset:4px}\n'
             '.pg h2{font:800 22px/1.2 Rubik,sans-serif;margin:0}\n.pg summary p{margin:2px 0 0;color:var(--soft);font-weight:700;font-size:15px}\n'
-            '.pct{margin-left:auto;font:800 26px Rubik,sans-serif;white-space:nowrap}\n.pct.none{color:var(--soft)}\n'
+            '.pct{margin-left:auto;flex:none;font:800 26px Rubik,sans-serif;white-space:nowrap}\n.pct.none{color:var(--soft)}\n'
             '.chev{flex:none;width:22px;height:22px;color:var(--blue)}\n.pg[open] .chev{transform:rotate(90deg)}\n'
             '.rows{list-style:none;margin:0;padding:0 16px 16px;display:grid;gap:8px}\n'
             '.row{display:grid;grid-template-columns:3.2em 1fr auto;align-items:center;gap:6px 14px;text-decoration:none;color:var(--ink);background:var(--paper);border:2px solid var(--ctl);border-radius:12px;padding:8px 14px;min-height:52px}\n'
@@ -182,22 +182,33 @@ document.addEventListener('DOMContentLoaded',()=>{
   const P=window.Progress;if(!P)return;
   const pc=(p,m)=>Math.round(p/m*100)+'%';
   const od=(n,a,b)=>(n%10===1&&n%100!==11)||([2,3,4].includes(n%10)&&![12,13,14].includes(n%100))?a:b;
-  let TP=0,TM=0,TN=0,ALL=0;
-  document.querySelectorAll('.pg').forEach(g=>{
-    let gp=0,gm=0,gn=0;const rows=g.querySelectorAll('.row');
-    rows.forEach(r=>{
-      const n=+r.dataset.cnt,s=P.summary(r.dataset.id,n);if(!s)return;
-      r.classList.remove('todo');
-      if(s.done>=n){gp+=s.pts;gm+=s.max;gn++;
-        r.innerHTML=`<span class="y">${r.querySelector('.y').textContent}</span><span class="bar" aria-hidden="true"><b style="width:${s.pts/s.max*100}%"></b></span><span class="v">${pc(s.pts,s.max)}<small>${s.pts} од ${s.max} ${od(s.max,'бода','бодова')}</small></span>`;
-      }else r.innerHTML=`<span class="y">${r.querySelector('.y').textContent}</span><span class="s">урађено ${s.done} од ${n}</span><span class="v go2">Настави <span aria-hidden="true">→</span></span>`;
+  const total=document.getElementById('tsub'), empty=total.textContent;
+  const initial=new Map([...document.querySelectorAll('.pg .row')].map(r=>[r,r.innerHTML]));
+  function refresh(){
+    let TP=0,TM=0,TN=0,ALL=0;
+    document.querySelectorAll('.pg').forEach(g=>{
+      let gp=0,gm=0,gn=0;const rows=g.querySelectorAll('.row');
+      rows.forEach(r=>{
+        const n=+r.dataset.cnt,s=P.summary(r.dataset.id,n);
+        r.classList.toggle('todo',!s);
+        if(!s){r.innerHTML=initial.get(r);return}
+        const year=r.querySelector('.y').textContent;
+        if(s.done>=n){gp+=s.pts;gm+=s.max;gn++;
+          r.innerHTML=`<span class="y">${year}</span><span class="bar" aria-hidden="true"><b style="width:${s.pts/s.max*100}%"></b></span><span class="v">${pc(s.pts,s.max)}<small>${s.pts} од ${s.max} ${od(s.max,'бода','бодова')}</small></span>`;
+        }else r.innerHTML=`<span class="y">${year}</span><span class="s">урађено ${s.done} од ${n}</span><span class="v go2">Настави <span aria-hidden="true">→</span></span>`;
+      });
+      ALL+=rows.length;
+      g.querySelector('.gs').textContent=`завршено ${gn} од ${rows.length} ${od(rows.length,'теста','тестова')}`;
+      const e=g.querySelector('.pct');
+      e.textContent=gn?pc(gp,gm):'—';e.classList.toggle('none',!gn);
+      TP+=gp;TM+=gm;TN+=gn;
     });
-    ALL+=rows.length;
-    g.querySelector('.gs').textContent=`завршено ${gn} од ${rows.length} ${od(rows.length,'теста','тестова')}`;
-    if(gn){const e=g.querySelector('.pct');e.textContent=pc(gp,gm);e.classList.remove('none')}
-    TP+=gp;TM+=gm;TN+=gn;
-  });
-  if(TN){document.getElementById('tpct').textContent=pc(TP,TM);document.getElementById('tsub').textContent=`завршено ${TN} од ${ALL} ${od(ALL,'теста','тестова')} · ${TP} од ${TM} ${od(TM,'бода','бодова')}`}
+    document.getElementById('tpct').textContent=TN?pc(TP,TM):'—';
+    total.textContent=TN?`завршено ${TN} од ${ALL} ${od(ALL,'теста','тестова')} · ${TP} од ${TM} ${od(TM,'бода','бодова')}`:empty;
+  }
+  refresh();
+  window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+  window.addEventListener('storage',e=>{if(e.key===null||e.key.startsWith(P.key('')))refresh()});
 });
 </script>
 """

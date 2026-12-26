@@ -337,7 +337,7 @@ function show(){
   card.innerHTML=`<div class="bar" aria-hidden="true"><b style="width:${done()/Q.length*100}%"></b></div>
   <span class="num">Задатак ${i+1} од ${Q.length} · ${bod(q.pts)}</span><br>
   <h2 class="q" id="qt" tabindex="-1">${fmt(q.q)}</h2>
-  ${q.img?`<button type="button" class="pic" aria-label="Увећај слику"><img src="${q.img}" alt="${q.alt?esc(q.alt):`Слика уз задатак ${i+1}`}"></button>`:''}
+  ${q.img?`<button type="button" class="pic" aria-label="Увећај слику" aria-describedby="task-image"><img id="task-image" src="${q.img}" alt="${q.alt?esc(q.alt):`Слика уз задатак ${i+1}`}"></button>`:''}
   <div role="radiogroup" aria-labelledby="qt" class="opts${q.a.every((a,k)=>a.trim()===L[k])?' letters':q.a.every(a=>a.trim().length<=4)?' short':''}">${q.a.map((a,k)=>`<label class="opt" id="o${k}" data-k="${k}"><input type="radio" name="ans" value="${k}"><span class="k">${L[k]}</span>${bare(q,k)?'':`<span>${fmt(a.trim())}</span>`}</label>`).join('')}</div>
   <div class="foot on" id="foot"><span class="msg" id="msg"></span><span class="hint" id="chkhint">Прво изабери одговор</span><span id="nx"><button type="button" class="btn" id="check" disabled aria-describedby="chkhint">Провери</button></span></div>
   <div class="cardfoot">${navHtml()}<div id="rp"></div></div>`;
@@ -430,8 +430,8 @@ document.getElementById('reset').onclick=restart;
 const spot=a=>!a||!card.contains(a)?null:a.id?'#'+a.id:a.matches('.opt input')?`.opt input[value="${a.value}"]`:a.matches('.nv')?`.nv[data-k="${a.dataset.k}"]`:a.matches('.qnav summary')?'.qnav summary':a.matches('.replink')?'.replink':'.q';
 function sync(){
   if(!Q.length||!PID)return;
-  const was=view==='q'?i:-1,keep=sel,at=spot(document.activeElement);
-  picks=Progress.load(PID,Q.map(q=>q.a.length))||[];popAt=-1;drawTrack();
+  const was=view==='q'?i:-1,keep=picks[i]==null?sel:null,at=spot(document.activeElement);
+  picks=Progress.load(PID,Q.map(q=>q.a.length),picks)||[];popAt=-1;drawTrack();
   if(view==='res'&&done()===Q.length)return result();
   if(view==='res')i=first();
   show();

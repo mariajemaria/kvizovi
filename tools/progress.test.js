@@ -126,7 +126,9 @@ test('blocked storage does not break anything', () => {
   broken = true;
   assert.strictEqual(P.load(ID, [5, 5, 5]), null);
   assert.strictEqual(P.summary(ID, 3), null);
+  assert.deepStrictEqual(P.load(ID, [5, 5, 5], [2]), [2]);
   assert.doesNotThrow(() => P.save(ID, rec([0], 1)));
+  assert.deepStrictEqual(P.load(ID, [5, 5, 5]), [0]);
   assert.doesNotThrow(() => P.clear(ID));
   assert.strictEqual(P.gradeLine([{ id: ID, n: 3 }]), '');
   broken = false;
