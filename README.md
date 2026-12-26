@@ -19,9 +19,18 @@ python3 tools/make_quiz.py <razred> <godina> [<godina> ...]
 python3 tools/make_index.py
 ```
 
+Zapis u `data.json`: `{"q": tekst, "img": "img/qN.jpg" ili null, "a": [5 odgovora], "c": indeks tačnog (ili lista, ako se priznaje više), "pts": 3/4/5}`.
+
+- **Formule (5–8. razred):** sve u jednom redu. Eksponenti i indeksi se pišu Unicode znakovima (x², 2¹⁰, A₁), a stranica ih prikazuje kao pravi eksponent/indeks u fontu sajta; čitač ekrana „10²⁰¹⁶“ čita kao „10 на 2016“. Razlomci su `a/b` sa zagradama gde treba, koren `√(a+b)`. Izraz koji ne može jasno u jedan red (veliki razlomak na razlomak, račun „ispod crte“) ide na sliku. Dug izraz bez razmaka se prelama tek kad ne staje, pa razmak oko `/` daje lepše mesto za prelom.
+- **Odgovori koji su samo slovo:** ako su odgovori oznake na slici (`"A"`, `"B"`…, svako svoje slovo), pločica pokazuje samo slovo. Ako su slova sadržaj odgovora (npr. „J, H, C, G, E“ sa kartica), prikazuju se uz oznaku.
+- **Kad se priznaje svaki odgovor** (`c` = svih pet, jer među ponuđenima nema tačnog), poruka to kaže i upućuje na napomene.
+- **Nepotpuni testovi** (nedostaju zadaci u izvoru) upisuju se u `PARTIAL` u `tools/quiz_info.py`, pa spisak i stranica pišu „Непотпун тест · N од 25 задатака“.
+
+Izvorni PDF-ovi nisu u repou. Za 5–8. razred to su testovi sa zadaci.net (2008. ima i rešenja, ostale godine su skenovi bez odgovora) i tabele tačnih odgovora sa arhive sajta Arhimedesa (old.arhimedes.rs, za svaku godinu „Табеле са тачним одговорима“, OŠ).
+
 ## Napomene o zadacima
 
-Sve odluke gde sajt odstupa od zbirke (izostavljeni zadaci, više tačnih odgovora, greške u zbirci, precrtane slike) upisuju se u `tools/napomene.json`. Iz tog fajla `make_index.py` pravi stranicu `napomene/`, a `make_quiz.py` dodaje link ka napomenama na svaki test. Pri sledećem review-u, prvo pogledati taj fajl.
+Sve odluke gde sajt odstupa od izvora, zbirke ili testa (izostavljeni zadaci, više tačnih odgovora, greške u zbirci, precrtane slike) upisuju se u `tools/napomene.json`. Iz tog fajla `make_index.py` pravi stranicu `napomene/`, a `make_quiz.py` dodaje link ka napomenama na svaki test. Pri sledećem review-u, prvo pogledati taj fajl.
 
 ## Prijava grešaka
 
